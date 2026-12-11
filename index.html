@@ -2931,7 +2931,7 @@ function safeClone(source,keepHidden=false){const copy=source.cloneNode(true);co
 async function showPublic(){}
 
 const back=document.createElement('button');back.type='button';back.textContent='← Retour à la page publique';back.onclick=()=>void showPublic();gate.querySelector('.cloud-login').prepend(back);
-const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><div class="cloud-inline" id="autoPublishRow" style="align-items:flex-start;gap:8px"><input type="checkbox" id="cloudAutoPublish" checked disabled style="margin-top:2px"><span><strong>Synchronisation permanente activée.</strong> Chaque modification (opération, salaire, agent, investisseur, réglage, masquage) est republiée automatiquement sur la page publique en quelques secondes — rien à cliquer, rien à publier à la main.</span></div><p id="publicState" class="text-xs opacity-60"></p>';
+const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicSyncNow" type="button">Synchroniser maintenant</button><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><div class="cloud-inline" id="autoPublishRow" style="align-items:flex-start;gap:8px"><input type="checkbox" id="cloudAutoPublish" checked disabled style="margin-top:2px"><span><strong>Synchronisation permanente activée.</strong> Chaque modification (opération, salaire, agent, investisseur, réglage, masquage) est republiée automatiquement sur la page publique en quelques secondes — rien à cliquer, rien à publier à la main.</span></div><p id="publicState" class="text-xs opacity-60"></p><p id="publicSyncLine" class="text-xs opacity-70"></p>';
 document.getElementById('cloudAdminPanel').prepend(publication);
 
 
@@ -3419,16 +3419,22 @@ async function uploadWeekDocs(docs,options){
     try{assert(await client.rpc('publish_public_assets',{p_agency:C.agency,p_assets:{heroImage}}));}
     catch(error){weeksSupported=false;}
   }
+  let failReason='';
   if(weeksSupported){
     for(const doc of docs){
       try{assert(await client.rpc('publish_public_week',{p_agency:C.agency,p_week:doc.week,p_document:{version:3,week:doc.week,blocks:doc.blocks,meta:doc.meta}}));}
-      catch(error){weeksSupported=false;break;}
+      catch(error){weeksSupported=false;failReason=failure(error);break;}
     }
   }
   if(!weeksSupported){
     const last=docs[docs.length-1];
     assert(await client.rpc('publish_public_page',{p_agency:C.agency,p_document:{version:2,blocks:last.blocks,meta:last.meta},p_selections:excluded.map(s=>'!'+s)}));
-    if(!quiet)notify('Publication enregistrée sur la semaine affichée. Exécutez le script SQL fourni pour activer la navigation par semaine et l’historique public.','warn');
+    publicSyncState('error','publication hebdomadaire refusée ('+(failReason||'script SQL absent')+')');
+    const now=Date.now();
+    if(!quiet||!uploadWeekDocs.warnedAt||now-uploadWeekDocs.warnedAt>300000){
+      uploadWeekDocs.warnedAt=now;
+      notify('La page publique n’a pas pu être mise à jour par semaine : '+(failReason||'script SQL absent')+'. Le script sql/public-weekly-page.sql doit être exécuté dans Supabase.','warn');
+    }
   }
   return weeksSupported;
 }
@@ -3443,6 +3449,7 @@ async function publishWeeks(weekList,options){
   if(fresh&&!quiet)notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
   setDirty(false);
   void refreshPublicState();
+  return fresh;
 }
 
 function maskSignature(){
@@ -3534,13 +3541,16 @@ async function autoPublishCurrentWeek(options){
       try{await load();}catch(error){}
       if(!C.ready||C.role!=='admin')return false;
     }
-    await publishWeeks([week],{quiet:true});
+    publicSyncState('pending',weekLabelOf(week));
+    const fresh=await publishWeeks([week],{quiet:true});
     status('Page publique à jour',true);
+    if(fresh!==false)publicSyncState('ok',weekLabelOf(week));
     void refreshPublicState();
     if(!options.quiet)notify('Page publique mise à jour ('+weekLabelOf(week)+').','success');
     return true;
   }catch(error){
     status('Publication automatique impossible');
+    publicSyncState('error',failure(error));
     if(!options.quiet)notify('Page publique non mise à jour : '+failure(error),'warn');
     return false;
   }
@@ -3553,6 +3563,27 @@ async function catchUpPublicWeek(){
   const list=(doc&&Array.isArray(doc.weeks))?doc.weeks.map(w=>String(w).slice(0,10)):[];
   if(list.includes(currentWeekIso()))return;
   await autoPublishCurrentWeek({quiet:true});
+}
+/* État de la synchronisation, affiché en clair dans le panneau admin */
+let lastPublishOk=null,lastPublishAt=null,lastPublishError='';
+function publicSyncState(kind,message){
+  const box=document.getElementById('publicSyncLine')||document.getElementById('publicState');
+  lastPublishOk=kind==='ok';
+  if(kind==='ok')lastPublishAt=new Date();
+  if(kind==='error')lastPublishError=message||'';
+  if(!box)return;
+  if(kind==='pending'){
+    box.className='text-xs text-amber-300';
+    box.textContent='Synchronisation en cours… '+(message||'');
+    return;
+  }
+  if(kind==='ok'){
+    box.className='text-xs text-emerald-400';
+    box.textContent='✓ Page publique à jour · dernière mise en ligne : '+(lastPublishAt?lastPublishAt.toLocaleTimeString('fr-FR'):'')+(message?' · '+message:'');
+    return;
+  }
+  box.className='text-xs text-rose-400';
+  box.textContent='✗ La page publique n’a pas été mise à jour : '+(message||'erreur inconnue');
 }
 /* État de la publication, affiché dans le panneau admin */
 async function refreshPublicState(){
@@ -3692,6 +3723,23 @@ async function openPublicWeek(iso){
 }
 
 /* --- panneau admin : boutons de publication --- */
+document.getElementById('publicSyncNow').onclick=async()=>{
+  const button=document.getElementById('publicSyncNow');
+  if(button)button.disabled=true;
+  publicSyncState('pending','synchronisation manuelle');
+  try{
+    await load();
+    const weeks=maskPublishWeeks();
+    const fresh=await publishWeeks(weeks,{quiet:true});
+    if(fresh===false)throw Error('publication hebdomadaire refusée (voir le message ci-dessus)');
+    publicSyncState('ok',weeks.length+' semaine(s) · '+weekLabelOf(adminShownWeekIso()));
+    notify('Page publique synchronisée ('+weeks.length+' semaine(s)).','success');
+    void refreshPublicState();
+  }catch(error){
+    publicSyncState('error',failure(error));
+    notify('Synchronisation impossible : '+failure(error),'error');
+  }finally{if(button)button.disabled=false;}
+};
 document.getElementById('publicPublish').onclick=()=>void publishFullPublic().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicHistory').onclick=()=>void publishPublicHistory().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicRemove').onclick=()=>void publishFullPublic(true).catch(e=>notify(failure(e),'error'));
@@ -3738,11 +3786,14 @@ async function maskPublishNow(){
   const weeks=maskPublishWeeks();
   if(!weeks.length)return;
   status('Application du masquage…');
+  publicSyncState('pending','masquage');
   try{
-    await publishWeeks(weeks,{quiet:true});
+    const fresh=await publishWeeks(weeks,{quiet:true});
     status('Masquage publié');
+    if(fresh!==false)publicSyncState('ok','masquage appliqué à '+weeks.length+' semaine(s)');
     notify('Visibilité appliquée à '+(weeks.length>1?weeks.length+' semaines publiées':'la semaine affichée')+'.','success');
   }catch(error){
+    publicSyncState('error',failure(error));
     notify('Visibilité enregistrée, mais la page publique n’a pas pu être mise à jour : '+failure(error),'warn');
   }
 }
@@ -3762,6 +3813,6 @@ return C;
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6852438dbe97393',t:'MTc5Njk5ODk0Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6852438dbe97393',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68533b41d41ef2a',t:'MTc5Njk5OTU4MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68533b41d41ef2a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
