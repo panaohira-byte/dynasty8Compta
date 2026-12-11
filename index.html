@@ -240,6 +240,16 @@ body.ro main form button:not([type=button]){display:none!important}
 #d8Public .native-sidebar .nav-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #d8Public .native-mobile-nav{display:none}
 @media(max-width:1023px){#d8Public .native-mobile-nav{display:flex}}
+/* ===== Lisibilité : montants jamais coupés, contenu jamais masqué ===== */
+main p,main small,main li,main td,main th,main .d8-estate *{text-wrap:pretty}
+body.ro .ro-col-write,body.cloud-preview .ro-col-write,#d8Public .ro-col-write{display:none!important}
+body.ro main table button,body.cloud-preview main table button{display:none!important}
+#d8Public main table .ro-static{display:none!important}
+body.ro main .overflow-x-auto,body.d8-public #publicBlocks .overflow-x-auto,body.cloud-preview #publicBlocks .overflow-x-auto{-webkit-overflow-scrolling:touch}
+@media(max-width:1023px){
+body.ro main .overflow-x-auto,body.d8-public #publicBlocks .overflow-x-auto,body.cloud-preview #publicBlocks .overflow-x-auto{background-image:linear-gradient(to left,rgba(148,163,184,.22),rgba(148,163,184,0));background-repeat:no-repeat;background-position:right center;background-size:22px 100%}
+body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
+}
 </style></head>
 <body class="cloud-locked ro min-h-screen flex flex-col lg:flex-row selection:bg-amber-500/30 selection:text-amber-200">
 
@@ -2959,23 +2969,8 @@ function renderPublicShell(){}
 // Replace the initial standalone public landing with the integrated original-style shell.
 showPublic=async function(){
 if(C.user)return;
-previewingPublic=false;if(C.preview){C.preview=false;syncRole();}
-document.body.classList.remove('cloud-locked','d8-public-auth');
-document.body.classList.add('d8-public');
-publicRoot.hidden=false;
-gate.hidden=true;
-let weekly=null;
-try{weekly=await fetchPublicWeek(null);}catch(error){weekly=null;}
-if(C.user)return;
-if(weekly){
-publicWeekMode=true;
-publicDocument=normalizeDoc(weekly);
-}else{
-publicWeekMode=false;
-try{publicDocument=normalizeDoc(assert(await client.rpc('read_public_page')));}
-catch(error){publicDocument={blocks:[],meta:{}};}
-}
-renderPublicShell();
+if(C.preview){C.preview=false;syncRole();}
+await openPublicPage(false);
 };
 
 // Reuse the approved interface's actual markup and classes, not a second design.
@@ -3008,20 +3003,9 @@ admin();
 notify(failure(e),'error');
 return;
 }
-previewingPublic=true;
-C.preview=true;syncRole();render();
-document.body.classList.remove('cloud-locked','d8-public-auth');
-document.body.classList.add('d8-public');
-publicRoot.hidden=false;
-gate.hidden=true;
 publicTab='dash';
-try{
-const doc=assert(await client.rpc('read_public_page'));publicDocument=normalizeDoc(doc);
-}catch(e){
-publicDocument={blocks:[],meta:{}};
-}
-renderPublicShell();
-window.scrollTo(0,0);
+C.preview=true;syncRole();render();
+await openPublicPage(true);
 }
 function exitPublicPreview(){
 previewingPublic=false;
@@ -3057,7 +3041,7 @@ function buildPublicHeader(){
     if(!el)return;
     el.setAttribute('data-wk-nav',sel.slice(1));
     if(!publicWeekMode||!publicWeek){
-      const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');el.replaceWith(span);return;
+      const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');span.title='Navigation par semaine indisponible : publiez l’historique depuis le panneau admin.';span.style.opacity='.35';span.style.cursor='not-allowed';el.replaceWith(span);return;
     }
     if(sel==='#cur'){el.title='Revenir à la semaine en cours';el.disabled=false;el.style.opacity='';el.style.cursor='';el.onclick=()=>void openPublicWeek(currentWeekIso());return;}
     const blocked=sel==='#prev'?(!!bounds.min&&publicWeek<=bounds.min):(!!bounds.max&&publicWeek>=bounds.max);
@@ -3486,6 +3470,48 @@ const autoCatchUpTimer=setInterval(()=>{
   if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek();}
 },6000);
 
+/* --- colonnes d'action : sans objet en lecture seule et sur la page publique --- */
+function markWriteColumns(){
+  document.querySelectorAll('main table').forEach(table=>{
+    const head=table.querySelector('thead tr');
+    if(!head)return;
+    let idx=-1;
+    [...head.children].forEach((th,i)=>{if(/^actions?$/i.test((th.textContent||'').trim()))idx=i;});
+    if(idx<0)return;
+    for(const row of table.querySelectorAll('tr')){
+      const cells=[...row.children];
+      if(cells.length<=idx)continue;
+      if(readOnly)cells[idx].classList.add('ro-col-write');
+      else cells[idx].classList.remove('ro-col-write');
+    }
+  });
+}
+const syncRoleBase=syncRole;
+syncRole=function(){syncRoleBase();try{markWriteColumns();}catch(e){}};
+const renderBase=render;
+render=function(){renderBase();try{markWriteColumns();}catch(e){}};
+
+/* --- ouverture de la page publique (visiteur ou aperçu admin) --- */
+async function openPublicPage(asPreview){
+  previewingPublic=!!asPreview;
+  document.body.classList.remove('cloud-locked','d8-public-auth');
+  document.body.classList.add('d8-public');
+  publicRoot.hidden=false;
+  gate.hidden=true;
+  let weekly=null;
+  try{weekly=await fetchPublicWeek(null);}catch(error){weekly=null;}
+  if(weekly){
+    publicWeekMode=true;
+    publicDocument=normalizeDoc(weekly);
+  }else{
+    publicWeekMode=false;
+    try{publicDocument=normalizeDoc(assert(await client.rpc('read_public_page')));}
+    catch(error){publicDocument={blocks:[],meta:{}};}
+  }
+  renderPublicShell();
+  try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+}
+
 /* --- lecture publique --- */
 async function fetchPublicWeek(iso){
   const response=await client.rpc('read_public_week',{p_week:iso||null});
@@ -3559,6 +3585,6 @@ return C;
 })();
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6846ed56ca3bc14',t:'MTc5Njk5MTUxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6846ed56ca3bc14',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6849c658f1073f1',t:'MTc5Njk5MzM4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6849c658f1073f1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684d1e1bd1d3517',t:'MTc5Njk5NTU3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684d1e1bd1d3517',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
