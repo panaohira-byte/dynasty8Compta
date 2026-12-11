@@ -3304,7 +3304,7 @@ function gotoDisplayedWeek(iso){
 }
 
 /* --- construction d'un instantané par semaine (capture en mode lecture seule) --- */
-function captureSections(excluded){
+function captureSections(excluded,markedMasked){
   const captured=[];
   [...document.querySelectorAll('main section[data-tab]')].forEach((section,index)=>{
     const tabs=section.dataset.tab.split(/\s+/).filter(t=>shellTabs.some(x=>x[0]===t));
@@ -3329,6 +3329,14 @@ function captureSections(excluded){
       }
     }
     if(dropWhole)return;
+    /* Filet de sécurité : tout ce que l'admin affiche comme masqué (contour pointillé / onglet barré)
+       est retiré de l'instantané, même si le sélecteur enregistré ne correspond plus. */
+    if(markedMasked&&markedMasked.length){
+      for(const node of markedMasked){
+        const target=map.get(node);
+        if(target&&target!==clone)target.remove();
+      }
+    }
     clone.querySelectorAll('.cloud-admin-only,.d8-eye,.cloud-photo-tools,#cloudPendingProperty,.cloud-pick-hover,#cloudPickBar').forEach(e=>e.remove());
     if(!C.branding.showFinance)clone.querySelectorAll('.cloud-finance').forEach(e=>e.remove());
     neutraliseControls(clone);
@@ -3349,16 +3357,18 @@ async function buildWeekSnapshots(weekList,excluded){
   const previousPreview=C.preview;
   const restoreWeek=adminShownWeekIso();
   const out=[];
+  let markedMasked=[];
   try{
     if(window.Chart){try{Chart.defaults.animation=false;}catch(e){}}
+    try{markedMasked=[...document.querySelectorAll('main .d8-hidden-public,main .d8-tab-off')];}catch(error){markedMasked=[];}
     C.preview=true;syncRole();render();
     if(window.Chart){try{for(const chart of Object.values(Chart.instances||{})){chart.options.animation=false;chart.resize();chart.update('none');}Chart.defaults.animation=true;}catch(e){}}
     for(const iso of weekList){
       gotoDisplayedWeek(iso);
-      const captured=captureSections(excluded);
+      const captured=captureSections(excluded,markedMasked);
       let heroImage='';
       for(const item of captured)if(item.heroImage)heroImage=item.heroImage;
-      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency}});
+      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency,masks:maskSignature()}});
     }
   }finally{
     gotoDisplayedWeek(restoreWeek);
@@ -3413,6 +3423,14 @@ async function publishWeeks(weekList,options){
   void refreshPublicState();
 }
 
+function maskSignature(){
+  const list=[...(C.branding.maskedSelectors||[])].map(String).slice().sort();
+  if(!list.length)return '0';
+  const src=list.join('|');
+  let h=2166136261;
+  for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(36);
+}
 function weeksToPublish(){
   const dates=[];
   for(const entry of (typeof entries!=='undefined'?entries:[])){if(entry&&entry.date)dates.push(mondayOfDate(dateOfIso(entry.date)).getTime());}
@@ -3529,9 +3547,25 @@ async function refreshPublicState(){
   box.className='text-xs '+(current?'text-emerald-400':'text-amber-400');
   box.textContent=list.length+' semaine(s) publiée(s)'+(at?' · dernière mise à jour : '+at:'')+(current?' · semaine en cours publiée':' · semaine en cours non publiée');
 }
+/* Réconciliation des masques : la page publique doit refléter les masquages enregistrés. */
+async function reconcileMasks(){
+  if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview||!navigator.onLine)return;
+  let doc=null;
+  try{doc=await fetchPublicWeek(currentWeekIso());}catch(error){return;}
+  if(!doc)return;
+  const published=String((doc.meta&&doc.meta.masks)||'0');
+  if(published===maskSignature())return;
+  const weeks=publishedWeeksList();
+  if(!weeks.length)return;
+  try{
+    await publishWeeks(weeks.slice(-60),{quiet:true});
+    notify('Masquages appliqués à la page publique.','success');
+    void refreshPublicState();
+  }catch(error){}
+}
 /* Filet de sécurité : au démarrage, on vérifie la publication une fois l’app prête. */
 const autoCatchUpTimer=setInterval(()=>{
-  if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek();}
+  if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek().then(()=>reconcileMasks()).catch(()=>{});}
 },6000);
 
 /* --- colonnes d'action : sans objet en lecture seule et sur la page publique --- */
@@ -3656,7 +3690,32 @@ const eyeStyle=document.createElement('style');eyeStyle.textContent='.d8-eye{dis
 const pill=document.createElement('button');pill.type='button';pill.id='d8PubPill';pill.hidden=true;pill.innerHTML=EYE+'<span>Mettre à jour la page publique</span>';
 pill.onclick=()=>void publishFullPublic().catch(e=>notify(failure(e),'error'));document.body.append(pill);
 function setDirty(v){pill.hidden=!v||C.role!=='admin'||C.preview;}
-function toggleKey(key){const old=C.branding.maskedSelectors||[],next=old.includes(key)?old.filter(x=>x!==key):[...old,key];C.branding={...C.branding,maskedSelectors:next};paintEyes();setDirty(true);void C.run(()=>writeSettings(C.settings,{...C.branding,maskedSelectors:next}),'Visibilité enregistrée.').catch(()=>{});}
+let maskPublishTimer=null;
+function maskPublishWeeks(){
+  const list=(typeof publishedWeeksList==='function'?publishedWeeksList():[]).slice();
+  const shown=adminShownWeekIso();
+  if(!list.includes(shown))list.push(shown);
+  list.sort();
+  return list.length>60?list.slice(-60):list;
+}
+function scheduleMaskPublish(){
+  if(!C.ready||C.role!=='admin'||C.preview||!navigator.onLine)return;
+  clearTimeout(maskPublishTimer);
+  maskPublishTimer=setTimeout(()=>{void maskPublishNow();},1200);
+}
+async function maskPublishNow(){
+  const weeks=maskPublishWeeks();
+  if(!weeks.length)return;
+  status('Application du masquage…');
+  try{
+    await publishWeeks(weeks,{quiet:true});
+    status('Masquage publié');
+    notify('Visibilité appliquée à '+(weeks.length>1?weeks.length+' semaines publiées':'la semaine affichée')+'.','success');
+  }catch(error){
+    notify('Visibilité enregistrée, mais la page publique n’a pas pu être mise à jour : '+failure(error),'warn');
+  }
+}
+function toggleKey(key){const old=C.branding.maskedSelectors||[],next=old.includes(key)?old.filter(x=>x!==key):[...old,key];C.branding={...C.branding,maskedSelectors:next};paintEyes();setDirty(true);void C.run(()=>writeSettings(C.settings,{...C.branding,maskedSelectors:next}),'Visibilité enregistrée.').catch(()=>{});scheduleMaskPublish();}
 function eyeButton(key){const b=document.createElement('span');b.className='d8-eye';b.setAttribute('role','button');b.tabIndex=0;b.dataset.eyeKey=key;b.onclick=e=>{e.preventDefault();e.stopPropagation();try{admin();toggleKey(key);}catch(err){notify(failure(err),'error');}};return b;}
 function paintEyes(){document.querySelectorAll('.d8-eye').forEach(b=>{const key=b.dataset.eyeKey,off=(C.branding.maskedSelectors||[]).includes(key);b.classList.toggle('off',off);b.innerHTML=off?EYE_OFF:EYE;b.title=off?'Masqué au public — cliquer pour rendre visible':'Visible au public — cliquer pour masquer';b.parentElement?.classList.toggle(key.startsWith('tab:')?'d8-tab-off':'d8-hidden-public',off);});}
 function decorateEyes(){
@@ -3672,6 +3731,6 @@ return C;
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684f62e8a553517',t:'MTc5Njk5NzA2MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684f62e8a553517',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6850aa6c9c07393',t:'MTc5Njk5Nzg5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6850aa6c9c07393',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
