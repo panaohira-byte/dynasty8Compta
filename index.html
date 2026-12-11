@@ -438,10 +438,10 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       <!-- VUE 2 : SAISIE & MOUVEMENTS (ERGONOMIE POUSSEE)                -->
       <!-- ============================================================== -->
       <section data-tab="ops" class="tab-pane hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           <!-- PANNEAU GAUCHE : FORMULAIRE INTELLIGENT -->
-          <div id="saisieCard" class="lg:col-span-5 xl:col-span-4 glass-card rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
+          <div id="saisieCard" class="lg:col-span-5 xl:col-span-4 glass-card rounded-2xl p-5 sm:p-6" style="align-self:start">
             <div class="flex items-center justify-between mb-4">
               <h2 id="fTitle" class="font-display font-bold text-base text-slate-900 dark:text-white">Nouveau mouvement</h2>
               <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400">Auto-save</span>
@@ -709,8 +709,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
               <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">RIB / Compte</label>
               <input id="arib" type="text" placeholder="ex. MB-849201" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono focus:outline-none focus:border-amber-500">
             </div>
-            <div class="sm:col-span-2">
-              <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition active:scale-95">
+            <div class="sm:col-span-2" style="align-self:stretch">
+              <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition active:scale-95" style="height:100%">
                 + Ajouter l'agent
               </button>
             </div>
@@ -790,8 +790,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
               <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Part bénéfice (%)</label>
               <input id="ip" type="number" min="0" max="100" step="0.5" required placeholder="ex. 25" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono focus:outline-none focus:border-amber-500">
             </div>
-            <div class="sm:col-span-2">
-              <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition active:scale-95">
+            <div class="sm:col-span-2" style="align-self:stretch">
+              <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition active:scale-95" style="height:100%">
                 + Ajouter
               </button>
             </div>
@@ -2996,6 +2996,52 @@ body.d8-public-auth #d8Public{display:contents!important}
 `;document.head.append(nativeCss);
 // All markup captured above is the untouched static interface, never loaded agency data.
 function fillPublicHead(){const g=GROUPS[publicTab]||GROUPS.dash,el=document.getElementById('publicPageHead');if(el&&g)el.innerHTML='<p class="font-mono text-[11px] uppercase tracking-[.22em] text-amber-500">'+g.n+' — '+esc(g.d)+'</p><h2 class="font-display font-extrabold text-4xl sm:text-5xl mt-1">'+esc(g.t)+'</h2>';}
+/* ---------- Aperçu lecture seule : instantané calculé sur les données affichées ---------- */
+function previewVeilCss(){
+  if(document.getElementById('d8CaptureCss'))return;
+  const st=document.createElement('style');
+  st.id='d8CaptureCss';
+  st.textContent='.d8-capture-veil{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(6,8,14,.72);backdrop-filter:blur(6px)}.d8-capture-box{display:flex;align-items:center;gap:12px;padding:18px 22px;border-radius:16px;background:rgba(17,20,28,.96);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;font-size:13px;font-weight:600;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}.d8-capture-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#ff5a26;animation:d8spin .8s linear infinite;display:inline-block}@keyframes d8spin{to{transform:rotate(360deg)}}';
+  document.head.append(st);
+}
+function previewVeil(on){
+  let veil=document.getElementById('publicCaptureVeil');
+  if(on){
+    previewVeilCss();
+    if(!veil){
+      veil=document.createElement('div');
+      veil.id='publicCaptureVeil';
+      veil.className='d8-capture-veil';
+      veil.innerHTML='<div class="d8-capture-box"><span class="d8-capture-spin" aria-hidden="true"></span><span>Aperçu lecture seule · synchronisation des données…</span></div>';
+      document.body.append(veil);
+    }
+    veil.hidden=false;
+    return;
+  }
+  if(veil)veil.remove();
+}
+async function captureWeekDoc(iso){
+  const wasPublic=document.body.classList.contains('d8-public');
+  const wasHidden=publicRoot.hidden;
+  if(wasPublic){previewVeil(true);document.body.classList.remove('d8-public');publicRoot.hidden=true;}
+  let doc=null;
+  try{
+    const docs=await buildWeekSnapshots([iso],[...(C.branding.maskedSelectors||[])]);
+    doc=(docs&&docs[0])||null;
+  }catch(error){doc=null;}
+  finally{
+    if(wasPublic){document.body.classList.add('d8-public');publicRoot.hidden=wasHidden;previewVeil(false);}
+  }
+  return doc;
+}
+function pushPreviewDoc(doc,relabel){
+  if(!doc)return false;
+  publicWeekMode=true;
+  publicWeek=relabel||doc.week;
+  publicDocument=normalizeDoc({version:3,week:publicWeek,blocks:doc.blocks,meta:{...(doc.meta||{}),week:(doc.meta&&doc.meta.week)||weekLabelOf(publicWeek)}});
+  if(navigator.onLine)void uploadWeekDocs([{...doc,week:publicWeek}],{quiet:true}).then(()=>refreshPublicState()).catch(()=>{});
+  return true;
+}
 async function enterPublicPreview(){
 try{
 admin();
@@ -3004,8 +3050,13 @@ notify(failure(e),'error');
 return;
 }
 publicTab='dash';
+const week=adminShownWeekIso();
+publicWeeks=weeksToPublish();
+const doc=await captureWeekDoc(week);
+const live=pushPreviewDoc(doc);
+if(!live){publicWeekMode=false;publicDocument={blocks:[],meta:{week:weekLabelOf(week)}};}
 C.preview=true;syncRole();render();
-await openPublicPage(true);
+await openPublicPage(true,live?publicDocument:null);
 }
 function exitPublicPreview(){
 previewingPublic=false;
@@ -3232,7 +3283,12 @@ function weekLabelOf(iso){if(!iso)return '';const a=dateOfIso(iso),b=new Date(a.
 function currentWeekIso(){return isoOfDate(mondayOfDate(new Date()));}
 function stepWeekIso(iso,n){return isoOfDate(new Date(dateOfIso(iso).getTime()+n*WEEK_MS));}
 function adminShownWeekIso(){const el=document.getElementById('wk');const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(el?el.textContent:'');return m?m[3]+'-'+m[2]+'-'+m[1]:currentWeekIso();}
-function publishedWeeksList(){return (publicWeeks||[]).map(w=>String(w).slice(0,10)).filter(Boolean).sort();}
+function publishedWeeksList(){
+  if(previewingPublic){
+    try{const live=weeksToPublish();if(live&&live.length)return live.map(w=>String(w).slice(0,10)).filter(Boolean).sort();}catch(error){}
+  }
+  return (publicWeeks||[]).map(w=>String(w).slice(0,10)).filter(Boolean).sort();
+}
 function publishedBounds(){const list=publishedWeeksList();return {min:list[0]||null,max:list.length?list[list.length-1]:null};}
 
 let publicWeek=null,publicWeeks=[],publicAssets={},publicWeekMode=false,publicLoading=false,autoPublishTimer=null;
@@ -3319,12 +3375,11 @@ async function buildWeekSnapshots(weekList,excluded){
   return out;
 }
 
-async function publishWeeks(weekList,options){
+async function uploadWeekDocs(docs,options){
   options=options||{};
   const quiet=!!options.quiet;
-  const excluded=[...(C.branding.maskedSelectors||[])];
-  if(!weekList.length)return;
-  const docs=await buildWeekSnapshots(weekList,excluded);
+  const excluded=options.excluded||[...(C.branding.maskedSelectors||[])];
+  if(!docs||!docs.length)return false;
   const heroImage=docs.map(d=>d.heroImage).find(Boolean)||publicAssets.heroImage||'';
   let weeksSupported=true;
   if(heroImage){
@@ -3342,9 +3397,18 @@ async function publishWeeks(weekList,options){
     const last=docs[docs.length-1];
     assert(await client.rpc('publish_public_page',{p_agency:C.agency,p_document:{version:2,blocks:last.blocks,meta:last.meta},p_selections:excluded.map(s=>'!'+s)}));
     if(!quiet)notify('Publication enregistrée sur la semaine affichée. Exécutez le script SQL fourni pour activer la navigation par semaine et l’historique public.','warn');
-  }else if(!quiet){
-    notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
   }
+  return weeksSupported;
+}
+
+async function publishWeeks(weekList,options){
+  options=options||{};
+  const quiet=!!options.quiet;
+  const excluded=[...(C.branding.maskedSelectors||[])];
+  if(!weekList.length)return;
+  const docs=await buildWeekSnapshots(weekList,excluded);
+  const fresh=await uploadWeekDocs(docs,{quiet:quiet,excluded:excluded});
+  if(fresh&&!quiet)notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
   setDirty(false);
   void refreshPublicState();
 }
@@ -3492,12 +3556,17 @@ const renderBase=render;
 render=function(){renderBase();try{markWriteColumns();}catch(e){}};
 
 /* --- ouverture de la page publique (visiteur ou aperçu admin) --- */
-async function openPublicPage(asPreview){
+async function openPublicPage(asPreview,preset){
   previewingPublic=!!asPreview;
   document.body.classList.remove('cloud-locked','d8-public-auth');
   document.body.classList.add('d8-public');
   publicRoot.hidden=false;
   gate.hidden=true;
+  if(preset&&publicWeekMode){
+    /* Aperçu admin : l'instantané vient d'être capturé sur les données affichées,
+       la lecture seule est donc strictement identique à l'admin. */
+    publicDocument=normalizeDoc(preset);
+  }else{
   let weekly=null;
   try{weekly=await fetchPublicWeek(null);}catch(error){weekly=null;}
   if(weekly){
@@ -3507,6 +3576,7 @@ async function openPublicPage(asPreview){
     publicWeekMode=false;
     try{publicDocument=normalizeDoc(assert(await client.rpc('read_public_page')));}
     catch(error){publicDocument={blocks:[],meta:{}};}
+  }
   }
   renderPublicShell();
   try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
@@ -3525,6 +3595,23 @@ async function fetchPublicWeek(iso){
 }
 async function openPublicWeek(iso){
   if(publicLoading)return;
+  if(previewingPublic){
+    publicLoading=true;
+    const target=iso||currentWeekIso();
+    try{
+      const doc=await captureWeekDoc(target);
+      if(!pushPreviewDoc(doc,target)){publicDocument={blocks:[],meta:{week:weekLabelOf(target)}};publicWeek=target;}
+      publicWeeks=weeksToPublish();
+    }catch(error){
+      publicDocument={blocks:[],meta:{week:weekLabelOf(target)}};
+      publicWeek=target;
+    }finally{
+      publicLoading=false;
+      renderPublicShell();
+      try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+    }
+    return;
+  }
   publicLoading=true;
   try{
     const doc=await fetchPublicWeek(iso);
@@ -3584,7 +3671,7 @@ try{decorateEyes();}catch{}
 return C;
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6846ed56ca3bc14',t:'MTc5Njk5MTUxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6846ed56ca3bc14',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684d1e1bd1d3517',t:'MTc5Njk5NTU3NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684d1e1bd1d3517',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684f62e8a553517',t:'MTc5Njk5NzA2MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684f62e8a553517',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
