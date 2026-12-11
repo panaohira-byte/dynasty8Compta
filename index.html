@@ -2817,7 +2817,7 @@ C.role=membership.role;C.branding=brand.data||{};C.settings=settings;C.records=n
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
 async function bootstrap(){if(currentAuthMode==='password')return;try{const {session}=assert(await client.auth.getSession());if(!session){clearData();await showPublic();return;}document.body.classList.remove('d8-public','d8-public-auth');publicRoot.hidden=true;C.user=session.user;const memberships=assert(await client.from('memberships').select('agency_id,role').eq('user_id',session.user.id));C.memberships=memberships;if(!memberships.length){clearData();C.user=session.user;locked(true);document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;document.getElementById('cloudAgencyOnboarding').hidden=false;document.getElementById('cloudGateTitle').textContent='Bienvenue, votre compte est prêt.';gateMessage('Connecté : '+session.user.email);return;}const selected=memberships.find(m=>m.agency_id===C.agency)||memberships[0];if(C.agency!==selected.agency_id){C.generation++;C.agency=selected.agency_id;}C.role=selected.role;await load();if(!C.ready)return;locked(false);syncRole();if(C.role==='viewer')showTab('properties');if(!refreshTimer)refreshTimer=setInterval(()=>{if(C.ready&&C.pending===0&&!document.hidden&&!userIsEditing())void load().catch(()=>{});},30000);// Cross-device refresh uses polling and focus refresh; no WebSocket dependency.
 }catch(error){if(!C.user){void showPublic();return;}locked(true);gateMessage(failure(error),true);}}
-C.run=function(action,message='Modification enregistrée en ligne.'){C.pending++;document.body.classList.add('cloud-saving');status('Enregistrement…');const linked=C.submittingProperty?{...C.submittingProperty}:null;C.submittingProperty=null;const job=chain.catch(()=>{}).then(async()=>{try{writer();C.activeProperty=linked;const result=await action();await load();notify(message,'success');return result;}catch(error){notify(failure(error),'error');await load().catch(()=>{});throw error;}finally{C.activeProperty=null;C.pending--;if(!C.pending)document.body.classList.remove('cloud-saving');}});chain=job;return job;};
+C.run=function(action,message='Modification enregistrée en ligne.'){C.pending++;document.body.classList.add('cloud-saving');status('Enregistrement…');const linked=C.submittingProperty?{...C.submittingProperty}:null;C.submittingProperty=null;const job=chain.catch(()=>{}).then(async()=>{try{writer();C.activeProperty=linked;const result=await action();await load();notify(message,'success');try{scheduleAutoPublish();}catch(e){}return result;}catch(error){notify(failure(error),'error');await load().catch(()=>{});throw error;}finally{C.activeProperty=null;C.pending--;if(!C.pending)document.body.classList.remove('cloud-saving');}});chain=job;return job;};
 const kinds={entries:'entry',agents:'agent',investors:'investor'};
 async function addRecord(kind,payload,id=UUID()){writer();if(['agent','investor'].includes(kind))admin();payload={...payload};delete payload.id;if(kind==='agent'){payload.pct=num(gradePct[payload.grade],0);payload.salary=num(gradeSal[payload.grade],0);}if(kind==='entry'){validateEntry(payload);if(C.activeProperty){const p=C.activeProperty;if(payload.type!=='in'||payload.cat!==(p.kind==='sale'?'Vente de maison':'Location'))throw Error('Le type de l’opération préparée ne correspond plus au bien.');payload.propertyId=p.id;const result=assert(await client.rpc('confirm_property_entry',{p_agency:C.agency,p_property:p.id,p_entry:payload}));C.pendingProperty=null;pendingPropertyNotice();return result;}}
 const data=assert(await client.from('records').insert({id,agency_id:C.agency,kind,payload}).select('id').single());return data.id;}
@@ -2867,7 +2867,7 @@ const photoTools=document.createElement('button');photoTools.type='button';photo
 const visibilityStyle=document.createElement('style');document.head.append(visibilityStyle);
 function applyVisibility(){let css='';if(!C.branding.showFinance)css+='body.cloud-viewer .cloud-finance,body.cloud-preview .cloud-finance{display:none!important}\n';for(const s of C.branding.maskedSelectors||[]){if(typeof s!=='string'||s.length>500||/[{}<;@]|\burl\(/i.test(s))continue;if(s.startsWith('tab:')){const t=s.slice(4).replace(/[^a-z0-9_-]/gi,'');css+='body.cloud-preview [data-t="'+t+'"],body.cloud-viewer [data-t="'+t+'"],body.cloud-preview section[data-tab="'+t+'"],body.cloud-viewer section[data-tab="'+t+'"]{display:none!important}';continue;}try{document.querySelector(s);css+='body.cloud-preview '+s+',body.cloud-viewer '+s+'{display:none!important}';}catch(e){}}visibilityStyle.textContent=css;}
 const manage=document.createElement('dialog');manage.id='cloudManage';manage.className='cloud-dialog cloud-wide-dialog';manage.innerHTML=`<div class="cloud-dialog-head"><div><span class="cloud-eyebrow">ESPACE AGENCE EN LIGNE</span><h2>Mon compte & paramètres</h2></div><button type="button" id="cloudManageClose" aria-label="Fermer">✕</button></div><p id="cloudIdentity" class="cloud-help"></p><div class="cloud-filters"><button id="cloudRefreshNow" type="button">Actualiser les données</button><button id="cloudLogout" type="button">Se déconnecter</button></div><div class="cloud-admin-only" id="cloudAdminPanel"><details id="cloudBrandDetails"><summary>Image et textes d’accueil</summary><form id="cloudBrandForm"><div class="cloud-form-grid"><label class="cloud-wide">Titre d’introduction<textarea name="headline" rows="2" maxlength="160"></textarea></label><label class="cloud-wide">Description<textarea name="description" rows="2" maxlength="500"></textarea></label><label>En-tête sur la photo<input name="photoLabel" maxlength="160"></label><label>Slogan sur la photo<input name="photoSlogan" maxlength="160"></label><label>Titre de la photo<input name="imageTitle" maxlength="120"></label><label>Sous-titre de la photo<input name="imageSubtitle" maxlength="160"></label><label>Zoom<input name="zoom" type="range" min="1" max="3" step="0.01"></label><label>Position horizontale<input name="x" type="range" min="0" max="100" step="1"></label><label>Position verticale<input name="y" type="range" min="0" max="100" step="1"></label><label>Nouvelle image (5 Mo maximum)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="cloud-inline"><input name="resetImage" type="checkbox">Rétablir l’image d’origine</label></div><button class="cloud-primary" type="submit">Enregistrer la personnalisation</button></form></details><details><summary>Comptes et droits d’accès</summary><p class="cloud-help">Le membre doit créer son compte et confirmer son email avant d’être ajouté. Les droits sont appliqués par la base de données.</p><form id="cloudMemberForm"><label>Email du membre<input name="email" type="email" required></label><label>Rôle<select name="role"><option value="viewer">Lecteur — catalogue, sans achat ni comptabilité</option><option value="accountant">Comptable — opérations et propriétés</option><option value="admin">Administrateur — accès complet</option><option value="remove">Retirer l’accès</option></select></label><button type="submit">Appliquer l’accès</button></form><div id="cloudMembers"></div></details><details><summary>Masquage visuel par blocs</summary><p class="cloud-help">L’admin voit tout. Les lecteurs reçoivent seulement le catalogue autorisé par la base, sans prix d’achat ni comptabilité. Les lecteurs, l’aperçu et la page publique affichent exactement la même mise en page que l’admin : seuls les contrôles d’écriture disparaissent. Pour retirer un élément, utilisez l’icône œil à côté de chaque onglet, bloc ou texte : elle s’applique aux lecteurs, à l’aperçu et (après republication) au public.</p><label class="cloud-inline"><input type="checkbox" id="cloudShowFinance">Afficher les prix d’achat (colonne finance) aux lecteurs et au public</label><button id="cloudResetVisibility" type="button">Tout rendre visible (repartir de zéro)</button><div id="cloudMasks"></div></details><details><summary>Sauvegarde, import et archives</summary><p class="cloud-help">La sauvegarde des données actives se télécharge dans Banque & capital. L’import d’une ancienne sauvegarde est réservé à une agence vide. Les comptes, images, documents binaires et archives ne sont pas inclus dans cet export.</p><button id="cloudLoadArchives" type="button">Afficher les archives</button><div id="cloudArchives"></div></details></div><p class="cloud-help">L’aperçu lecture seule de l’admin est visuel. Les restrictions réelles d’un lecteur sont appliquées côté serveur et ne peuvent pas être désactivées depuis le site.</p>`;document.body.append(manage);
-function showManage(section){if(!C.ready)return;document.getElementById('cloudIdentity').textContent=(C.user?.email||'')+' · '+({admin:'Administrateur',accountant:'Comptable',viewer:'Lecteur'}[C.role]||'');document.getElementById('cloudAdminPanel').hidden=C.role!=='admin'||C.preview;if(C.role==='admin'&&!C.preview){const b=C.branding,f=document.getElementById('cloudBrandForm');const values={headline:b.headline||document.querySelector('.d8-intro h2')?.innerText||'',description:b.description||document.querySelector('.d8-intro p')?.textContent||'',photoLabel:b.photoLabel||originalCaption.label,photoSlogan:b.photoSlogan||originalCaption.slogan,imageTitle:b.imageTitle||originalCaption.title,imageSubtitle:b.imageSubtitle||originalCaption.subtitle,zoom:b.zoom||1,x:b.x??50,y:b.y??50};f.reset();for(const [k,v]of Object.entries(values))f.elements[k].value=v;void listMembers();drawMasks();}if(section==='brand')document.getElementById('cloudBrandDetails').open=true;manage.showModal();}
+function showManage(section){if(!C.ready)return;document.getElementById('cloudIdentity').textContent=(C.user?.email||'')+' · '+({admin:'Administrateur',accountant:'Comptable',viewer:'Lecteur'}[C.role]||'');document.getElementById('cloudAdminPanel').hidden=C.role!=='admin'||C.preview;if(C.role==='admin'&&!C.preview){const b=C.branding,f=document.getElementById('cloudBrandForm');const values={headline:b.headline||document.querySelector('.d8-intro h2')?.innerText||'',description:b.description||document.querySelector('.d8-intro p')?.textContent||'',photoLabel:b.photoLabel||originalCaption.label,photoSlogan:b.photoSlogan||originalCaption.slogan,imageTitle:b.imageTitle||originalCaption.title,imageSubtitle:b.imageSubtitle||originalCaption.subtitle,zoom:b.zoom||1,x:b.x??50,y:b.y??50};f.reset();for(const [k,v]of Object.entries(values))f.elements[k].value=v;void listMembers();drawMasks();const showFinanceBox=document.getElementById('cloudShowFinance');if(showFinanceBox)showFinanceBox.checked=!!C.branding.showFinance;const autoBox=document.getElementById('cloudAutoPublish');if(autoBox)autoBox.checked=C.branding.autoPublish!==false;}if(section==='brand')document.getElementById('cloudBrandDetails').open=true;manage.showModal();}
 document.getElementById('cloudManageClose').onclick=()=>manage.close();document.getElementById('cloudLogout').onclick=()=>void logout();document.getElementById('cloudRefreshNow').onclick=()=>void load().catch(()=>{});
 document.getElementById('cloudBrandForm').onsubmit=async e=>{e.preventDefault();try{admin();const f=new FormData(e.target),branding={...C.branding};for(const k of ['headline','description','photoLabel','photoSlogan','imageTitle','imageSubtitle'])branding[k]=String(f.get(k)||'');for(const k of ['zoom','x','y'])branding[k]=+f.get(k);await C.run(async()=>{const image=f.get('image');if(f.get('resetImage'))branding.imagePath='';else if(image?.size){if(image.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(image.type))throw Error('Image JPG, PNG ou WebP de 5 Mo maximum.');const path=C.agency+'/'+UUID()+'.'+image.type.split('/')[1];assert(await client.storage.from('agency-media').upload(path,image,{upsert:false}));branding.imagePath=path;}await writeSettings(C.settings,branding);},'Image et textes partagés mis à jour.');manage.close();}catch(error){notify(failure(error),'error');}};
 async function listMembers(){try{admin();const data=assert(await client.rpc('list_members',{p_agency:C.agency}));document.getElementById('cloudMembers').innerHTML=data.map(m=>'<div class="cloud-list-row"><span>'+esc(m.email)+'</span><span class="cloud-badge">'+esc(m.role)+'</span></div>').join('');}catch(error){notify(failure(error),'error');}}
@@ -2895,11 +2895,11 @@ const publicStyle=document.createElement('style');publicStyle.textContent=`
 body.d8-public> :not(#d8Public):not(style):not(script){display:none!important}
 body.d8-public #d8Public{display:block!important}#d8Public{min-height:100vh;background:#080f20;color:#eef2ff;padding:24px;font-family:system-ui}#d8Public header{display:flex;justify-content:space-between;gap:16px;align-items:center;max-width:1400px;margin:auto}#publicPickBar button{padding:12px 18px;border-radius:12px;background:#2563eb;color:white;border:0;cursor:pointer}#publicBlocks{max-width:1400px;margin:auto}#publicBlocks iframe{width:100%;border:0;display:block;margin:20px 0;background:transparent;min-height:150px}#publicInfo{max-width:1400px;margin:24px auto;color:#a5b4cf}#publicPickBar[hidden]{display:none!important}#publicPickBar{position:fixed;bottom:16px;left:16px;right:16px;z-index:999999;background:#132442;color:white;padding:16px;border:1px solid #60a5fa;border-radius:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.d8-selected-public{outline:3px solid #34d399!important;outline-offset:3px}body.d8-publishing .cloud-pick-hover{outline:3px solid #60a5fa!important}
 `;document.head.append(publicStyle);
-function safeClone(source,keepHidden=false){const copy=source.cloneNode(true);copy.classList.remove('cloud-pick-hover','d8-selected-public');copy.querySelectorAll('script,iframe,object,embed,form,dialog,style,link,audio,video').forEach(e=>e.remove());copy.querySelectorAll('input,select,textarea').forEach(el=>{el.disabled=true;el.setAttribute('tabindex','-1');});copy.querySelectorAll('button').forEach(b=>{b.removeAttribute('onclick');b.removeAttribute('type');});for(const e of [copy,...copy.querySelectorAll('*')]){for(const a of [...e.attributes]){if(/^on/i.test(a.name)||['srcdoc','action','formaction','href'].includes(a.name)||(a.name.startsWith('data-')&&a.name!=='data-public-tab'))e.removeAttribute(a.name);}if(e.tagName==='IMG'){const src=e.getAttribute('src')||'';if(!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src))e.remove();}e.classList.remove('cloud-pick-hover','d8-selected-public');if(!keepHidden)e.classList.remove('hidden');}source.querySelectorAll('canvas').forEach((canvas,i)=>{const target=copy.querySelectorAll('canvas')[i];if(target){try{const img=document.createElement('img');img.src=canvas.toDataURL();img.style.cssText='width:100%;height:auto';target.replaceWith(img);}catch{target.remove();}}});return copy.outerHTML;}
+function safeClone(source,keepHidden=false){const copy=source.cloneNode(true);copy.classList.remove('cloud-pick-hover','d8-selected-public');copy.querySelectorAll('script,iframe,object,embed,form,dialog,style,link,audio,video').forEach(e=>e.remove());copy.querySelectorAll('input,select,textarea').forEach(el=>{el.disabled=true;el.setAttribute('tabindex','-1');});copy.querySelectorAll('button').forEach(b=>{b.removeAttribute('onclick');b.removeAttribute('type');});for(const e of [copy,...copy.querySelectorAll('*')]){for(const a of [...e.attributes]){if(/^on/i.test(a.name)||['srcdoc','action','formaction','href'].includes(a.name)||(a.name.startsWith('data-')&&a.name!=='data-public-tab'))e.removeAttribute(a.name);}if(e.tagName==='IMG'){const src=e.getAttribute('src')||'';if(!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src)&&src!=='d8-hero')e.remove();}e.classList.remove('cloud-pick-hover','d8-selected-public');if(!keepHidden)e.classList.remove('hidden');}source.querySelectorAll('canvas').forEach((canvas,i)=>{const target=copy.querySelectorAll('canvas')[i];if(target){try{const img=document.createElement('img');img.src=canvas.toDataURL();img.style.cssText='width:100%;height:auto';target.replaceWith(img);}catch{target.remove();}}});return copy.outerHTML;}
 async function showPublic(){}
 
 const back=document.createElement('button');back.type='button';back.textContent='← Retour à la page publique';back.onclick=()=>void showPublic();gate.querySelector('.cloud-login').prepend(back);
-const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est une copie de ce que vous voyez ici, sans les éléments masqués (icône œil à côté de chaque onglet, bloc ou texte). C’est le même réglage que pour les lecteurs. Republiez après chaque modification des données.</p><button id="publicPublish" type="button">Mettre à jour la page publique</button><button id="publicRemove" type="button">Retirer toute la page publique</button>';
+const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><label class="cloud-inline"><input type="checkbox" id="cloudAutoPublish">Republier automatiquement la semaine en cours après chaque modification</label>';
 document.getElementById('cloudAdminPanel').prepend(publication);
 
 
@@ -2912,6 +2912,7 @@ async function capturePublicBlock(source){
  const originals=[...source.querySelectorAll('img')],images=[...copy.querySelectorAll('img')];
  for(let i=0;i<originals.length;i++){
   const image=originals[i],target=images[i],src=image.currentSrc||image.src;
+  if((image.getAttribute('src')||'')==='d8-hero'){target.setAttribute('src','d8-hero');target.removeAttribute('srcset');continue;}
   if(!src||src==='data:,'){target.remove();continue;}
   if(/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src)){target.src=src;target.removeAttribute('srcset');continue;}
   const url=new URL(src,location.href);
@@ -2963,15 +2964,18 @@ document.body.classList.remove('cloud-locked','d8-public-auth');
 document.body.classList.add('d8-public');
 publicRoot.hidden=false;
 gate.hidden=true;
-try{
-const doc=assert(await client.rpc('read_public_page'));
+let weekly=null;
+try{weekly=await fetchPublicWeek(null);}catch(error){weekly=null;}
 if(C.user)return;
-publicDocument=normalizeDoc(doc);
-renderPublicShell();
-}catch(error){
-publicDocument={blocks:[],meta:{}};
-renderPublicShell();
+if(weekly){
+publicWeekMode=true;
+publicDocument=normalizeDoc(weekly);
+}else{
+publicWeekMode=false;
+try{publicDocument=normalizeDoc(assert(await client.rpc('read_public_page')));}
+catch(error){publicDocument={blocks:[],meta:{}};}
 }
+renderPublicShell();
 };
 
 // Reuse the approved interface's actual markup and classes, not a second design.
@@ -3044,8 +3048,23 @@ function buildPublicHeader(){
   header.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name))e.removeAttribute(a.name);});
   header.removeAttribute('onclick');
   const meta=publicationMeta();
-  const wk=header.querySelector('#wk');if(wk&&meta.week)wk.textContent=meta.week;
-  ['#prev','#next','#cur'].forEach(sel=>{const el=header.querySelector(sel);if(!el)return;const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');el.replaceWith(span);});
+  const wk=header.querySelector('#wk');
+  const weekText=publicWeekMode&&publicWeek?weekLabelOf(publicWeek):(meta.week||'');
+  if(wk){wk.setAttribute('data-wk-label','');if(weekText)wk.textContent=weekText;}
+  const bounds=publishedBounds();
+  ['#prev','#next','#cur'].forEach(sel=>{
+    const el=header.querySelector(sel);
+    if(!el)return;
+    el.setAttribute('data-wk-nav',sel.slice(1));
+    if(!publicWeekMode||!publicWeek){
+      const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');el.replaceWith(span);return;
+    }
+    if(sel==='#cur'){el.title='Revenir à la semaine en cours';el.disabled=false;el.style.opacity='';el.style.cursor='';el.onclick=()=>void openPublicWeek(currentWeekIso());return;}
+    const blocked=sel==='#prev'?(!!bounds.min&&publicWeek<=bounds.min):(!!bounds.max&&publicWeek>=bounds.max);
+    el.disabled=!!blocked;el.style.opacity=blocked?'.35':'';el.style.cursor=blocked?'not-allowed':'';
+    el.title=blocked?(sel==='#prev'?'Première semaine publiée':'Dernière semaine publiée'):(sel==='#prev'?'Semaine précédente':'Semaine suivante');
+    if(!blocked)el.onclick=()=>void openPublicWeek(stepWeekIso(publicWeek,sel==='#prev'?-1:1));
+  });
   [['#ri',meta.fisc],['#rt',meta.tva]].forEach(pair=>{const el=header.querySelector(pair[0]);if(!el)return;const span=document.createElement('span');span.className=el.className+' inline-block text-center';span.textContent=pair[1]===undefined||pair[1]===''?'—':String(pair[1]);el.replaceWith(span);});
   ['#themeToggleMob','#themeToggleDesk'].forEach(sel=>{const el=header.querySelector(sel);if(!el)return;const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');el.replaceWith(span);});
   const login=document.createElement('button');
@@ -3127,6 +3146,7 @@ function mountNativeBlocks(blocks){
     const cls=String(b.cls||'tab-pane space-y-6').replace(/\bhidden\b/g,'').replace(/\s+/g,' ').trim();
     wrap.className=(cls||'tab-pane space-y-6')+' public-block';
     wrap.innerHTML=sanitizeSnapshot(b.html);
+    wrap.querySelectorAll('img[src="d8-hero"]').forEach(img=>{if(publicAssets&&publicAssets.heroImage)img.src=publicAssets.heroImage;});
     wrap.querySelectorAll('[data-public-tab]').forEach(btn=>{
       btn.removeAttribute('disabled');
       btn.style.pointerEvents='auto';
@@ -3176,7 +3196,7 @@ let fullPublicPicking=false;
 
 
 
-/* ---------- Publication : instantané fidèle de ce que voit un lecteur ---------- */
+/* ---------- helpers partagés (masquage + neutralisation des champs) ---------- */
 function pairNodes(a,b,map){
   map.set(a,b);
   const ac=a.children,bc=b.children,n=Math.min(ac.length,bc.length);
@@ -3218,71 +3238,239 @@ function neutraliseControls(root){
     b.removeAttribute('onclick');b.removeAttribute('type');b.classList.add('ro-static');
   });
 }
-async function publishFullPublic(clear=false){
-  admin();
-  const excluded=[...(C.branding.maskedSelectors||[])];
-  if(!confirm(clear?'Retirer toutes les informations publiques ?':'Publier la page publique ? Elle sera identique à ce que voient les lecteurs, moins les '+excluded.length+' élément(s) masqué(s). Les autres noms, montants et textes seront visibles par tout le monde.'))return;
-  const button=document.getElementById('publicPublish');
-  if(button)button.disabled=true;
-  const previousPreview=C.preview;
+
+/* ================= Publication de la page publique, semaine par semaine ================= */
+const WEEK_MS=7*24*60*60*1000;
+function mondayOfDate(date){const d=new Date(date.getTime());d.setDate(d.getDate()-((d.getDay()+6)%7));d.setHours(0,0,0,0);return d;}
+function isoOfDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateOfIso(iso){const p=String(iso||'').slice(0,10).split('-').map(Number);return new Date(p[0]||1970,(p[1]||1)-1,p[2]||1);}
+function weekLabelOf(iso){if(!iso)return '';const a=dateOfIso(iso),b=new Date(a.getTime()+6*86400000);const f=x=>String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear();return 'Semaine du '+f(a)+' au '+f(b);}
+function currentWeekIso(){return isoOfDate(mondayOfDate(new Date()));}
+function stepWeekIso(iso,n){return isoOfDate(new Date(dateOfIso(iso).getTime()+n*WEEK_MS));}
+function adminShownWeekIso(){const el=document.getElementById('wk');const m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(el?el.textContent:'');return m?m[3]+'-'+m[2]+'-'+m[1]:currentWeekIso();}
+function publishedWeeksList(){return (publicWeeks||[]).map(w=>String(w).slice(0,10)).filter(Boolean).sort();}
+function publishedBounds(){const list=publishedWeeksList();return {min:list[0]||null,max:list.length?list[list.length-1]:null};}
+
+let publicWeek=null,publicWeeks=[],publicAssets={},publicWeekMode=false,publicLoading=false,autoPublishTimer=null;
+
+function gotoDisplayedWeek(iso){
+  if(!iso)return;
+  const start=adminShownWeekIso();
+  const delta=Math.round((dateOfIso(iso).getTime()-dateOfIso(start).getTime())/WEEK_MS);
+  const step=delta>0?'next':'prev';
+  const button=document.getElementById(step);
+  if(!button)return;
+  for(let i=0;i<Math.abs(delta)&&i<1200;i++)button.click();
+}
+
+/* --- construction d'un instantané par semaine (capture en mode lecture seule) --- */
+function captureSections(excluded){
   const captured=[];
+  [...document.querySelectorAll('main section[data-tab]')].forEach((section,index)=>{
+    const tabs=section.dataset.tab.split(/\s+/).filter(t=>shellTabs.some(x=>x[0]===t));
+    if(!tabs.length)return;
+    if(tabs.every(t=>excluded.includes('tab:'+t)))return;
+    const clone=section.cloneNode(true);
+    const originals=[...section.querySelectorAll('canvas')];
+    clone.querySelectorAll('canvas').forEach((canvas,i)=>{
+      const src=originals[i];
+      if(!src){canvas.remove();return;}
+      try{const img=document.createElement('img');img.src=src.toDataURL('image/png');img.style.cssText='width:100%;height:auto';canvas.replaceWith(img);}catch(e){canvas.remove();}
+    });
+    const map=new Map();pairNodes(section,clone,map);
+    let dropWhole=false;
+    for(const s of excluded){
+      if(String(s).startsWith('tab:'))continue;
+      let nodes=[];try{nodes=[...document.querySelectorAll(s)];}catch(e){continue;}
+      for(const node of nodes){
+        if(node===section){dropWhole=true;continue;}
+        const target=map.get(node);
+        if(target&&target!==clone)target.remove();
+      }
+    }
+    if(dropWhole)return;
+    clone.querySelectorAll('.cloud-admin-only,.d8-eye,.cloud-photo-tools,#cloudPendingProperty,.cloud-pick-hover,#cloudPickBar').forEach(e=>e.remove());
+    if(!C.branding.showFinance)clone.querySelectorAll('.cloud-finance').forEach(e=>e.remove());
+    neutraliseControls(clone);
+    let heroImage='';
+    const hero=clone.querySelector('.d8-photo img');
+    if(hero){
+      const src=hero.getAttribute('src')||'';
+      if(/^data:image\//i.test(src)){heroImage=src;hero.setAttribute('src','d8-hero');}
+    }
+    clone.classList.remove('hidden','d8-eye-host','d8-hidden-public','d8-public-excluded','d8-selected-public','cloud-pick-hover');
+    clone.removeAttribute('hidden');
+    captured.push({id:'tab-'+tabs[0]+'-'+index,title:(shellTabs.find(t=>t[0]===tabs[0])||[])[1]||tabs[0],tab:tabs.join(' '),order:index,cls:section.className.replace(/\bhidden\b/g,'').replace(/\s+/g,' ').trim(),heroImage,node:clone});
+  });
+  return captured;
+}
+
+async function buildWeekSnapshots(weekList,excluded){
+  const previousPreview=C.preview;
+  const restoreWeek=adminShownWeekIso();
+  const out=[];
   try{
-    if(!clear){
-      /* On capture la page telle que la voit un lecteur (mode lecture seule), puis on restaure l'admin. */
-      if(window.Chart){try{Chart.defaults.animation=false;}catch(e){}}
-      C.preview=true;syncRole();render();
-      if(window.Chart){try{for(const chart of Object.values(Chart.instances||{})){chart.options.animation=false;chart.resize();chart.update('none');}Chart.defaults.animation=true;}catch(e){}}
-      [...document.querySelectorAll('main section[data-tab]')].forEach((section,index)=>{
-        const tabs=section.dataset.tab.split(/\s+/).filter(t=>shellTabs.some(x=>x[0]===t));
-        if(!tabs.length)return;
-        if(tabs.every(t=>excluded.includes('tab:'+t)))return;
-        const clone=section.cloneNode(true);
-        const originals=[...section.querySelectorAll('canvas')];
-        clone.querySelectorAll('canvas').forEach((canvas,i)=>{
-          const src=originals[i];
-          if(!src){canvas.remove();return;}
-          try{const img=document.createElement('img');img.src=src.toDataURL('image/png');img.style.cssText='width:100%;height:auto';canvas.replaceWith(img);}catch(e){canvas.remove();}
-        });
-        const map=new Map();pairNodes(section,clone,map);
-        let dropWhole=false;
-        for(const s of excluded){
-          if(String(s).startsWith('tab:'))continue;
-          let nodes=[];try{nodes=[...document.querySelectorAll(s)];}catch(e){continue;}
-          for(const node of nodes){
-            if(node===section){dropWhole=true;continue;}
-            const target=map.get(node);
-            if(target&&target!==clone)target.remove();
-          }
-        }
-        if(dropWhole)return;
-        clone.querySelectorAll('.cloud-admin-only,.d8-eye,.cloud-photo-tools,#cloudPendingProperty,.cloud-pick-hover,#cloudPickBar').forEach(e=>e.remove());
-        if(!C.branding.showFinance)clone.querySelectorAll('.cloud-finance').forEach(e=>e.remove());
-        neutraliseControls(clone);
-        clone.classList.remove('hidden','d8-eye-host','d8-hidden-public','d8-public-excluded','d8-selected-public','cloud-pick-hover');
-        clone.removeAttribute('hidden');
-        captured.push({id:'tab-'+tabs[0]+'-'+index,title:(shellTabs.find(t=>t[0]===tabs[0])||[])[1]||tabs[0],tab:tabs.join(' '),order:index,cls:section.className.replace(/\bhidden\b/g,'').replace(/\s+/g,' ').trim(),node:clone});
-      });
+    if(window.Chart){try{Chart.defaults.animation=false;}catch(e){}}
+    C.preview=true;syncRole();render();
+    if(window.Chart){try{for(const chart of Object.values(Chart.instances||{})){chart.options.animation=false;chart.resize();chart.update('none');}Chart.defaults.animation=true;}catch(e){}}
+    for(const iso of weekList){
+      gotoDisplayedWeek(iso);
+      const captured=captureSections(excluded);
+      let heroImage='';
+      for(const item of captured)if(item.heroImage)heroImage=item.heroImage;
+      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency}});
     }
   }finally{
+    gotoDisplayedWeek(restoreWeek);
     C.preview=previousPreview;syncRole();render();
   }
-  try{
+  for(const item of out){
     const blocks=[];
-    for(const item of captured){
-      blocks.push({id:item.id,title:item.title,tab:item.tab,order:item.order,cls:item.cls,html:await capturePublicBlock(item.node)});
+    for(const block of item.captured){
+      blocks.push({id:block.id,title:block.title,tab:block.tab,order:block.order,cls:block.cls,html:await capturePublicBlock(block.node)});
     }
-    const meta={week:(document.getElementById('wk')?.textContent||'').trim(),fisc:document.getElementById('ri')?.value||'',tva:document.getElementById('rt')?.value||'',at:new Date().toISOString()};
-    const payload={p_agency:C.agency,p_document:{version:2,blocks,meta},p_selections:clear?[]:excluded.map(s=>'!'+s)};
-    if(new Blob([JSON.stringify(payload)]).size>5000000)throw Error('Publication supérieure à 5 Mo. Réduisez la photo ou masquez certains tableaux.');
-    assert(await client.rpc('publish_public_page',payload));
-    notify('Publication enregistrée : la page publique est identique à ce que voient les lecteurs, hors éléments masqués.','success');
-    setDirty(false);
-  }finally{
-    if(button)button.disabled=false;
+    item.blocks=blocks;
+    delete item.captured;
+  }
+  return out;
+}
+
+async function publishWeeks(weekList,options){
+  options=options||{};
+  const quiet=!!options.quiet;
+  const excluded=[...(C.branding.maskedSelectors||[])];
+  if(!weekList.length)return;
+  const docs=await buildWeekSnapshots(weekList,excluded);
+  const heroImage=docs.map(d=>d.heroImage).find(Boolean)||publicAssets.heroImage||'';
+  let weeksSupported=true;
+  if(heroImage){
+    publicAssets={...(publicAssets||{}),heroImage};
+    try{assert(await client.rpc('publish_public_assets',{p_agency:C.agency,p_assets:{heroImage}}));}
+    catch(error){weeksSupported=false;}
+  }
+  if(weeksSupported){
+    for(const doc of docs){
+      try{assert(await client.rpc('publish_public_week',{p_agency:C.agency,p_week:doc.week,p_document:{version:3,week:doc.week,blocks:doc.blocks,meta:doc.meta}}));}
+      catch(error){weeksSupported=false;break;}
+    }
+  }
+  if(!weeksSupported){
+    const last=docs[docs.length-1];
+    assert(await client.rpc('publish_public_page',{p_agency:C.agency,p_document:{version:2,blocks:last.blocks,meta:last.meta},p_selections:excluded.map(s=>'!'+s)}));
+    if(!quiet)notify('Publication enregistrée sur la semaine affichée. Exécutez le script SQL fourni pour activer la navigation par semaine et l’historique public.','warn');
+  }else if(!quiet){
+    notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
+  }
+  setDirty(false);
+}
+
+function weeksToPublish(){
+  const dates=[];
+  for(const entry of (typeof entries!=='undefined'?entries:[])){if(entry&&entry.date)dates.push(mondayOfDate(dateOfIso(entry.date)).getTime());}
+  const current=mondayOfDate(new Date());
+  let start=current;
+  if(dates.length)start=mondayOfDate(new Date(Math.min.apply(null,dates)));
+  const list=[];
+  for(let d=new Date(start.getTime());d.getTime()<=current.getTime();d=new Date(d.getTime()+WEEK_MS))list.push(isoOfDate(d));
+  return list.slice(-520);
+}
+
+async function publishPublicHistory(){
+  admin();
+  const weeks=weeksToPublish();
+  if(!weeks.length){notify('Aucune semaine à publier.','warn');return;}
+  if(!confirm('Publier '+weeks.length+' semaine(s), du '+weekLabelOf(weeks[0])+' au '+weekLabelOf(weeks[weeks.length-1])+' ?\nLa page publique pourra parcourir tout l’historique avec les flèches. Les éléments masqués resteront masqués.'))return;
+  const button=document.getElementById('publicHistory');
+  if(button)button.disabled=true;
+  try{await publishWeeks(weeks);}
+  finally{if(button)button.disabled=false;}
+}
+
+async function clearPublicPage(){
+  try{assert(await client.rpc('clear_public_page',{p_agency:C.agency}));}
+  catch(error){assert(await client.rpc('publish_public_page',{p_agency:C.agency,p_document:{version:2,blocks:[],meta:{}},p_selections:[]}));}
+  notify('Page publique retirée.','success');
+  setDirty(false);
+}
+
+async function publishFullPublic(clear=false){
+  admin();
+  if(clear){
+    if(!confirm('Retirer toutes les informations publiques (toutes les semaines) ?'))return;
+    const button=document.getElementById('publicPublish');
+    if(button)button.disabled=true;
+    try{await clearPublicPage();}finally{if(button)button.disabled=false;}
+    return;
+  }
+  const week=adminShownWeekIso();
+  if(!confirm('Publier '+weekLabelOf(week)+' ?\nLa page publique affichera cette semaine comme vous la voyez, moins les éléments masqués. Les autres semaines déjà publiées ne changent pas.'))return;
+  const button=document.getElementById('publicPublish');
+  if(button)button.disabled=true;
+  try{await publishWeeks([week]);}finally{if(button)button.disabled=false;}
+}
+
+/* --- republication automatique de la semaine en cours --- */
+function autoPublishEnabled(){return C.branding.autoPublish!==false;}
+function canAutoPublish(){
+  if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview)return false;
+  if(!navigator.onLine)return false;
+  if(typeof userIsEditing==='function'&&userIsEditing())return false;
+  return true;
+}
+function scheduleAutoPublish(){
+  if(!canAutoPublish())return;
+  clearTimeout(autoPublishTimer);
+  autoPublishTimer=setTimeout(()=>{void autoPublishCurrentWeek();},25000);
+}
+async function autoPublishCurrentWeek(){
+  if(!canAutoPublish()||C.pending)return;
+  if(adminShownWeekIso()!==currentWeekIso())return;
+  try{
+    await publishWeeks([currentWeekIso()],{quiet:true});
+    status('Page publique à jour',true);
+  }catch(error){
+    status('Publication automatique impossible');
   }
 }
+
+/* --- lecture publique --- */
+async function fetchPublicWeek(iso){
+  const response=await client.rpc('read_public_week',{p_week:iso||null});
+  if(response&&response.error)throw response.error;
+  const doc=response?response.data:null;
+  if(!doc)return null;
+  if(Array.isArray(doc.weeks))publicWeeks=doc.weeks.map(w=>String(w).slice(0,10));
+  if(doc.assets)publicAssets={...(publicAssets||{}),...doc.assets};
+  publicWeek=doc.week?String(doc.week).slice(0,10):(iso||publicWeek);
+  return doc;
+}
+async function openPublicWeek(iso){
+  if(publicLoading)return;
+  publicLoading=true;
+  try{
+    const doc=await fetchPublicWeek(iso);
+    if(doc){publicWeekMode=true;publicDocument=normalizeDoc(doc);}
+    else{publicDocument={blocks:[],meta:{week:weekLabelOf(iso)}};publicWeek=iso||publicWeek;}
+  }catch(error){
+    publicDocument={blocks:[],meta:{week:weekLabelOf(iso)}};
+  }finally{
+    publicLoading=false;
+    renderPublicShell();
+    try{window.scrollTo({top:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}
+  }
+}
+
+/* --- panneau admin : boutons de publication --- */
 document.getElementById('publicPublish').onclick=()=>void publishFullPublic().catch(e=>notify(failure(e),'error'));
+document.getElementById('publicHistory').onclick=()=>void publishPublicHistory().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicRemove').onclick=()=>void publishFullPublic(true).catch(e=>notify(failure(e),'error'));
+document.getElementById('cloudAutoPublish').onchange=e=>{
+  const wanted=e.target.checked;
+  try{admin();}catch(error){e.target.checked=!wanted;notify(failure(error),'error');return;}
+  void C.run(()=>writeSettings(C.settings,{...C.branding,autoPublish:wanted}),wanted?'Republication automatique activée.':'Republication automatique désactivée.')
+    .then(()=>{if(wanted)scheduleAutoPublish();})
+    .catch(()=>{e.target.checked=!wanted;});
+};
 /* Rendu public direct : plus d'iframe, donc plus de décalage de mise en page. */
 // The full-tab snapshot contains its own hero, so never insert the default hero on top.
 /* La coquille publique est rendue une seule fois, sans surcouche. */
@@ -3314,5 +3502,6 @@ return C;
 })();
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6846ed56ca3bc14',t:'MTc5Njk5MTUxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6846ed56ca3bc14',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684956af8ad73f1',t:'MTc5Njk5MzA5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684956af8ad73f1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
