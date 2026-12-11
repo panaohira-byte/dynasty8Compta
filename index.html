@@ -2899,7 +2899,7 @@ function safeClone(source,keepHidden=false){const copy=source.cloneNode(true);co
 async function showPublic(){}
 
 const back=document.createElement('button');back.type='button';back.textContent='← Retour à la page publique';back.onclick=()=>void showPublic();gate.querySelector('.cloud-login').prepend(back);
-const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><label class="cloud-inline"><input type="checkbox" id="cloudAutoPublish">Republier automatiquement la semaine en cours après chaque modification</label>';
+const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><label class="cloud-inline"><input type="checkbox" id="cloudAutoPublish">Republier automatiquement la semaine en cours après chaque modification</label><p id="publicState" class="text-xs opacity-60"></p>';
 document.getElementById('cloudAdminPanel').prepend(publication);
 
 
@@ -3362,6 +3362,7 @@ async function publishWeeks(weekList,options){
     notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
   }
   setDirty(false);
+  void refreshPublicState();
 }
 
 function weeksToPublish(){
@@ -3410,6 +3411,7 @@ async function publishFullPublic(clear=false){
 }
 
 /* --- republication automatique de la semaine en cours --- */
+let autoPublishTries=0;
 function autoPublishEnabled(){return C.branding.autoPublish!==false;}
 function canAutoPublish(){
   if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview)return false;
@@ -3417,21 +3419,72 @@ function canAutoPublish(){
   if(typeof userIsEditing==='function'&&userIsEditing())return false;
   return true;
 }
-function scheduleAutoPublish(){
-  if(!canAutoPublish())return;
+function scheduleAutoPublish(delay){
+  if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview||!navigator.onLine)return;
   clearTimeout(autoPublishTimer);
-  autoPublishTimer=setTimeout(()=>{void autoPublishCurrentWeek();},25000);
+  autoPublishTimer=setTimeout(async()=>{
+    if(!canAutoPublish()||C.pending){
+      autoPublishTries=(autoPublishTries||0)+1;
+      if(autoPublishTries<40)scheduleAutoPublish(15000);
+      return;
+    }
+    autoPublishTries=0;
+    await autoPublishCurrentWeek({quiet:true});
+  },typeof delay==='number'?delay:25000);
 }
-async function autoPublishCurrentWeek(){
-  if(!canAutoPublish()||C.pending)return;
-  if(adminShownWeekIso()!==currentWeekIso())return;
+async function autoPublishCurrentWeek(options){
+  options=options||{};
+  if(!canAutoPublish()||C.pending)return false;
+  if(adminShownWeekIso()!==currentWeekIso())return false;
   try{
     await publishWeeks([currentWeekIso()],{quiet:true});
     status('Page publique à jour',true);
+    void refreshPublicState();
+    if(!options.quiet)notify('Page publique mise à jour ('+weekLabelOf(currentWeekIso())+').','success');
+    return true;
   }catch(error){
     status('Publication automatique impossible');
+    if(!options.quiet)notify('Page publique non mise à jour : '+failure(error),'warn');
+    return false;
   }
 }
+/* Rattrapage au démarrage : si la semaine en cours n'est pas publiée, on la publie. */
+async function catchUpPublicWeek(){
+  if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview||!navigator.onLine)return;
+  let doc=null;
+  try{doc=await fetchPublicWeek(currentWeekIso());}catch(error){return;}
+  const list=(doc&&Array.isArray(doc.weeks))?doc.weeks.map(w=>String(w).slice(0,10)):[];
+  if(list.includes(currentWeekIso()))return;
+  await autoPublishCurrentWeek({quiet:true});
+}
+/* État de la publication, affiché dans le panneau admin */
+async function refreshPublicState(){
+  const box=document.getElementById('publicState');
+  if(!box)return;
+  box.className='text-xs opacity-60';
+  box.textContent='Vérification de la publication…';
+  let doc=null;
+  try{doc=await fetchPublicWeek(currentWeekIso());}
+  catch(error){
+    box.className='text-xs text-amber-400';
+    box.textContent='Script SQL non exécuté : la navigation par semaine et l’historique public sont inactifs.';
+    return;
+  }
+  const list=(doc&&Array.isArray(doc.weeks))?doc.weeks.map(w=>String(w).slice(0,10)):[];
+  if(!list.length){
+    box.className='text-xs text-amber-400';
+    box.textContent='Aucune semaine publiée pour l’instant : cliquez sur « Publier tout l’historique ».';
+    return;
+  }
+  const at=doc&&doc.updatedAt?new Date(doc.updatedAt).toLocaleString('fr-FR'):'';
+  const current=list.includes(currentWeekIso());
+  box.className='text-xs '+(current?'text-emerald-400':'text-amber-400');
+  box.textContent=list.length+' semaine(s) publiée(s)'+(at?' · dernière mise à jour : '+at:'')+(current?' · semaine en cours publiée':' · semaine en cours non publiée');
+}
+/* Filet de sécurité : au démarrage, on vérifie la publication une fois l’app prête. */
+const autoCatchUpTimer=setInterval(()=>{
+  if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek();}
+},6000);
 
 /* --- lecture publique --- */
 async function fetchPublicWeek(iso){
@@ -3464,6 +3517,10 @@ async function openPublicWeek(iso){
 document.getElementById('publicPublish').onclick=()=>void publishFullPublic().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicHistory').onclick=()=>void publishPublicHistory().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicRemove').onclick=()=>void publishFullPublic(true).catch(e=>notify(failure(e),'error'));
+{
+  const pubDetails=document.getElementById('publicPublish')?document.getElementById('publicPublish').closest('details'):null;
+  if(pubDetails)pubDetails.addEventListener('toggle',()=>{if(pubDetails.open)void refreshPublicState();});
+}
 document.getElementById('cloudAutoPublish').onchange=e=>{
   const wanted=e.target.checked;
   try{admin();}catch(error){e.target.checked=!wanted;notify(failure(error),'error');return;}
@@ -3502,6 +3559,6 @@ return C;
 })();
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6846ed56ca3bc14',t:'MTc5Njk5MTUxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6846ed56ca3bc14',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a684956af8ad73f1',t:'MTc5Njk5MzA5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a684956af8ad73f1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6849c658f1073f1',t:'MTc5Njk5MzM4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6849c658f1073f1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
