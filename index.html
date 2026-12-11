@@ -278,7 +278,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       <button data-t="ops" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">02</span><span>Opérations</span><span id="undatedBadgeNav" class="hidden px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">0</span></button>
       <button data-t="equipe" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">03</span><span>Équipe & paie</span></button>
       <button data-t="compta" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">04</span><span>Comptabilité</span></button>
-      <button data-t="banque" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">05</span><span>Banque & capital</span></button>
+      <button data-t="synthese" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">05</span><span>Synthèse</span></button>
+      <button data-t="banque" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">06</span><span>Banque & capital</span></button>
     </nav>
 
     <!-- Statut de synchro & Thème -->
@@ -348,6 +349,15 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           <button id="themeToggleMob" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+
+          <!-- Reçu de la semaine : hors onglets, ouvre le rapport en pop-up -->
+          <button id="wrOpen" type="button" title="Reçu de la semaine · Imprimer / PDF / PNG"
+                  style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;font:700 11px Inter,system-ui;cursor:pointer;white-space:nowrap;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);transition:transform .12s ease"
+                  onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
+            <span aria-hidden="true" style="color:#ff6a38;font-size:13px;line-height:1">▤</span>
+            <span class="wr-long">Reçu · Imprimer / PNG</span>
+            <span class="wr-short">Reçu</span>
           </button>
 
           <!-- CTA Rapide Saisie -->
@@ -802,7 +812,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       <!-- ============================================================== -->
       <!-- VUE 5 : HISTORIQUE DES SEMAINES                                -->
       <!-- ============================================================== -->
-      <section data-tab="compta" class="tab-pane order-2 hidden space-y-6"><div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-sm">Rapport hebdomadaire</h2><p class="text-xs text-slate-500 mt-1">Synthèse et détail de la semaine sélectionnée dans la barre du haut.</p></div><button type="button" id="wrOpen">▤ Reçu · Imprimer / PNG</button></div>
+      <section data-tab="compta" class="tab-pane order-2 hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1025,6 +1035,59 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         </div>
       </section>
 
+      <!-- ============================================================== -->
+      <!-- VUE : SYNTHÈSE COMPTABLE (pluripériode)                        -->
+      <!-- ============================================================== -->
+      <section data-tab="synthese" class="tab-pane order-2 hidden space-y-6">
+        <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 d8-eye-host">
+          <div>
+            <h2 class="font-bold text-sm">Synthèse comptable</h2>
+            <p class="text-xs text-slate-500 mt-1" id="synthScope">Vue consolidée.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="synthPills">
+            <button type="button" data-synth="week" class="synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 transition">Semaine</button>
+            <button type="button" data-synth="month" class="synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 transition">Mois</button>
+            <button type="button" data-synth="quarter" class="synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 transition">Trimestre</button>
+            <button type="button" data-synth="year" class="synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 transition">Année</button>
+            <button type="button" data-synth="all" class="synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 transition">Tout</button>
+          </div>
+        </div>
+
+        <div id="synthKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"></div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;align-items:start">
+          <div class="glass-card rounded-2xl p-5 space-y-4 d8-eye-host">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-sm">Détail de la période</h2>
+                <p class="text-xs text-slate-500 mt-1">Mêmes formules que le bilan hebdomadaire.</p>
+              </div>
+              <span id="synthTag" class="text-[11px] font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-500 whitespace-nowrap"></span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/[0.07]">
+              <table id="synthLines" class="w-full text-left border-collapse text-xs"></table>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-3 d8-eye-host">
+            <div>
+              <h2 class="font-bold text-sm">Évolution</h2>
+              <p class="text-xs text-slate-500 mt-1" id="synthChartCaption"></p>
+            </div>
+            <div id="synthChart" style="width:100%"></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4 d8-eye-host">
+          <div>
+            <h2 class="font-bold text-sm">Détail par période</h2>
+            <p class="text-xs text-slate-500 mt-1" id="synthBreakdownCaption"></p>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/[0.07]">
+            <table id="synthBreakdown" class="w-full text-left border-collapse text-xs"></table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1034,6 +1097,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     <button data-t="ops" class="mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span>Opérations</span></button>
     <button data-t="equipe" class="mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0"><i data-lucide="users" class="w-4 h-4"></i><span>Équipe</span></button>
     <button data-t="compta" class="mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0"><i data-lucide="calculator" class="w-4 h-4"></i><span>Comptabilité</span></button>
+    <button data-t="synthese" class="mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i><span>Synthèse</span></button>
     <button data-t="banque" class="mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0"><i data-lucide="landmark" class="w-4 h-4"></i><span>Banque</span></button>
   </nav>
 
@@ -1127,6 +1191,16 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     try { localStorage.setItem("d8theme", isDark ? "dark" : "light"); } catch (e) {}
     render();
   }
+  window.d8ToggleTheme = function () {
+    const html = document.documentElement;
+    const isDark = html.classList.toggle("dark");
+    try { localStorage.setItem("d8theme", isDark ? "dark" : "light"); } catch (e) {}
+    try { render(); } catch (e) {}
+    try { if (window.lucide) lucide.createIcons(); } catch (e) {}
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    try { window.dispatchEvent(new CustomEvent("d8themechange", { detail: { dark: isDark } })); } catch (e) {}
+    return isDark;
+  };
 
   try {
     if (localStorage.getItem("d8theme") === "light") document.documentElement.classList.remove("dark");
@@ -1198,7 +1272,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   // =========================================================================
   // NAVIGATION ONGLETS & FORMULAIRE DE SAISIE INTELLIGENT
   // =========================================================================
-  const GROUPS = {"dash": {"n": "01", "t": "Accueil", "d": "Vue de la semaine"}, "ops": {"n": "02", "t": "Opérations", "d": "Entrées, sorties d'argent, salaires et journal"}, "equipe": {"n": "03", "t": "Équipe & paie", "d": "Agents, grades, salaires, commissions"}, "compta": {"n": "04", "t": "Comptabilité", "d": "FISC et bilan semaine par semaine"}, "banque": {"n": "05", "t": "Banque & capital", "d": "Solde, tenue de compte, investisseurs, sauvegarde"}};
+  const GROUPS = {"dash": {"n": "01", "t": "Accueil", "d": "Vue de la semaine"}, "ops": {"n": "02", "t": "Opérations", "d": "Entrées, sorties d'argent, salaires et journal"}, "equipe": {"n": "03", "t": "Équipe & paie", "d": "Agents, grades, salaires, commissions"}, "compta": {"n": "04", "t": "Comptabilité", "d": "FISC et bilan semaine par semaine"}, "synthese": {"n": "05", "t": "Synthèse", "d": "Vue consolidée : semaine, mois, trimestre, année"}, "banque": {"n": "06", "t": "Banque & capital", "d": "Solde, tenue de compte, investisseurs, sauvegarde"}};
   function showTab(t, filterPreset) {
     t = ({ saisie: "ops", agents: "equipe", salaires: "equipe", tenue: "compta", hist: "compta", invest: "banque", bk: "banque" })[t] || t;
     const g = GROUPS[t], ph = $("#pageHead");
@@ -2408,6 +2482,255 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     return m;
   }
 
+  /* ================================================================
+     ONGLET SYNTHÈSE COMPTABLE
+     Agrégats semaine / mois / trimestre / année / tout, calculés avec
+     exactement les mêmes fonctions que le bilan hebdomadaire (calc),
+     pour qu'aucun chiffre ne diverge entre les deux vues.
+     ================================================================ */
+  let synthMode = 'month', synthChart = null;
+  const synthMonthStart = d => new Date(d.getFullYear(), d.getMonth(), 1);
+  const synthMonthEnd = d => new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  const synthMonthName = d => d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const synthYm = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+
+  function synthRange(mode) {
+    const a = parse(week);
+    if (mode === 'week') {
+      const from = week, to = addDays(week, 6);
+      return { from, to, prevFrom: addDays(from, -7), prevTo: addDays(to, -7),
+        label: 'Semaine du ' + fr(from) + ' au ' + fr(to), prevLabel: 'semaine précédente', breakdown: 'day',
+        tag: 'du ' + fr(from).slice(0, 5), prevTag: 'du ' + fr(addDays(from, -7)).slice(0, 5) };
+    }
+    if (mode === 'month') {
+      const s = synthMonthStart(a), e = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+      const ps = new Date(a.getFullYear(), a.getMonth() - 1, 1);
+      return { from: iso(s), to: iso(e), prevFrom: iso(ps), prevTo: iso(new Date(ps.getFullYear(), ps.getMonth() + 1, 0)),
+        label: synthMonthName(s), prevLabel: 'mois précédent', breakdown: 'week',
+        tag: s.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }), prevTag: ps.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }) };
+    }
+    if (mode === 'quarter') {
+      const q = Math.floor(a.getMonth() / 3);
+      const s = new Date(a.getFullYear(), q * 3, 1), e = new Date(a.getFullYear(), q * 3 + 3, 0);
+      const ps = new Date(a.getFullYear(), q * 3 - 3, 1), pe = new Date(a.getFullYear(), q * 3, 0);
+      return { from: iso(s), to: iso(e), prevFrom: iso(ps), prevTo: iso(pe),
+        label: 'T' + (q + 1) + ' ' + a.getFullYear(), prevLabel: 'trimestre précédent', breakdown: 'month',
+        tag: 'T' + (q + 1) + ' ' + a.getFullYear(), prevTag: 'T' + (((q + 3) % 4) + 1) + ' ' + ps.getFullYear() };
+    }
+    if (mode === 'year') {
+      return { from: a.getFullYear() + '-01-01', to: a.getFullYear() + '-12-31',
+        prevFrom: (a.getFullYear() - 1) + '-01-01', prevTo: (a.getFullYear() - 1) + '-12-31',
+        label: String(a.getFullYear()), prevLabel: 'année précédente', breakdown: 'month',
+        tag: String(a.getFullYear()), prevTag: String(a.getFullYear() - 1) };
+    }
+    const dates = entries.map(e => e.date).filter(Boolean).sort();
+    const from = dates.filter(d => d <= addDays(week, 6)).length ? monday(dates[0]) : monday(week);
+    return { from, to: addDays(week, 6), prevFrom: null, prevTo: null,
+      label: 'Depuis le ' + fr(from), prevLabel: '', breakdown: 'year', tag: 'Cumul', prevTag: '—' };
+  }
+
+  function synthSum(from, to) {
+    if (!from || !to) return null;
+    return calc(entries.filter(e => e.date && e.date >= from && e.date <= to));
+  }
+
+  function synthPeriods(R) {
+    const out = [];
+    if (R.breakdown === 'day') {
+      const names = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+      for (let i = 0; i < 7; i++) { const d = addDays(R.from, i); out.push({ label: names[i] + ' ' + fr(d).slice(0, 5), from: d, to: d }); }
+      return out;
+    }
+    if (R.breakdown === 'week') {
+      let cur = monday(R.from);
+      while (cur <= R.to) {
+        const s = cur < R.from ? R.from : cur, e = addDays(cur, 6) > R.to ? R.to : addDays(cur, 6);
+        out.push({ label: 'Sem. du ' + fr(s), from: s, to: e });
+        cur = addDays(cur, 7);
+      }
+      return out;
+    }
+    if (R.breakdown === 'month') {
+      const first = parse(R.from), last = parse(R.to);
+      for (let d = synthMonthStart(first); d <= last; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+        const s = iso(synthMonthStart(d)) < R.from ? R.from : iso(synthMonthStart(d));
+        const e = iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)) > R.to ? R.to : iso(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+        out.push({ label: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), from: s, to: e });
+      }
+      return out;
+    }
+    for (let y = +R.from.slice(0, 4); y <= +R.to.slice(0, 4); y++) {
+      out.push({ label: String(y), from: y + '-01-01', to: y + '-12-31' });
+    }
+    return out;
+  }
+
+  function synthEcart(v, p, invert) {
+    if (p == null || !Number.isFinite(p)) return '<span class="text-slate-400">—</span>';
+    const d = v - p;
+    if (Math.abs(d) < 0.5) return '<span class="text-slate-400">=</span>';
+    const pct = p !== 0 ? Math.round(d / Math.abs(p) * 100) : null;
+    const good = invert ? d < 0 : d > 0;
+    const cls = good ? 'text-emerald-500' : 'text-rose-500';
+    return '<span class="' + cls + '">' + (d > 0 ? '+' : '−') + fmt(Math.abs(d)).replace(' $', '') + '&nbsp;$' + (pct == null ? '' : ' <span class="opacity-70">' + (pct > 0 ? '+' : '') + pct + ' %</span>') + '</span>';
+  }
+
+  function renderSynthese() {
+    const tb = document.getElementById('synthLines');
+    if (!tb) return;
+    const pills = document.querySelectorAll('#synthPills [data-synth]');
+    pills.forEach(b => {
+      const active = b.dataset.synth === synthMode;
+      b.className = 'synth-pill px-3 py-1.5 rounded-lg text-xs font-bold border transition ' + (active
+        ? 'border-amber-500/50 bg-amber-500/15 text-amber-500'
+        : 'border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300');
+    });
+
+    const R = synthRange(synthMode);
+    const c = synthSum(R.from, R.to) || calcC([], 0);
+    const p = synthSum(R.prevFrom, R.prevTo);
+    const scope = document.getElementById('synthScope');
+    if (scope) scope.textContent = 'Période analysée : ' + R.label + ' · calculée avec les mêmes règles que le bilan hebdomadaire (TVA, achats, dépenses, commissions, FISC ' + rates.imp + ' %).';
+    const tag = document.getElementById('synthTag');
+    if (tag) tag.textContent = R.label;
+
+    const nbIn = entries.filter(e => e.date && e.date >= R.from && e.date <= R.to && !e.bank && e.type !== 'out').length;
+    const charges = c.tva + c.cost + c.out + c.comm;
+    const card = (title, val, sub, accent, icon) => `
+      <div class="glass-card rounded-2xl p-5 border-t-2 ${accent} flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${title}</p>
+          <p class="font-display font-extrabold text-2xl sm:text-3xl font-mono tabular-nums mt-1.5 text-slate-900 dark:text-white">${fmt(val)}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${sub}</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.06] flex items-center justify-center text-amber-500 shrink-0">
+          <i data-lucide="${icon}" class="w-5 h-5"></i>
+        </div>
+      </div>`;
+    const kpis = document.getElementById('synthKpis');
+    if (kpis) {
+      kpis.innerHTML =
+        card("Entrées d'argent", c.brut, nbIn + ' encaissement(s) · ' + R.label, 'border-t-emerald-500', 'wallet') +
+        card('TVA, Achats & Charges', charges, 'TVA ' + fmt(c.tva) + ' · Achats ' + fmt(c.cost) + ' · Dépenses ' + fmt(c.out) + ' · Comm. ' + fmt(c.comm), 'border-t-orange-500', 'receipt') +
+        card('Résultat agence', c.final, 'Revenu net ' + fmt(c.net) + ' · FISC ' + rates.imp + ' % : ' + fmt(c.imp), c.final >= 0 ? 'border-t-amber-500' : 'border-t-rose-500', 'award');
+    }
+
+    const th = '<thead><tr class="bg-slate-100/90 dark:bg-obsidian-950/90 text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">'
+      + '<th class="py-3 px-3.5 font-bold">Poste</th>'
+      + '<th class="py-3 px-3 font-bold text-right whitespace-nowrap">' + R.tag + '</th>'
+      + '<th class="py-3 px-3 font-bold text-right">% CA</th>'
+      + '<th class="py-3 px-3 font-bold text-right whitespace-nowrap">' + (R.prevLabel ? R.prevTag : '—') + '</th>'
+      + '<th class="py-3 px-2 font-bold text-right">Écart</th></tr></thead>';
+
+    const row = (label, val, prevVal, opts) => {
+      opts = opts || {};
+      const pct = c.brut > 0 ? (val / c.brut * 100) : 0;
+      const ecartHtml = p ? synthEcart(val, prevVal, !!opts.invert) : '—';
+      return '<tr class="' + (opts.strong ? 'bg-slate-50/80 dark:bg-white/[0.03] font-bold' : 'hover:bg-slate-50 dark:hover:bg-white/[0.02]') + '">'
+        + '<td class="py-2.5 px-3.5 font-sans whitespace-nowrap ' + (opts.muted ? 'text-slate-500' : 'text-slate-800 dark:text-slate-100') + '">' + label + '</td>'
+        + '<td class="py-2.5 px-2 text-right whitespace-nowrap ' + (opts.cls || 'text-slate-800 dark:text-slate-100') + '">' + fmt(val) + '</td>'
+        + '<td class="py-2.5 px-2 text-right text-slate-400 whitespace-nowrap">' + (opts.noPct ? '—' : pct.toFixed(1) + ' %') + '</td>'
+        + '<td class="py-2.5 px-2 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap">' + (p ? fmt(prevVal) : '—') + '</td>'
+        + '<td class="py-2.5 px-2 text-right whitespace-nowrap text-[11px]">' + ecartHtml + '</td></tr>';
+    };
+
+    tb.innerHTML = th + '<tbody class="divide-y divide-slate-200/70 dark:divide-white/[0.06] font-mono tabular-nums">'
+      + row("Entrées d'argent", c.brut, p ? p.brut : null, { noPct: true, strong: true, cls: 'text-emerald-500' })
+      + row('TVA retenue', c.tva, p ? p.tva : null, { muted: true, invert: true })
+      + row("Prix d'achat des biens", c.cost, p ? p.cost : null, { muted: true, invert: true })
+      + row('Bénéfice brut', c.benef, p ? p.benef : null, {})
+      + row('Dépenses', c.out, p ? p.out : null, { invert: true })
+      + row('Commissions agents', c.comm, p ? p.comm : null, { invert: true })
+      + row('Revenu net', c.net, p ? p.net : null, { strong: true, cls: 'text-teal-400' })
+      + row('FISC (' + rates.imp + ' %)', c.imp, p ? p.imp : null, { cls: 'text-rose-500', invert: true })
+      + row('Bénéfice après FISC', c.profit, p ? p.profit : null, {})
+      + row('Part investisseurs', c.inv, p ? p.inv : null, { cls: 'text-cyan-400' })
+      + row('Résultat agence', c.final, p ? p.final : null, { strong: true, cls: c.final >= 0 ? 'text-amber-500' : 'text-rose-500' })
+      + '</tbody>';
+
+    const periods = synthPeriods(R);
+    const cb = document.getElementById('synthBreakdown');
+    const caption = document.getElementById('synthBreakdownCaption');
+    if (caption) caption.textContent = (synthMode === 'week' ? 'Jour par jour sur la semaine affichée.' : 'Chaque ligne est calculée séparément avec les mêmes formules que le bilan hebdomadaire.') + ' Le FISC est calculé période par période : la ligne « Total » reprend le chiffre officiel de la période, qui peut donc différer de quelques unités de la somme des lignes (un déficit d’une période ne réduit pas le FISC d’une autre).';
+    /* Le total reprend les chiffres exacts de la période (identiques au bloc
+       « Détail de la période ») : le FISC étant calculé période par période,
+       la somme des lignes peut différer de quelques unités. */
+    const totals = { brut: c.brut, charges: c.tva + c.cost + c.out + c.comm, net: c.net, imp: c.imp, final: c.final };
+    if (cb) {
+      cb.innerHTML = '<thead><tr class="bg-slate-100/90 dark:bg-obsidian-950/90 text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">'
+        + '<th class="py-3 px-3.5 font-bold">Période</th>'
+        + '<th class="py-3 px-3 font-bold text-right">Entrées</th>'
+        + '<th class="py-3 px-3 font-bold text-right">Charges</th>'
+        + '<th class="py-3 px-3 font-bold text-right">Revenu net</th>'
+        + '<th class="py-3 px-3 font-bold text-right">FISC</th>'
+        + '<th class="py-3 px-3.5 font-bold text-right">Résultat agence</th></tr></thead>'
+        + '<tbody class="divide-y divide-slate-200/70 dark:divide-white/[0.06] font-mono tabular-nums">'
+        + periods.map(per => {
+          const v = synthSum(per.from, per.to) || calcC([], 0);
+          return '<tr class="hover:bg-slate-50 dark:hover:bg-white/[0.02]">'
+            + '<td class="py-2.5 px-3.5 font-sans text-slate-800 dark:text-slate-100 whitespace-nowrap">' + per.label + '</td>'
+            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-emerald-500">' + fmt(v.brut) + '</td>'
+            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-500">' + fmt(v.tva + v.cost + v.out + v.comm) + '</td>'
+            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-teal-400">' + fmt(v.net) + '</td>'
+            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-rose-500">' + fmt(v.imp) + '</td>'
+            + '<td class="py-2.5 px-3.5 text-right whitespace-nowrap font-bold ' + (v.final >= 0 ? 'text-amber-500' : 'text-rose-500') + '">' + fmt(v.final) + '</td></tr>';
+        }).join('')
+        + '<tr class="bg-slate-50/80 dark:bg-white/[0.03] font-bold"><td class="py-2.5 px-3.5 font-sans">Total ' + R.label + '</td>'
+        + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-emerald-500">' + fmt(totals.brut) + '</td>'
+        + '<td class="py-2.5 px-3 text-right whitespace-nowrap">' + fmt(totals.charges) + '</td>'
+        + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-teal-400">' + fmt(totals.net) + '</td>'
+        + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-rose-500">' + fmt(totals.imp) + '</td>'
+        + '<td class="py-2.5 px-3.5 text-right whitespace-nowrap text-amber-500">' + fmt(totals.final) + '</td></tr>'
+        + '</tbody>';
+    }
+
+    const cap = document.getElementById('synthChartCaption');
+    if (cap) cap.textContent = 'Entrées d’argent et résultat agence · ' + R.label;
+    const chartHost = document.getElementById('synthChart');
+    if (chartHost) {
+      /* Graphique en SVG (et non en canvas) : il reste net et visible dans
+         l'instantané publié, alors qu'un canvas d'onglet masqué est vide. */
+      const W = 520, H = 210, pad = { l: 44, r: 8, t: 10, b: 34 };
+      const vals = periods.map(per => synthSum(per.from, per.to) || calcC([], 0));
+      const maxV = Math.max(1, ...vals.map(v => Math.max(v.brut, v.final)));
+      const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+      const slot = plotW / Math.max(1, periods.length);
+      const bw = Math.max(5, Math.min(20, slot * 0.3));
+      const y = v => pad.t + plotH - (Math.max(0, v) / maxV) * plotH;
+      let bars = '';
+      vals.forEach((v, i) => {
+        const cx = pad.l + slot * (i + 0.5);
+        bars += '<rect x="' + (cx - bw - 2).toFixed(1) + '" y="' + y(v.brut).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, (pad.t + plotH - y(v.brut))).toFixed(1) + '" rx="3" fill="#10b981"><title>' + esc(periods[i].label) + ' · Entrées : ' + fmt(v.brut) + '</title></rect>';
+        bars += '<rect x="' + (cx + 2).toFixed(1) + '" y="' + y(v.final).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, (pad.t + plotH - y(v.final))).toFixed(1) + '" rx="3" fill="#ff7a4d"><title>' + esc(periods[i].label) + ' · Résultat : ' + fmt(v.final) + '</title></rect>';
+      });
+      const every = Math.ceil(periods.length / 7);
+      let labels = '';
+      periods.forEach((per, i) => {
+        if (i % every) return;
+        const cx = pad.l + slot * (i + 0.5);
+        const txt = (per.label || '').replace('Sem. du ', '').replace(/^[a-zéû]+\s/i, m => m);
+        labels += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" font-size="9" fill="currentColor" opacity=".65" text-anchor="middle">' + esc(txt.slice(0, 11)) + '</text>';
+      });
+      let grid = '';
+      for (let g = 0; g <= 3; g++) {
+        const gy = pad.t + plotH * g / 3;
+        grid += '<line x1="' + pad.l + '" y1="' + gy.toFixed(1) + '" x2="' + (W - pad.r) + '" y2="' + gy.toFixed(1) + '" stroke="currentColor" stroke-width="1" opacity=".1"/>';
+        grid += '<text x="' + (pad.l - 6) + '" y="' + (gy + 3).toFixed(1) + '" font-size="8" fill="currentColor" opacity=".55" text-anchor="end">' + new Intl.NumberFormat('fr-FR').format(Math.round(maxV * (3 - g) / 3)) + '</text>';
+      }
+      chartHost.innerHTML = '<div style="display:flex;gap:14px;align-items:center;font-size:10px;margin-bottom:6px;color:inherit;opacity:.75">'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:2px;background:#10b981;display:inline-block"></span>Entrées</span>'
+        + '<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:2px;background:#ff7a4d;display:inline-block"></span>Résultat agence</span></div>'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="210" role="img" aria-label="Entrées et résultat agence">'
+        + grid + bars + labels + '</svg>';
+    }
+    if (window.lucide) { try { lucide.createIcons(); } catch (error) {} }
+  }
+  document.querySelectorAll('#synthPills [data-synth]').forEach(b => {
+    b.addEventListener('click', () => { synthMode = b.dataset.synth; try { renderSynthese(); } catch (error) {} });
+  });
+  window.d8RenderSynthese = renderSynthese;
+  window.d8SynthMode = mode => { synthMode = mode; renderSynthese(); };
+
   function renderIv() {
     if (!$("#ivt")) return;
     const f = document.activeElement;
@@ -2732,7 +3055,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
 <dialog id="weeklyReport" aria-label="Reçu hebdomadaire"><div class="wr-top"><div class="wr-title"><h2 id="wrHeading">Votre reçu de la semaine</h2><button id="wrClose" type="button" aria-label="Fermer le rapport">✕</button></div><p id="wrStatus" role="status" aria-live="polite"></p><p class="wr-note">Format reçu 80 mm · Une seule image PNG. Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression. Les données sont figées à l’ouverture.</p></div><div id="wrPages"></div><div class="wr-toolbar"><button type="button" id="wrPrint">🖨 Imprimer / PDF</button><button type="button" id="wrExport">↓ Exporter en PNG</button></div><div id="wrPrinter" hidden role="status"><div class="wr-machine"><span class="wr-led"></span><div class="wr-paper"></div></div><p>Préparation de votre rapport…</p></div></dialog><script>(()=>{
 const modal=document.getElementById('weeklyReport'),pages=document.getElementById('wrPages'),status=document.getElementById('wrStatus'),printBtn=document.getElementById('wrPrint'),exportBtn=document.getElementById('wrExport');let ticket=null,snap=null,focus=null,raf=0,finish=null;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function generate(){const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label,value:fmt(value),kind:bold?'boldpair':'pair'});const list=entries.filter(e=>e.date&&monday(e.date)===week).map(e=>({...e})).sort((a,b)=>a.date.localeCompare(b.date));const a=calc(list);snap={week,stamp:new Date().toLocaleString('fr-FR')};
+function generateAdmin(){const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label,value:fmt(value),kind:bold?'boldpair':'pair'});const list=entries.filter(e=>e.date&&monday(e.date)===week).map(e=>({...e})).sort((a,b)=>a.date.localeCompare(b.date));const a=calc(list);snap={week,stamp:new Date().toLocaleString('fr-FR')};
 add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RÉCAPITULATIF HEBDOMADAIRE','heading');add('DU '+fr(week)+' AU '+fr(addDays(week,6)),'center');line();
 add('ENTRÉES D’ARGENT','heading');const incoming=list.filter(e=>!e.bank&&e.type!=='out'),outgoing=list.filter(e=>!e.bank&&e.type==='out'),bank=list.filter(e=>e.bank);
 function details(items){if(!items.length)add('Aucune opération.');items.forEach(e=>{add(fr(e.date)+' · '+(e.cat||'Sans catégorie'),'muted');add(e.label||'Opération');pair(e.type==='out'?'Sortie':'Entrée',+e.amount||0);if(e.agentName)add('Agent : '+e.agentName,'muted');if(!e.bank&&e.type!=='out'){pair('  TVA',(+e.amount||0)*tvaOf(e)/100);if(+e.cost)pair('  Prix d’achat',+e.cost);if(commOf(e))pair('  Commission',commOf(e));}if(e.type==='out'&&e.cat==='Achat maison')add('Achat séparé : non déduit deux fois.','muted');add('','gap');});}
@@ -2740,16 +3063,72 @@ details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);
 if(a.achatOut)pair('Achats séparés (information)',a.achatOut);
 if(bank.length){add('BANQUE · HORS RÉSULTAT','heading');details(bank);line();}
 add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats maison séparés ne sont pas déduits une seconde fois. Les mouvements bancaires sont hors résultat.','muted');add('TVA, commissions et FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
-const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
+return renderRows(rows);}
+function renderRows(rows){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
 function wrap(value,width,size){measure.font=`${size}px "Courier New",monospace`;let result=[],line='';for(let word of String(value).replace(/\s+/g,' ').split(' ')){while(measure.measureText(word).width>width){if(line){result.push(line);line='';}let n=1;while(n<word.length&&measure.measureText(word.slice(0,n+1)).width<=width)n++;result.push(word.slice(0,n));word=word.slice(n);}if(measure.measureText(line+' '+word).width>width&&line){result.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)result.push(line);return result;}
 for(const r of rows){if(r.kind==='gap'){y+=13;continue;}if(r.kind==='rule'){layout.push({...r,y:y+10});y+=36;continue;}if(r.kind==='pair'||r.kind==='boldpair'){const bold=r.kind==='boldpair',size=bold?22:20;const valueLines=wrap(r.value,235,size),labels=wrap(r.label,300,size);layout.push({...r,y,size,labels,valueLines});y+=Math.max(labels.length,valueLines.length)*(size+8)+9;continue;}const size=r.kind==='brand'?48:r.kind==='heading'?23:r.kind==='muted'?18:20;const lines=wrap(r.text,548,size);if(r.kind==='heading')y+=17;layout.push({...r,y,size,lines});y+=lines.length*(size+9)+9;}
 canvas.height=Math.ceil(y+65);const c=canvas.getContext('2d');c.fillStyle='#fffdf6';c.fillRect(0,0,640,canvas.height);c.fillStyle='#26231e';for(const r of layout){if(r.kind==='rule'){c.strokeStyle='#8a8478';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(42,r.y);c.lineTo(598,r.y);c.stroke();c.setLineDash([]);continue;}c.textBaseline='top';if(r.labels){c.font=`${r.kind==='boldpair'?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign='left';r.labels.forEach((v,i)=>c.fillText(v,44,r.y+i*(r.size+8)));c.textAlign='right';r.valueLines.forEach((v,i)=>c.fillText(v,596,r.y+i*(r.size+8)));c.textAlign='left';continue;}const center=['center','brand','heading'].includes(r.kind);c.fillStyle=r.kind==='muted'?'#686259':'#26231e';c.font=`${['brand','heading'].includes(r.kind)?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign=center?'center':'left';r.lines.forEach((v,i)=>c.fillText(v,center?320:44,r.y+i*(r.size+9)));c.textAlign='left';c.fillStyle='#26231e';}
 // The physical print size matches an 80 mm receipt roll.
 let st=document.getElementById('receiptPrintSize');if(!st){st=document.createElement('style');st.id='receiptPrintSize';document.head.append(st);}const mm=(canvas.height/640*80).toFixed(2);st.textContent=`@page{size:80mm ${mm}mm;margin:0}@media print{body.wr-printing .receipt-reveal,body.wr-printing .receipt-paper,body.wr-printing .receipt-paper canvas{width:80mm!important;height:${mm}mm!important;max-height:none!important;overflow:visible!important}body.wr-printing #wrPages{max-height:none!important;overflow:visible!important}}`;return canvas;}
-function open(){focus=document.activeElement;cancelAnimationFrame(raf);ticket=generate();pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);printBtn.hidden=true;exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
-let done=false;finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);reveal.style.height=paper.getBoundingClientRect().height+'px';printer.classList.remove('is-printing');reveal.classList.add('receipt-ready');printBtn.hidden=false;exportBtn.hidden=false;skip.remove();status.textContent='Reçu prêt · Choisissez Imprimer / PDF ou Exporter en PNG.';};skip.onclick=finish;
+/* --- Relevé pour les visiteurs : construit à partir du document publié --- */
+function publicDocSafe(){try{return window.Cloud&&window.Cloud.publicDocument||null;}catch(e){return null;}}
+function publicWeekIsoSafe(){try{return (window.Cloud&&window.Cloud.publicWeek)||'';}catch(e){return '';}}
+function figuresFromBlocks(blocks){
+  const host=document.createElement('div');
+  host.innerHTML=(blocks||[]).map(b=>String((b&&b.html)||'')).join('');
+  const rows=[];
+  const push=(label,value)=>{label=String(label||'').replace(/\s+/g,' ').trim();value=String(value||'').replace(/\s+/g,' ').trim();
+    if(!label||!value)return;if(!/[\d$]/.test(value))return;
+    if(rows.some(r=>r.label===label))return;rows.push({label,value});};
+  const syn=host.querySelector('#synthLines tbody');
+  if(syn)[...syn.querySelectorAll('tr')].forEach(tr=>{const c=[...tr.children];if(c.length>=2)push(c[0].textContent,c[1].textContent);});
+  /* le solde bancaire publié complète utilement le relevé */
+  host.querySelectorAll('.glass-card').forEach(card=>{
+    const ps=[...card.querySelectorAll('p')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+    if(ps.length>=2&&/solde bancaire/i.test(ps[0])){
+      const value=ps.find((t,i)=>i>0&&/[\d$]/.test(t));
+      if(value)push(ps[0],value);
+    }
+  });
+  /* pas de doublons : les cartes KPI ne servent que si aucun tableau n'est publié */
+  if(!rows.length){
+    host.querySelectorAll('#kpisPrimary > div,#kpisSecondary > div,#synthKpis > div').forEach(card=>{
+      const ps=[...card.querySelectorAll('p')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+      if(ps.length>=2){const value=ps.find((t,i)=>i>0&&/[\d$]/.test(t));if(value)push(ps[0],value);}
+    });
+  }
+  return rows.slice(0,16);
+}
+function generatePublic(){
+  const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});
+  const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label:String(label),value:String(value),kind:bold?'boldpair':'pair'});
+  const doc=publicDocSafe();
+  const weekIso=publicWeekIsoSafe();
+  const label=(doc&&doc.meta&&doc.meta.week)||((document.getElementById('wk')||{}).textContent||'');
+  snap={week:weekIso||'public',stamp:new Date().toLocaleString('fr-FR')};
+  add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RELEVÉ DE LA SEMAINE','heading');
+  if(label)add(String(label).toUpperCase(),'center');line();
+  const figures=figuresFromBlocks(doc&&doc.blocks);
+  if(figures.length){
+    add('BILAN PUBLIÉ','heading');
+    figures.forEach((f,i)=>pair(f.label,f.value,i===figures.length-1));
+    line();
+  }else{
+    add('Aucun chiffre publié pour cette semaine.','muted');line();
+  }
+  add('INFORMATIONS','heading');
+  add('Relevé établi à partir des informations publiées par l\'agence à la date d\'édition.','muted');
+  add('Les éléments que l\'agence a masqués ne figurent pas sur ce relevé.','muted');
+  add('TVA, commissions et FISC affichés ne signifient pas nécessairement qu\'un paiement a déjà été effectué.','muted');
+  line();add('Édité le '+snap.stamp,'center');add('Document public','center');add('Ne constitue pas une facture.','center');
+  add('MERCI','heading');
+  return renderRows(rows);
+}
+function isPublicViewer(){return document.body.classList.contains('d8-public')||document.body.classList.contains('cloud-preview')||document.body.classList.contains('d8-public-auth');}
+function open(){focus=document.activeElement;cancelAnimationFrame(raf);ticket=isPublicViewer()?generatePublic():generateAdmin();pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);printBtn.hidden=true;exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
+let done=false;finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);reveal.style.height=paper.getBoundingClientRect().height+'px';printer.classList.remove('is-printing');reveal.classList.add('receipt-ready');printBtn.hidden=false;exportBtn.hidden=false;skip.remove();if(isPublicViewer()){try{reveal.scrollTop=0;pages.scrollTop=0;}catch(e){}}status.textContent='Reçu prêt · Choisissez Imprimer / PDF ou Exporter en PNG.';};skip.onclick=finish;
 printer.classList.add('is-printing');let start=performance.now(),duration=reduced()?0:Math.min(9500,Math.max(3500,ticket.height*1.25));function step(now){let fraction=duration?Math.min(1,(now-start)/duration):1;const fed=paper.getBoundingClientRect().height*fraction;reveal.style.height=fed+'px';reveal.scrollTop=Math.max(0,fed-reveal.clientHeight);if(fraction<1)raf=requestAnimationFrame(step);else finish();}raf=requestAnimationFrame(step);}
-document.getElementById('wrOpen').onclick=open;document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});printBtn.onclick=()=>{document.body.classList.add('wr-printing');try{window.print();}catch(e){status.textContent='Ouvrez le HTML dans votre navigateur pour imprimer.';}finally{document.body.classList.remove('wr-printing');}};exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image. Essayez l’impression PDF.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu exporté en image PNG.';},'image/png');};
+document.getElementById('wrOpen').onclick=open;window.d8OpenReceipt=open;window.d8GeneratePublic=generatePublic;document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});printBtn.onclick=()=>{document.body.classList.add('wr-printing');try{window.print();}catch(e){status.textContent='Ouvrez le HTML dans votre navigateur pour imprimer.';}finally{document.body.classList.remove('wr-printing');}};exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image. Essayez l’impression PDF.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu exporté en image PNG.';},'image/png');};
 })();
 </script><script>(()=>{
 const modal=document.getElementById('weeklyReport');let tearing=false,replay=false,timer;
@@ -2823,7 +3202,17 @@ function syncRole(){readOnly=!C.ready||C.role==='viewer'||C.preview;setRO(readOn
 async function allRecords(){const output=[];for(let offset=0;offset<100000;offset+=500){const data=assert(await client.from('records').select('*').eq('agency_id',C.agency).is('deleted_at',null).order('created_at').order('id').range(offset,offset+499));output.push(...data);if(data.length<500)return output;}throw Error('Volume supérieur à 100 000 enregistrements : une pagination serveur dédiée est nécessaire.');}
 async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={};if(membership.role==='viewer'){props=assert(await client.rpc('viewer_properties',{p_agency:aid})).map(r=>({...r.payload,id:r.id}));}else{[rows,settings]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data)]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));}
 if(generation!==C.generation||aid!==C.agency)return;
-C.role=membership.role;C.branding=brand.data||{};C.settings=settings;C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));rates={tva:num(settings.tva,10),imp:num(settings.imp,20),fee:num(settings.fee,10),carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
+/* Lecture vide alors qu'on avait déjà des données : on ne blanchit pas
+   l'écran (et on ne publie pas de vide par-dessus la page publique). */
+const emptyRead=!(rows.length)&&C.records.size>0&&membership.role!=='viewer';
+C.emptyRead=!!emptyRead;
+if(emptyRead&&!load.warnedEmpty){
+  load.warnedEmpty=true;
+  publicSyncState('error','la base a renvoyé une lecture vide (0 opération) : données précédentes conservées, rien n’est publié');
+  notify('La base a renvoyé une liste vide alors que des données étaient affichées : elles sont conservées telles quelles. Vérifiez la connexion puis rechargez la page (F5).','warn');
+}
+C.role=membership.role;C.branding=brand.data||{};C.settings=settings;
+if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:num(settings.tva,10),imp:num(settings.imp,20),fee:num(settings.fee,10),carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
 async function bootstrap(){if(currentAuthMode==='password')return;try{const {session}=assert(await client.auth.getSession());if(!session){clearData();await showPublic();return;}document.body.classList.remove('d8-public','d8-public-auth');publicRoot.hidden=true;C.user=session.user;const memberships=assert(await client.from('memberships').select('agency_id,role').eq('user_id',session.user.id));C.memberships=memberships;if(!memberships.length){clearData();C.user=session.user;locked(true);document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;document.getElementById('cloudAgencyOnboarding').hidden=false;document.getElementById('cloudGateTitle').textContent='Bienvenue, votre compte est prêt.';gateMessage('Connecté : '+session.user.email);return;}const selected=memberships.find(m=>m.agency_id===C.agency)||memberships[0];if(C.agency!==selected.agency_id){C.generation++;C.agency=selected.agency_id;}C.role=selected.role;await load();if(!C.ready)return;locked(false);syncRole();if(C.role==='viewer')showTab('properties');if(!refreshTimer)refreshTimer=setInterval(()=>{if(C.ready&&C.pending===0&&!document.hidden&&!userIsEditing())void load().catch(()=>{});},30000);// Cross-device refresh uses polling and focus refresh; no WebSocket dependency.
 }catch(error){if(!C.user){void showPublic();return;}locked(true);gateMessage(failure(error),true);}}
@@ -2925,13 +3314,18 @@ publicRoot.innerHTML='<header><strong>DYNASTY 8</strong><button id="publicLogin"
 document.body.append(publicRoot);
 const publicStyle=document.createElement('style');publicStyle.textContent=`
 body.d8-public> :not(#d8Public):not(style):not(script){display:none!important}
-body.d8-public #d8Public{display:block!important}#d8Public{min-height:100vh;background:#080f20;color:#eef2ff;padding:24px;font-family:system-ui}#d8Public header{display:flex;justify-content:space-between;gap:16px;align-items:center;max-width:1400px;margin:auto}#publicPickBar button{padding:12px 18px;border-radius:12px;background:#2563eb;color:white;border:0;cursor:pointer}#publicBlocks{max-width:1400px;margin:auto}#publicBlocks iframe{width:100%;border:0;display:block;margin:20px 0;background:transparent;min-height:150px}#publicInfo{max-width:1400px;margin:24px auto;color:#a5b4cf}#publicPickBar[hidden]{display:none!important}#publicPickBar{position:fixed;bottom:16px;left:16px;right:16px;z-index:999999;background:#132442;color:white;padding:16px;border:1px solid #60a5fa;border-radius:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.d8-selected-public{outline:3px solid #34d399!important;outline-offset:3px}body.d8-publishing .cloud-pick-hover{outline:3px solid #60a5fa!important}
+body.d8-public #d8Public{display:block!important}
+/* le reçu reste utilisable par les visiteurs : le pop-up doit échapper à la règle
+   qui masque tout ce qui n'est pas la page publique */
+body.d8-public>#weeklyReport[open],body.d8-public-auth>#weeklyReport[open],body.cloud-preview>#weeklyReport[open]{display:block!important}
+
+.wr-long{display:none}.wr-short{display:inline}@media(min-width:640px){.wr-long{display:inline}.wr-short{display:none}}#d8Public{min-height:100vh;background:#080f20;color:#eef2ff;padding:24px;font-family:system-ui}#d8Public header{display:flex;justify-content:space-between;gap:16px;align-items:center;max-width:1400px;margin:auto}#publicPickBar button{padding:12px 18px;border-radius:12px;background:#2563eb;color:white;border:0;cursor:pointer}#publicBlocks{max-width:1400px;margin:auto}#publicBlocks iframe{width:100%;border:0;display:block;margin:20px 0;background:transparent;min-height:150px}#publicInfo{max-width:1400px;margin:24px auto;color:#a5b4cf}#publicPickBar[hidden]{display:none!important}#publicPickBar{position:fixed;bottom:16px;left:16px;right:16px;z-index:999999;background:#132442;color:white;padding:16px;border:1px solid #60a5fa;border-radius:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.d8-selected-public{outline:3px solid #34d399!important;outline-offset:3px}body.d8-publishing .cloud-pick-hover{outline:3px solid #60a5fa!important}
 `;document.head.append(publicStyle);
 function safeClone(source,keepHidden=false){const copy=source.cloneNode(true);copy.classList.remove('cloud-pick-hover','d8-selected-public');copy.querySelectorAll('script,iframe,object,embed,form,dialog,style,link,audio,video').forEach(e=>e.remove());copy.querySelectorAll('input,select,textarea').forEach(el=>{el.disabled=true;el.setAttribute('tabindex','-1');});copy.querySelectorAll('button').forEach(b=>{b.removeAttribute('onclick');b.removeAttribute('type');});for(const e of [copy,...copy.querySelectorAll('*')]){for(const a of [...e.attributes]){if(/^on/i.test(a.name)||['srcdoc','action','formaction','href'].includes(a.name)||(a.name.startsWith('data-')&&a.name!=='data-public-tab'))e.removeAttribute(a.name);}if(e.tagName==='IMG'){const src=e.getAttribute('src')||'';if(!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src)&&src!=='d8-hero')e.remove();}e.classList.remove('cloud-pick-hover','d8-selected-public');if(!keepHidden)e.classList.remove('hidden');}source.querySelectorAll('canvas').forEach((canvas,i)=>{const target=copy.querySelectorAll('canvas')[i];if(target){try{const img=document.createElement('img');img.src=canvas.toDataURL();img.style.cssText='width:100%;height:auto';target.replaceWith(img);}catch{target.remove();}}});return copy.outerHTML;}
 async function showPublic(){}
 
 const back=document.createElement('button');back.type='button';back.textContent='← Retour à la page publique';back.onclick=()=>void showPublic();gate.querySelector('.cloud-login').prepend(back);
-const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicSyncNow" type="button">Synchroniser maintenant</button><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><div class="cloud-inline" id="autoPublishRow" style="align-items:flex-start;gap:8px"><input type="checkbox" id="cloudAutoPublish" checked disabled style="margin-top:2px"><span><strong>Synchronisation permanente activée.</strong> Chaque modification (opération, salaire, agent, investisseur, réglage, masquage) est republiée automatiquement sur la page publique en quelques secondes — rien à cliquer, rien à publier à la main.</span></div><p id="publicState" class="text-xs opacity-60"></p><p id="publicSyncLine" class="text-xs opacity-70"></p>';
+const publication=document.createElement('details');publication.innerHTML='<summary>Page publique · visiteurs sans connexion</summary><p>La page publique est identique à ce que vous voyez ici, hors éléments masqués (icône œil), et permet de parcourir les semaines comme dans l’admin : flèches ‹ ›, bouton « Aujourd’hui » et historique complet.</p><div class="cloud-filters"><button id="publicSyncNow" type="button">Synchroniser maintenant</button><button id="publicPublish" type="button">Publier la semaine affichée</button><button id="publicHistory" type="button">Publier tout l’historique</button><button id="publicRemove" type="button">Retirer toute la page publique</button></div><p id="loadDiag" style="font-size:11px;line-height:1.5;opacity:.75;margin:6px 0 0"></p><p id="emptyReadAlert" style="display:none;font-size:12px;font-weight:600;color:#f43f5e;margin:6px 0 0"></p><div class="cloud-filters"><button id="publicForce" type="button">Forcer la publication</button></div><div class="cloud-inline" id="autoPublishRow" style="align-items:flex-start;gap:8px"><input type="checkbox" id="cloudAutoPublish" checked disabled style="margin-top:2px"><span><strong>Synchronisation permanente activée.</strong> Chaque modification (opération, salaire, agent, investisseur, réglage, masquage) est republiée automatiquement sur la page publique en quelques secondes — rien à cliquer, rien à publier à la main.</span></div><p id="publicState" class="text-xs opacity-60"></p><p id="publicSyncLine" class="text-xs opacity-70"></p>';
 document.getElementById('cloudAdminPanel').prepend(publication);
 
 
@@ -2966,7 +3360,7 @@ async function capturePublicBlock(source){
 
 
 // Public shell mirrors the original navigation without copying private content.
-const shellTabs=[['dash','Accueil'],['ops','Opérations'],['equipe','Équipe & paie'],['compta','Comptabilité'],['banque','Banque & capital'],['properties','Propriétés']];
+const shellTabs=[['dash','Accueil'],['ops','Opérations'],['equipe','Équipe & paie'],['compta','Comptabilité'],['synthese','Synthèse'],['banque','Banque & capital'],['properties','Propriétés']];
 const originalHero=document.querySelector('.d8-estate');
 const publicHero=originalHero?safeClone(originalHero):'';
 const shellCss=document.createElement('style');shellCss.textContent=`
@@ -3123,7 +3517,20 @@ function buildPublicHeader(){
     if(!blocked)el.onclick=()=>void openPublicWeek(stepWeekIso(publicWeek,sel==='#prev'?-1:1));
   });
   [['#ri',meta.fisc],['#rt',meta.tva]].forEach(pair=>{const el=header.querySelector(pair[0]);if(!el)return;const span=document.createElement('span');span.className=el.className+' inline-block text-center';span.textContent=pair[1]===undefined||pair[1]===''?'—':String(pair[1]);el.replaceWith(span);});
-  ['#themeToggleMob','#themeToggleDesk'].forEach(sel=>{const el=header.querySelector(sel);if(!el)return;const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;span.setAttribute('aria-hidden','true');el.replaceWith(span);});
+  /* Le thème reste utilisable par les visiteurs : bouton réel, visible à toutes les tailles. */
+  ['#themeToggleMob','#themeToggleDesk'].forEach(sel=>{const el=header.querySelector(sel);if(!el)return;
+    const btn=document.createElement('button');btn.type='button';
+    btn.className=String(el.className||'').replace(/\b(lg:hidden|sm:hidden)\b/g,'').trim()+' inline-flex items-center justify-center';
+    btn.innerHTML=el.innerHTML;btn.title='Changer de thème';btn.setAttribute('aria-label','Changer de thème');
+    btn.onclick=()=>{ if(window.d8ToggleTheme) window.d8ToggleTheme(); };
+    el.replaceWith(btn);});
+  /* Reçu de la semaine : utilisable depuis la page publique. */
+  const receiptBtn=header.querySelector('#wrOpen');
+  if(receiptBtn){
+    receiptBtn.removeAttribute('onmouseover');receiptBtn.removeAttribute('onmouseout');
+    receiptBtn.title='Reçu de la semaine · Imprimer / PDF / PNG';
+    receiptBtn.onclick=()=>{ if(window.d8OpenReceipt) window.d8OpenReceipt(); };
+  }
   const login=document.createElement('button');
   login.type='button';login.id='publicLogin';
   login.className='inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 shadow-lg shadow-amber-500/20 transition whitespace-nowrap shrink-0';
@@ -3375,6 +3782,41 @@ function captureSections(excluded,markedMasked){
   return captured;
 }
 
+/* --- garde-fous anti-publication vide -------------------------------
+   Un poste admin dont la lecture de la base échoue (session expirée,
+   coupure réseau, autre onglet déconnecté) affiche 0 partout. Sans
+   garde-fou, la republication automatique écrasait alors la page
+   publique avec un document vide (incident du 11/12).                */
+function docCounts(){
+  return {
+    entries:(typeof entries!=='undefined'&&Array.isArray(entries))?entries.length:0,
+    agents:(typeof agents!=='undefined'&&Array.isArray(agents))?agents.length:0,
+    investors:(typeof investors!=='undefined'&&Array.isArray(investors))?investors.length:0,
+    properties:(C.properties||[]).length,
+    records:C.records?C.records.size:0
+  };
+}
+function countsAreEmpty(counts){
+  return !counts||!(counts.entries>0||counts.agents>0||counts.investors>0||counts.properties>0||counts.records>0);
+}
+function docIsEmpty(doc){
+  if(!doc)return true;
+  const counts=doc.meta&&doc.meta.counts;
+  if(counts&&typeof counts==='object')return countsAreEmpty(counts);
+  const html=(doc.blocks||[]).map(b=>String(b.html||'')).join(' ');
+  if(!html)return true;
+  const text=html.replace(/<[^>]*>/g,' ').replace(/&nbsp;|\u00a0/g,' ')
+    .replace(/\d{1,2}\/\d{1,2}\/\d{2,4}/g,' ').replace(/\b20\d\d\b/g,' ')
+    .replace(/\d+([.,]\d+)?\s*%/g,' ').replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi,' ');
+  /* montants réels uniquement : 1 000 , 30 000 , 250000 … */
+  return !/(?:^|[^\d])(?:[1-9]\d{0,2}(?:[ .,]\d{3})+|[1-9]\d{3,})(?:[^\d]|$)/.test(text);
+}
+function docHasContent(doc){
+  if(!doc)return false;
+  const counts=doc.meta&&doc.meta.counts;
+  if(counts&&typeof counts==='object')return !countsAreEmpty(counts);
+  return !docIsEmpty(doc);
+}
 async function buildWeekSnapshots(weekList,excluded){
   const previousPreview=C.preview;
   const restoreWeek=adminShownWeekIso();
@@ -3390,7 +3832,7 @@ async function buildWeekSnapshots(weekList,excluded){
       const captured=captureSections(excluded,markedMasked);
       let heroImage='';
       for(const item of captured)if(item.heroImage)heroImage=item.heroImage;
-      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency,masks:maskSignature()}});
+      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency,masks:maskSignature(),counts:docCounts()}});
     }
   }finally{
     gotoDisplayedWeek(restoreWeek);
@@ -3412,6 +3854,31 @@ async function uploadWeekDocs(docs,options){
   const quiet=!!options.quiet;
   const excluded=options.excluded||[...(C.branding.maskedSelectors||[])];
   if(!docs||!docs.length)return false;
+  /* Garde-fou : on refuse d'écraser une semaine publiée qui contient des
+     chiffres avec une capture vide (lecture base incomplète, session
+     expirée, mauvais poste). L'utilisateur peut forcer explicitement. */
+  if(!options.force){
+    const blockedWeeks=[];
+    for(const doc of docs){
+      if(!docIsEmpty(doc))continue;
+      let prior=null;
+      try{prior=await fetchPublicWeek(doc.week);}catch(error){prior=null;}
+      /* on ne compare qu'avec la même semaine : une semaine encore vierge
+         (lundi matin, nouvelle semaine) doit rester publiable. */
+      if(prior&&String(prior.week||'').slice(0,10)!==String(doc.week).slice(0,10))prior=null;
+      if(prior&&docHasContent(prior))blockedWeeks.push((doc.meta&&doc.meta.week)||weekLabelOf(doc.week));
+    }
+    if(blockedWeeks.length){
+      const message='publication bloquée : le tableau de bord chargé est vide alors que la semaine publiée contient des données ('+blockedWeeks.join(', ')+'). Rechargez la page (F5) puis utilisez « Forcer la publication » si le vide est réel.';
+      publicSyncState('error',message);
+      const now=Date.now();
+      if(!quiet||!uploadWeekDocs.blockedAt||now-uploadWeekDocs.blockedAt>120000){
+        uploadWeekDocs.blockedAt=now;
+        notify('Publication annulée : aucune donnée chargée (0 opération). Rien n’a été écrasé sur la page publique. Rechargez la page ; si vos chiffres sont vraiment à zéro, cliquez sur « Forcer la publication ».','warn');
+      }
+      return false;
+    }
+  }
   const heroImage=docs.map(d=>d.heroImage).find(Boolean)||publicAssets.heroImage||'';
   let weeksSupported=true;
   if(heroImage){
@@ -3445,7 +3912,7 @@ async function publishWeeks(weekList,options){
   const excluded=[...(C.branding.maskedSelectors||[])];
   if(!weekList.length)return;
   const docs=await buildWeekSnapshots(weekList,excluded);
-  const fresh=await uploadWeekDocs(docs,{quiet:quiet,excluded:excluded});
+  const fresh=await uploadWeekDocs(docs,{quiet:quiet,excluded:excluded,force:!!options.force});
   if(fresh&&!quiet)notify(docs.length===1?'Semaine publiée : '+weekLabelOf(docs[0].week)+'.':'Historique publié : '+docs.length+' semaines.','success');
   setDirty(false);
   void refreshPublicState();
@@ -3543,8 +4010,9 @@ async function autoPublishCurrentWeek(options){
     }
     publicSyncState('pending',weekLabelOf(week));
     const fresh=await publishWeeks([week],{quiet:true});
+    if(fresh===false){status('Publication automatique suspendue');void refreshPublicState();return false;}
     status('Page publique à jour',true);
-    if(fresh!==false)publicSyncState('ok',weekLabelOf(week));
+    publicSyncState('ok',weekLabelOf(week));
     void refreshPublicState();
     if(!options.quiet)notify('Page publique mise à jour ('+weekLabelOf(week)+').','success');
     return true;
@@ -3563,6 +4031,32 @@ async function catchUpPublicWeek(){
   const list=(doc&&Array.isArray(doc.weeks))?doc.weeks.map(w=>String(w).slice(0,10)):[];
   if(list.includes(currentWeekIso()))return;
   await autoPublishCurrentWeek({quiet:true});
+}
+/* Réparation automatique : une semaine publiée VIDE alors que ce poste a des
+   données (incident du 11/12) est republiée telle quelle, sans intervention.
+   On ne touche qu'aux documents vides publiés il y a plus de 5 minutes, pour
+   ne pas republier en boucle une semaine réellement sans activité. */
+async function repairPublishedWeek(){
+  if(!autoPublishEnabled()||!C.ready||C.role!=='admin'||C.preview||!navigator.onLine)return false;
+  if(countsAreEmpty(docCounts()))return false;
+  const week=adminShownWeekIso()||currentWeekIso();
+  if(repairPublishedWeek.lastWeek===String(week)&&Date.now()-(repairPublishedWeek.lastAt||0)<600000)return false;
+  let doc=null;
+  try{doc=await fetchPublicWeek(week);}catch(error){return false;}
+  if(!doc||String(doc.week||'').slice(0,10)!==String(week).slice(0,10))return false;
+  if(!docIsEmpty(doc))return false;
+  const at=doc.meta&&doc.meta.at?new Date(doc.meta.at).getTime():0;
+  if(at&&Date.now()-at<300000)return false;
+  repairPublishedWeek.lastWeek=String(week);repairPublishedWeek.lastAt=Date.now();
+  publicSyncState('pending','réparation de la semaine publiée');
+  try{
+    const fresh=await publishWeeks([week],{quiet:true});
+    if(fresh===false)return false;
+    publicSyncState('ok',weekLabelOf(week));
+    notify('Page publique réparée : '+weekLabelOf(week)+' republiée avec vos chiffres.','success');
+    void refreshPublicState();
+    return true;
+  }catch(error){return false;}
 }
 /* État de la synchronisation, affiché en clair dans le panneau admin */
 let lastPublishOk=null,lastPublishAt=null,lastPublishError='';
@@ -3608,6 +4102,29 @@ async function refreshPublicState(){
   const current=list.includes(currentWeekIso());
   box.className='text-xs '+(current?'text-emerald-400':'text-amber-400');
   box.textContent=list.length+' semaine(s) publiée(s)'+(at?' · dernière mise à jour : '+at:'')+(current?' · semaine en cours publiée':' · semaine en cours non publiée');
+  try{updateLoadDiag(doc);}catch(error){}
+}
+/* Diagnostic visible : ce que CE poste a réellement chargé + ce qui est publié. */
+function updateLoadDiag(doc){
+  const diag=document.getElementById('loadDiag'),alertBox=document.getElementById('emptyReadAlert');
+  const counts=docCounts();
+  if(diag){
+    diag.textContent='Données chargées sur ce poste : '+counts.entries+' opération(s) · '+counts.agents+' agent(s) · '+counts.investors+' investisseur(s) · '+counts.properties+' bien(s) · '+counts.records+' enregistrement(s) · semaine affichée : '+weekLabelOf(adminShownWeekIso()||currentWeekIso());
+  }
+  if(!alertBox)return;
+  const published=doc?((doc.meta&&doc.meta.counts)||null):null;
+  const emptyHere=countsAreEmpty(counts);
+  const emptyThere=published?countsAreEmpty(published):docIsEmpty(doc);
+  if(C.emptyRead){
+    alertBox.style.display='block';
+    alertBox.textContent='⚠ La base a renvoyé une lecture vide : les données affichées ont été conservées et la publication est suspendue. Rechargez la page (F5) ou reconnectez-vous.';
+  }else if(emptyHere&&!emptyThere){
+    alertBox.style.display='block';
+    alertBox.textContent='⚠ Ce poste n’a chargé aucune donnée alors que la page publique en contient : la publication automatique est bloquée pour ne pas l’effacer. Rechargez la page (F5) ; utilisez « Forcer la publication » seulement si le vide est réel.';
+  }else{
+    alertBox.style.display='none';
+    alertBox.textContent='';
+  }
 }
 /* Réconciliation des masques : la page publique doit refléter les masquages enregistrés. */
 async function reconcileMasks(){
@@ -3627,7 +4144,7 @@ async function reconcileMasks(){
 }
 /* Filet de sécurité : au démarrage, on vérifie la publication une fois l’app prête. */
 const autoCatchUpTimer=setInterval(()=>{
-  if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek().then(()=>reconcileMasks()).catch(()=>{});}
+  if(C.ready&&C.role==='admin'&&!C.preview){clearInterval(autoCatchUpTimer);void catchUpPublicWeek().then(()=>reconcileMasks()).then(()=>repairPublishedWeek()).catch(()=>{});}
 },6000);
 
 /* --- colonnes d'action : sans objet en lecture seule et sur la page publique --- */
@@ -3650,6 +4167,8 @@ const syncRoleBase=syncRole;
 syncRole=function(){syncRoleBase();try{markWriteColumns();}catch(e){}};
 const renderBase=render;
 render=function(){renderBase();try{markWriteColumns();}catch(e){}};
+const renderSynthWrap=render;
+render=function(){renderSynthWrap();try{if(window.d8RenderSynthese)window.d8RenderSynthese();}catch(e){}};
 
 /* --- ouverture de la page publique (visiteur ou aperçu admin) --- */
 async function openPublicPage(asPreview,preset){
@@ -3740,6 +4259,23 @@ document.getElementById('publicSyncNow').onclick=async()=>{
     notify('Synchronisation impossible : '+failure(error),'error');
   }finally{if(button)button.disabled=false;}
 };
+if(document.getElementById('publicForce'))document.getElementById('publicForce').onclick=async()=>{
+  const button=document.getElementById('publicForce');
+  if(button)button.disabled=true;
+  publicSyncState('pending','publication forcée');
+  try{
+    await load().catch(()=>{});
+    const weeks=maskPublishWeeks();
+    const fresh=await publishWeeks(weeks,{quiet:true,force:true});
+    if(fresh===false)throw Error('publication hebdomadaire refusée');
+    publicSyncState('ok',weeks.length+' semaine(s) · '+weekLabelOf(adminShownWeekIso())+' (forcée)');
+    notify('Publication forcée : '+weeks.length+' semaine(s) mise(s) en ligne.','success');
+    void refreshPublicState();
+  }catch(error){
+    publicSyncState('error',failure(error));
+    notify('Publication forcée impossible : '+failure(error),'error');
+  }finally{if(button)button.disabled=false;}
+};
 document.getElementById('publicPublish').onclick=()=>void publishFullPublic().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicHistory').onclick=()=>void publishPublicHistory().catch(e=>notify(failure(e),'error'));
 document.getElementById('publicRemove').onclick=()=>void publishFullPublic(true).catch(e=>notify(failure(e),'error'));
@@ -3813,6 +4349,6 @@ return C;
 })();
 </script>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68533b41d41ef2a',t:'MTc5Njk5OTU4MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68533b41d41ef2a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
