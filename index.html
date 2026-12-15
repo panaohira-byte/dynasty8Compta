@@ -3086,29 +3086,75 @@ function figuresFromBlocks(blocks){
   }
   return rows.slice(0,16);
 }
+function publishedOperations(blocks){
+  const host=document.createElement('div');
+  host.innerHTML=(blocks||[]).map(b=>String((b&&b.html)||'')).join('');
+  const table=host.querySelector('#lst');
+  if(!table)return [];
+  const money=value=>{const raw=String(value||'').replace(/[^0-9,.-]/g,'').replace(/\./g,'').replace(',','.');return Number(raw)||0;};
+  return [...table.querySelectorAll('tbody tr')].map(tr=>{
+    const cells=[...tr.children];if(cells.length<4)return null;
+    const dateCell=cells[0],dateInput=dateCell.querySelector('input');
+    const date=dateInput?.getAttribute('value')||dateInput?.value||dateCell.textContent.trim();
+    const type=cells[1].textContent.replace(/\s+/g,' ').trim();
+    const detailCell=cells[2],label=detailCell.children[0]?.textContent.trim()||'';
+    const meta=detailCell.children[1]?.textContent.replace(/\s+/g,' ').trim()||'';
+    const cat=meta.split(/\s*·\s*(?=Achat\s*:|Agent\s*:)/)[0].trim()||'Sans catégorie';
+    const costMatch=/Achat\s*:\s*([0-9\s.,-]+)/i.exec(meta);
+    const commMatch=/comm\.\s*([0-9\s.,-]+)/i.exec(meta);
+    const agentMatch=/Agent\s*:\s*(.*?)(?:\s*·\s*comm\.|$)/i.exec(meta);
+    const amount=money(cells[3].textContent);
+    if(!date||!['Entrée','Sortie'].includes(type)||!label||!Number.isFinite(amount))return null;
+    return {date,type,cat,label,amount,cost:costMatch?money(costMatch[1]):0,commission:commMatch?money(commMatch[1]):0,agentName:agentMatch?agentMatch[1].trim():''};
+  }).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));
+}
 function generatePublic(){
-  const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});
-  const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label:String(label),value:String(value),kind:bold?'boldpair':'pair'});
-  const doc=publicDocSafe();
-  const weekIso=publicWeekIsoSafe();
-  const label=(doc&&doc.meta&&doc.meta.week)||((document.getElementById('wk')||{}).textContent||'');
+  const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});const line=()=>add('','rule');
+  const pair=(label,value,bold=false)=>rows.push({label:String(label),value:String(value),kind:bold?'boldpair':'pair'});
+  const doc=publicDocSafe(),weekIso=publicWeekIsoSafe(),blocks=doc&&doc.blocks||[];
+  const figures=figuresFromBlocks(blocks),ops=publishedOperations(blocks);
+  const findFigure=pattern=>figures.find(f=>pattern.test(f.label));
+  const figure=pattern=>findFigure(pattern)?.value||null;
+  const parseValue=value=>Number(String(value||'').replace(/[^0-9,.-]/g,'').replace(/\./g,'').replace(',','.'))||0;
+  const valueOr=(pattern,amount)=>figure(pattern)||fmt(amount);
+  const income=ops.filter(e=>e.type==='Entrée'),expenses=ops.filter(e=>e.type==='Sortie');
+  const costTotal=ops.reduce((n,e)=>n+e.cost,0),expenseTotal=expenses.reduce((n,e)=>n+e.amount,0),commissionTotal=ops.reduce((n,e)=>n+e.commission,0);
   snap={week:weekIso||'public',stamp:new Date().toLocaleString('fr-FR')};
   add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RÉCAPITULATIF HEBDOMADAIRE','heading');
-  if(label)add(String(label).toUpperCase(),'center');line();
-  const figures=figuresFromBlocks(doc&&doc.blocks);
-  if(figures.length){
-    add('BILAN DE LA SEMAINE','heading');
-    figures.forEach((f,i)=>pair(f.label,f.value,i===figures.length-1));
-    line();
-  }else{
-    add('Aucun chiffre publié pour cette semaine.','muted');line();
+  if(weekIso)add('DU '+fr(weekIso)+' AU '+fr(addDays(weekIso,6)),'center');
+  else if(doc?.meta?.week)add(String(doc.meta.week).toUpperCase(),'center');
+  line();
+  add('ENTRÉES D’ARGENT','heading');
+  function details(items){
+    if(!items.length)add('Aucune opération publiée.');
+    items.forEach(e=>{
+      add(fr(e.date)+' · '+e.cat,'muted');add(e.label);
+      pair(e.type==='Sortie'?'Sortie':'Entrée',fmt(e.amount));
+      if(e.agentName)add('Agent : '+e.agentName,'muted');
+      if(e.type==='Entrée'&&e.cost)pair('  Prix d’achat',fmt(e.cost));
+      if(e.type==='Entrée'&&e.commission)pair('  Commission',fmt(e.commission));
+      add('','gap');
+    });
   }
+  details(income);line();add('SORTIES & DÉPENSES','heading');details(expenses);line();
+  add('BILAN DE LA SEMAINE','heading');
+  const gross=valueOr(/entrées?\s*(?:d’argent|brutes)|encaissements?/i, income.reduce((n,e)=>n+e.amount,0));
+  const cost=valueOr(/prix d’achat|prix d'achat|achats associés/i,costTotal);
+  const out=valueOr(/^dépenses(?:\s|$)|dépenses?\s*\/\s*salaires/i,expenseTotal);
+  const comm=valueOr(/commissions?(?: calculées| agents)?/i,commissionTotal);
+  const net=valueOr(/revenu net|résultat avant fisc/i,parseValue(gross)-parseValue(cost)-parseValue(out)-parseValue(comm));
+  const fisc=valueOr(/^(?:montant )?fisc(?: calculé|\s*\()/i,0);
+  const profit=valueOr(/bénéfice après fisc/i,parseValue(net)-parseValue(fisc));
+  const investors=valueOr(/part investisseurs/i,0);
+  const final=valueOr(/résultat agence|résultat disponible|bénéfice final agence/i,parseValue(profit)-parseValue(investors));
+  pair('Entrées brutes',gross,true);pair('Prix d’achat associés',cost);pair('Dépenses / salaires saisis',out);pair('Commissions calculées',comm);line();
+  pair('Résultat avant FISC',net,true);pair('FISC calculé',fisc);pair(parseValue(profit)<0?'PERTE APRÈS FISC':'BÉNÉFICE APRÈS FISC',profit,true);pair('Part investisseurs',investors);line();pair('RÉSULTAT DISPONIBLE',final,true);line();
   add('INFORMATIONS','heading');
-  add('Récapitulatif établi uniquement à partir des chiffres hebdomadaires publiés par l\'administrateur.','muted');
-  
-  add('Les commissions et le FISC affichés ne signifient pas nécessairement qu\'un paiement a déjà été effectué.','muted');
-  line();add('Édité le '+snap.stamp,'center');add('Récapitulatif public','center');add('Ne constitue pas une facture.','center');
-  add('MERCI','heading');
+  add('Calcul établi uniquement à partir des opérations et chiffres publiés par l’administrateur.','muted');
+  add('Les achats de maison et la tenue de compte affectent le solde bancaire, mais pas le bénéfice opérationnel : le prix d’achat de la maison est déduit au moment de la revente.','muted');
+  add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');
+  add(ops.length+' opération(s) publiée(s) pour cette semaine.','muted');line();
+  add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
   return renderRows(rows);
 }
 function isPublicViewer(){return document.body.classList.contains('d8-public')||document.body.classList.contains('cloud-preview')||document.body.classList.contains('d8-public-auth');}
@@ -4351,5 +4397,5 @@ return C;
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4b4bbdde1b93a',t:'MTc5NzMyOTkyNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4b4bbdde1b93a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4bafe4c1b142f',t:'MTc5NzMzMDE4MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4bafe4c1b142f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
