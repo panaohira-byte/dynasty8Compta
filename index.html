@@ -250,7 +250,17 @@ body.ro main .overflow-x-auto,body.d8-public #publicBlocks .overflow-x-auto,body
 body.ro main .overflow-x-auto,body.d8-public #publicBlocks .overflow-x-auto,body.cloud-preview #publicBlocks .overflow-x-auto{background-image:linear-gradient(to left,rgba(148,163,184,.22),rgba(148,163,184,0));background-repeat:no-repeat;background-position:right center;background-size:22px 100%}
 body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
 }
-</style></head>
+</style>
+<style id="d8-simple-view">
+  /* Vue recentrée sur les opérations, le bilan hebdomadaire, la banque et les propriétés. */
+  .d8-estate, .d8-dashboard-chart { display:none !important; }
+  .d8-dashboard-recent { grid-column: 1 / -1; }
+  [data-tab~="equipe"], [data-tab="synthese"],
+  #desktopNav [data-t="equipe"], #desktopNav [data-t="synthese"],
+  #mobileNav [data-t="equipe"], #mobileNav [data-t="synthese"] { display:none !important; }
+  .d8-advanced-setting { display:none !important; }
+</style>
+</head>
 <body class="cloud-locked ro min-h-screen flex flex-col lg:flex-row selection:bg-amber-500/30 selection:text-amber-200">
 
   <!-- Conteneur des Notifications Toast -->
@@ -268,7 +278,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           <h1 class="font-display font-extrabold text-base tracking-tight truncate">DYNASTY 8</h1>
           <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-amber-500/15 text-amber-500 border border-amber-500/25">Immo</span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Comptabilité & Paie Hebdo</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Suivi financier hebdomadaire</p>
       </div>
     </div>
 
@@ -277,9 +287,9 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       <button data-t="dash" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">01</span><span>Accueil</span></button>
       <button data-t="ops" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">02</span><span>Opérations</span><span id="undatedBadgeNav" class="hidden px-2 py-0.5 text-[11px] font-mono font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">0</span></button>
       <button data-t="equipe" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">03</span><span>Équipe & paie</span></button>
-      <button data-t="compta" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">04</span><span>Comptabilité</span></button>
+      <button data-t="compta" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">03</span><span>Comptabilité</span></button>
       <button data-t="synthese" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">05</span><span>Synthèse</span></button>
-      <button data-t="banque" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">06</span><span>Banque & capital</span></button>
+      <button data-t="banque" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all"><span class="font-mono text-[10px] opacity-60">04</span><span>Banque & capital</span></button>
     </nav>
 
     <!-- Statut de synchro & Thème -->
@@ -404,7 +414,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         <!-- GRAPHIQUE + DERNIERS MOUVEMENTS -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <!-- Graphique Chart.js -->
-          <div class="xl:col-span-8 glass-card rounded-2xl p-5 sm:p-6 flex flex-col">
+          <div class="xl:col-span-8 glass-card rounded-2xl p-5 sm:p-6 flex flex-col d8-dashboard-chart">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Trajectoire financière</h2>
@@ -418,7 +428,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           </div>
 
           <!-- Aperçu rapide des mouvements de la semaine -->
-          <div class="xl:col-span-4 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div class="xl:col-span-4 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between d8-dashboard-recent">
             <div>
               <div class="flex items-center justify-between mb-4">
                 <div>
@@ -908,7 +918,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
                 <button type="button" id="saveBankFeeBtn" class="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition">Enregistrer les frais de cette semaine</button>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">Saisissez vous-même le montant exact affiché dans l'historique. Il sera enregistré comme mouvement bancaire au dimanche de la semaine sélectionnée : il réduira le solde bancaire, mais ne sera pas compté comme dépense et ne modifiera pas le bénéfice ni le FISC. Enregistrer de nouveau remplace le montant déjà saisi pour cette semaine.</p>
               </div>
-              <label class="flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-white/[0.06] text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <label class="d8-advanced-setting flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-white/[0.06] text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <input id="fiscCarryInput" type="checkbox" class="rounded"> Reporter les déficits sur le FISC des semaines suivantes
               </label>
             </div>
@@ -1260,7 +1270,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   // =========================================================================
   // NAVIGATION ONGLETS & FORMULAIRE DE SAISIE INTELLIGENT
   // =========================================================================
-  const GROUPS = {"dash": {"n": "01", "t": "Accueil", "d": "Vue de la semaine"}, "ops": {"n": "02", "t": "Opérations", "d": "Entrées, sorties d'argent, salaires et journal"}, "equipe": {"n": "03", "t": "Équipe & paie", "d": "Agents, grades, salaires, commissions"}, "compta": {"n": "04", "t": "Comptabilité", "d": "FISC et bilan semaine par semaine"}, "synthese": {"n": "05", "t": "Synthèse", "d": "Vue consolidée : semaine, mois, trimestre, année"}, "banque": {"n": "06", "t": "Banque & capital", "d": "Solde, tenue de compte, investisseurs, sauvegarde"}};
+  const GROUPS = {"dash": {"n": "01", "t": "Accueil", "d": "Vue de la semaine"}, "ops": {"n": "02", "t": "Opérations", "d": "Entrées, sorties d'argent, salaires et journal"}, "equipe": {"n": "03", "t": "Équipe & paie", "d": "Agents, grades, salaires, commissions"}, "compta": {"n": "03", "t": "Comptabilité", "d": "FISC et bilan semaine par semaine"}, "synthese": {"n": "05", "t": "Synthèse", "d": "Vue consolidée : semaine, mois, trimestre, année"}, "banque": {"n": "04", "t": "Banque & capital", "d": "Solde, tenue de compte, investisseurs, sauvegarde"}};
   function showTab(t, filterPreset) {
     t = ({ saisie: "ops", agents: "equipe", salaires: "equipe", tenue: "compta", hist: "compta", invest: "banque", bk: "banque" })[t] || t;
     const g = GROUPS[t], ph = $("#pageHead");
@@ -2885,7 +2895,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     gradePct = normGrades(d.gradePct, gradePct);
     gradeSal = normGrades(d.gradeSal, gradeSal);
     investors = Array.isArray(d.investors) ? d.investors : [];
-    if (d.rates) rates = { tva: num(d.rates.tva, 0), imp: num(d.rates.imp, 0), fee: num(d.rates.fee, 10), carry: num(d.rates.carry, 0) };
+    if (d.rates) rates = { tva: 0, imp: num(d.rates.imp, 20), fee: num(d.rates.fee, 0), carry: 0 };
     if (d.bankInitial != null) bankInitial = num(d.bankInitial, 0);
     if (d.bankTva != null && !(rates.tva > 0)) rates.tva = num(d.bankTva, 10); // migration de l'ancien réglage
     
@@ -3197,7 +3207,7 @@ if(emptyRead&&!load.warnedEmpty){
   notify('La base a renvoyé une liste vide alors que des données étaient affichées : elles sont conservées telles quelles. Vérifiez la connexion puis rechargez la page (F5).','warn');
 }
 C.role=membership.role;C.branding=brand.data||{};C.settings=settings;
-if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:num(settings.fee,10),carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
+if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:0,carry:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
 async function bootstrap(){if(currentAuthMode==='password')return;try{const {session}=assert(await client.auth.getSession());if(!session){clearData();await showPublic();return;}document.body.classList.remove('d8-public','d8-public-auth');publicRoot.hidden=true;C.user=session.user;const memberships=assert(await client.from('memberships').select('agency_id,role').eq('user_id',session.user.id));C.memberships=memberships;if(!memberships.length){clearData();C.user=session.user;locked(true);document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;document.getElementById('cloudAgencyOnboarding').hidden=false;document.getElementById('cloudGateTitle').textContent='Bienvenue, votre compte est prêt.';gateMessage('Connecté : '+session.user.email);return;}const selected=memberships.find(m=>m.agency_id===C.agency)||memberships[0];if(C.agency!==selected.agency_id){C.generation++;C.agency=selected.agency_id;}C.role=selected.role;await load();if(!C.ready)return;locked(false);syncRole();if(C.role==='viewer')showTab('properties');if(!refreshTimer)refreshTimer=setInterval(()=>{if(C.ready&&C.pending===0&&!document.hidden&&!userIsEditing())void load().catch(()=>{});},30000);// Cross-device refresh uses polling and focus refresh; no WebSocket dependency.
 }catch(error){if(!C.user){void showPublic();return;}locked(true);gateMessage(failure(error),true);}}
@@ -3231,8 +3241,8 @@ for(const e of core.entries){if(!(num(e.amount,0)>0))throw Error('Montant non po
 const settings={...C.settings,...core.settings,...core.rates,tva:num(core.rates?.tva,core.settings?.tva??10),imp:num(core.rates?.imp,core.settings?.imp??20),carry:!!(core.rates?.carry??core.settings?.carry),bankInitial:num(core.bankInitial,core.settings?.bankInitial||0),gradePct:core.gradePct||{},gradeSal:core.gradeSal||{}};
 await C.run(()=>client.rpc('import_agency',{p_agency:C.agency,p_rows:rows,p_settings:settings}).then(assert),'Import terminé. Vérifiez les totaux et les propriétés.');}catch(error){notify(failure(error),'error');}}
 // Shared property inventory.
-GROUPS.properties={n:'06',t:'Liste propriétés',d:'Inventaire immobilier partagé'};
-for(const target of ['desktopNav','mobileNav']){const nav=document.getElementById(target);if(!nav)continue;const b=document.createElement('button');b.type='button';b.dataset.t='properties';b.className=target==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium shrink-0';b.innerHTML=target==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">06</span><span>Propriétés</span>':'Propriétés';b.onclick=()=>{showTab('properties');drawProperties();};nav.append(b);}
+GROUPS.properties={n:'05',t:'Liste propriétés',d:'Inventaire immobilier partagé'};
+for(const target of ['desktopNav','mobileNav']){const nav=document.getElementById(target);if(!nav)continue;const b=document.createElement('button');b.type='button';b.dataset.t='properties';b.className=target==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium shrink-0';b.innerHTML=target==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">05</span><span>Propriétés</span>':'Propriétés';b.onclick=()=>{showTab('properties');drawProperties();};nav.append(b);}
 const propSection=document.createElement('section');propSection.dataset.tab='properties';propSection.className='tab-pane hidden space-y-6';propSection.innerHTML=`<div class="glass-card cloud-property-header"><div><span class="cloud-eyebrow">PATRIMOINE IMMOBILIER PARTAGÉ</span><h2>Liste des propriétés</h2><p>La fiche suit le bien. Son prix d’achat est débité du solde bancaire, mais ne réduit pas le bénéfice avant la vente; il sera alors déduit du prix de revente.</p></div><button class="cloud-primary cloud-write-only" id="cloudAddProperty">＋ Ajouter un bien</button></div><div class="glass-card cloud-property-panel"><div class="cloud-filters"><input id="cloudPropertySearch" placeholder="Nom, référence, adresse…" aria-label="Rechercher une propriété"><select id="cloudPropertyStatus" aria-label="Statut"><option value="">Tous les statuts</option><option value="stock">En stock</option><option value="vendue">Vendue</option><option value="location">En location</option></select><button type="button" id="cloudRefreshProperties">Actualiser</button></div><div class="cloud-table-wrap"><table><thead><tr><th>Bien</th><th>Statut</th><th class="cloud-finance">Prix d’achat</th><th>Vente prévue</th><th>Loyer mensuel</th><th>Actions</th></tr></thead><tbody id="cloudPropertyRows"></tbody></table></div></div>`;document.querySelector('main').append(propSection);
 const labels={stock:'En stock',vendue:'Vendue',location:'En location'};
 function drawProperties(){const search=document.getElementById('cloudPropertySearch');if(!search)return;const q=search.value.toLowerCase(),state=document.getElementById('cloudPropertyStatus').value;const rows=C.properties.filter(p=>(!state||p.status===state)&&[p.name,p.ref,p.address,p.type].join(' ').toLowerCase().includes(q));document.getElementById('cloudPropertyRows').innerHTML=rows.length?rows.map(p=>`<tr><td><strong>${esc(p.name)}</strong><small>${esc(p.ref)} · ${esc(p.type||'Bien')}<br>${esc(p.address||'Adresse non renseignée')}</small></td><td><span class="cloud-badge">${labels[p.status]||esc(p.status)}</span></td><td class="cloud-finance">${p.purchase==null?'—':fmt(p.purchase)}</td><td>${p.sale==null?'—':fmt(p.sale)}</td><td>${p.rent==null?'—':fmt(p.rent)}</td><td><div class="cloud-row-actions"><button data-property-view="${esc(p.id)}">Détails</button>${!readOnly?`<button data-property-edit="${esc(p.id)}">Modifier</button>${p.status!=='vendue'?`<button data-property-sale="${esc(p.id)}">Préparer vente</button><button data-property-rent="${esc(p.id)}">Préparer loyer</button>`:''}${C.role==='admin'?`<button data-property-archive="${esc(p.id)}">Archiver</button>`:''}`:''}</div></td></tr>`).join(''):'<tr><td colspan="6" class="cloud-empty">Aucune propriété pour cette sélection.</td></tr>';}
@@ -4347,5 +4357,5 @@ return C;
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a35113dcf31d20',t:'MTc5NzMxNTM1Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a35113dcf31d20',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a3e7c66af36e73',t:'MTc5NzMyMTUyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a3e7c66af36e73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
