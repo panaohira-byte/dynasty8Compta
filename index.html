@@ -516,7 +516,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Prix d'achat du bien ($)</label>
                     <input id="co" type="number" min="0" step="any" placeholder="Prix d'achat du bien (déduit du bénéfice)" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono focus:outline-none focus:border-amber-500">
-                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Saisissez le montant de l'historique. Déduisez cet achat ici ou dans les sorties « Achat maison », mais pas les deux.</p>
+                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">À la vente, le prix d’achat est déduit du bénéfice. Pour une fiche liée dans Propriétés, ce prix est renseigné automatiquement.</p>
                   </div>
                   <!-- Aperçu en direct de la commission calculée -->
                   <div id="liveCommPreview" class="p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/25 flex items-center justify-between text-xs">
@@ -825,7 +825,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       </section>
 
       <!-- ============================================================== -->
-      <!-- VUE 6 : TENUE DE COMPTE (CALCUL AUTOMATIQUE)                   -->
+      <!-- VUE 6 : COMPTABILITÉ & FISC                              -->
       <!-- ============================================================== -->
       <section data-tab="compta" class="tab-pane hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="tenueKpis"></div>
@@ -853,8 +853,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Tenue de compte — Montant fixe réglé manuellement</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Ventilation comptable par poste de recettes, dépenses, taxes et réserves</p>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Tenue de compte — Semaine affichée</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Saisissez vos dépenses et suivez le résultat hebdomadaire ainsi que le FISC à prévoir.</p>
               </div>
               <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-amber-500/15 text-amber-500 border border-amber-500/25">Calcul en direct</span>
             </div>
@@ -902,17 +902,12 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
               <p class="text-[11px] text-slate-500 dark:text-slate-400">
                 Ce montant sert de base au grand livre bancaire avant les entrées et sorties datées.
               </p>
-              <label class="block pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
-
-              </label>
-
-              <label class="block pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Tenue de compte ($) — montant fixe que vous réglez manuellement chaque fin de semaine</span>
-                <input id="bankFeeInput" type="number" min="0" step="any" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-amber-500">
-              </label>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Ex. : si vous réglez 5 000 $, ce montant est prélevé le dimanche, après le FISC et les dividendes de la semaine. Chaque semaine terminée est prélevée.
-              </p>
+              <div class="pt-3 border-t border-slate-200/70 dark:border-white/[0.06] space-y-2">
+                <label for="bankFeeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tenue de compte — montant réel ($)</label>
+                <input id="bankFeeInput" type="number" min="0" step="any" placeholder="Saisir le montant constaté" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-amber-500">
+                <button type="button" id="saveBankFeeBtn" class="w-full px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition">Enregistrer les frais de cette semaine</button>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Saisissez vous-même le montant exact affiché dans l'historique. Il sera enregistré comme dépense au dimanche de la semaine sélectionnée et réduira le bénéfice avant calcul du FISC. Enregistrer de nouveau remplace le montant déjà saisi pour cette semaine; ne le saisissez pas une deuxième fois dans les dépenses.</p>
+              </div>
               <label class="flex items-center gap-2 pt-2 border-t border-slate-200/70 dark:border-white/[0.06] text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <input id="fiscCarryInput" type="checkbox" class="rounded"> Reporter les déficits sur le FISC des semaines suivantes
               </label>
@@ -1235,8 +1230,10 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       if (e.bank) return; // mouvements purement bancaires : hors résultat
       const a = +e.amount || 0;
       if (e.type === "out") {
-        // Tous les achats, salaires et autres frais saisis sont déduits.
-        if (e.cat === "Achat maison") achatOut += a;
+        // L’achat immobilier est un actif : il réduit la banque, pas le bénéfice.
+        // Son prix est déduit du bénéfice au moment de la vente (champ e.cost).
+        if (e.cat === "Achat maison") { achatOut += a; return; }
+        // Les salaires et autres dépenses d’exploitation réduisent le bénéfice.
         out += a;
       } else {
         brut += a;
@@ -1516,8 +1513,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
 
   function setRate(k, el) {
     const v = parseFloat(el.value);
-    if (!(v >= 0)) return;
-  if (k !== "fee" && !(v <= 100)) return;
+    if (!(v >= 0 && v <= 100)) return;
     rates[k] = v;
     updateLivePreviews();
     render();
@@ -2006,7 +2002,9 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     const carryIn = $("#fiscCarryInput");
     if (carryIn) carryIn.checked = !!rates.carry;
     const feeInput = $("#bankFeeInput");
-    if (feeInput && document.activeElement !== feeInput) feeInput.value = rates.fee;
+    const feeDate = addDays(week, 6);
+    const recordedFee = entries.find(e => !e.bank && e.type === "out" && e.date === feeDate && e.label === "Tenue de compte · montant saisi");
+    if (feeInput && document.activeElement !== feeInput) feeInput.value = recordedFee ? recordedFee.amount : "";
     const initInput = $("#bankInitialInput");
     if (initInput && document.activeElement !== initInput) {
       initInput.value = bankInitial || "";
@@ -2038,6 +2036,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           const tvaAmt = 0;
           if (e.type === "out") {
             totalOut += amt;
+            if (e.label === "Tenue de compte · montant saisi") totalFees += amt;
             running -= amt;
           } else {
             totalIn += amt;
@@ -2056,9 +2055,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           };
           sys("FISC", "FISC semaine du " + fr(wk) + " (" + rates.imp + "%)", c.imp);
           sys("Dividendes", "Part investisseurs semaine du " + fr(wk), c.inv);
-          const fee = Math.max(0, +rates.fee || 0);
-          totalFees += fee;
-          sys("Tenue de compte", "Tenue de compte (montant fixe réglé : " + fmt(rates.fee) + ")", fee);
+
         }
       }
     }
@@ -2078,7 +2075,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     $("#bankKpis").innerHTML =
       bCard("Solde Bancaire Actuel", running, `Base : ${fmt(bankInitial)} + Investissements : ${fmt(totalInvestCapital)}`, running >= 0 ? "border-t-emerald-500" : "border-t-rose-500", "landmark") +
       bCard("Apports Investisseurs en Banque", totalInvestCapital, `${investors.length} investisseur(s) inclus dans le solde`, "border-t-cyan-500", "briefcase") +
-      bCard("Flux d'Activité (Entrées − Sorties)", totalIn - totalOut, `+${fmt(totalIn)} entrées · −${fmt(totalOut)} sorties (dont FISC, dividendes et tenue de compte ${fmt(totalFees)} réglée)`, (totalIn - totalOut) >= 0 ? "border-t-amber-500" : "border-t-rose-500", "arrow-left-right");
+      bCard("Flux d'Activité (Entrées − Sorties)", totalIn - totalOut, `+${fmt(totalIn)} entrées · −${fmt(totalOut)} sorties (dont frais de tenue saisis : ${fmt(totalFees)})`, (totalIn - totalOut) >= 0 ? "border-t-amber-500" : "border-t-rose-500", "arrow-left-right");
 
     const lastEl = $("#bankLastUpdate");
     if (lastEl) {
@@ -2149,10 +2146,29 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     };
   }
 
-  if ($("#bankFeeInput")) {
-    $("#bankFeeInput").onchange = e => {
-      setRate("fee", e.target);
-      toast("Tenue de compte réglée manuellement : " + fmt(rates.fee) + " $ chaque fin de semaine", "success");
+  if ($("#saveBankFeeBtn")) {
+    $("#saveBankFeeBtn").onclick = () => {
+      const amount = parseFloat($("#bankFeeInput").value);
+      if (!Number.isFinite(amount) || amount < 0) {
+        toast("Saisissez un montant de tenue de compte valide", "warn");
+        return;
+      }
+      if (amount === 0) {
+        toast("Saisissez un montant supérieur à zéro", "warn");
+        return;
+      }
+      const date = addDays(week, 6);
+      const label = "Tenue de compte · montant saisi";
+      const existing = entries.find(e => !e.bank && e.type === "out" && e.date === date && e.label === label);
+      const entry = { date, type: "out", cat: "Autres frais", label, amount };
+      if (existing) {
+        save(() => db.collection("entries").doc(existing.id).update({ amount }), () => { existing.amount = amount; });
+        toast("Montant de tenue remplacé pour la semaine du " + fr(week), "success");
+      } else {
+        save(() => db.collection("entries").add(entry), () => entries.push({ ...entry, id: "l" + (++seq) }));
+        toast("Frais de tenue enregistrés comme dépense pour la semaine du " + fr(week), "success");
+      }
+      render();
     };
   }
 
@@ -3217,13 +3233,24 @@ await C.run(()=>client.rpc('import_agency',{p_agency:C.agency,p_rows:rows,p_sett
 // Shared property inventory.
 GROUPS.properties={n:'06',t:'Liste propriétés',d:'Inventaire immobilier partagé'};
 for(const target of ['desktopNav','mobileNav']){const nav=document.getElementById(target);if(!nav)continue;const b=document.createElement('button');b.type='button';b.dataset.t='properties';b.className=target==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium shrink-0';b.innerHTML=target==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">06</span><span>Propriétés</span>':'Propriétés';b.onclick=()=>{showTab('properties');drawProperties();};nav.append(b);}
-const propSection=document.createElement('section');propSection.dataset.tab='properties';propSection.className='tab-pane hidden space-y-6';propSection.innerHTML=`<div class="glass-card cloud-property-header"><div><span class="cloud-eyebrow">PATRIMOINE IMMOBILIER PARTAGÉ</span><h2>Liste des propriétés</h2><p>Une fiche ne crée pas d’écriture comptable : préparez puis confirmez la vente ou le loyer.</p></div><button class="cloud-primary cloud-write-only" id="cloudAddProperty">＋ Ajouter un bien</button></div><div class="glass-card cloud-property-panel"><div class="cloud-filters"><input id="cloudPropertySearch" placeholder="Nom, référence, adresse…" aria-label="Rechercher une propriété"><select id="cloudPropertyStatus" aria-label="Statut"><option value="">Tous les statuts</option><option value="stock">En stock</option><option value="vendue">Vendue</option><option value="location">En location</option></select><button type="button" id="cloudRefreshProperties">Actualiser</button></div><div class="cloud-table-wrap"><table><thead><tr><th>Bien</th><th>Statut</th><th class="cloud-finance">Prix d’achat</th><th>Vente prévue</th><th>Loyer mensuel</th><th>Actions</th></tr></thead><tbody id="cloudPropertyRows"></tbody></table></div></div>`;document.querySelector('main').append(propSection);
+const propSection=document.createElement('section');propSection.dataset.tab='properties';propSection.className='tab-pane hidden space-y-6';propSection.innerHTML=`<div class="glass-card cloud-property-header"><div><span class="cloud-eyebrow">PATRIMOINE IMMOBILIER PARTAGÉ</span><h2>Liste des propriétés</h2><p>La fiche suit le bien. Son prix d’achat est débité du solde bancaire, mais ne réduit pas le bénéfice avant la vente; il sera alors déduit du prix de revente.</p></div><button class="cloud-primary cloud-write-only" id="cloudAddProperty">＋ Ajouter un bien</button></div><div class="glass-card cloud-property-panel"><div class="cloud-filters"><input id="cloudPropertySearch" placeholder="Nom, référence, adresse…" aria-label="Rechercher une propriété"><select id="cloudPropertyStatus" aria-label="Statut"><option value="">Tous les statuts</option><option value="stock">En stock</option><option value="vendue">Vendue</option><option value="location">En location</option></select><button type="button" id="cloudRefreshProperties">Actualiser</button></div><div class="cloud-table-wrap"><table><thead><tr><th>Bien</th><th>Statut</th><th class="cloud-finance">Prix d’achat</th><th>Vente prévue</th><th>Loyer mensuel</th><th>Actions</th></tr></thead><tbody id="cloudPropertyRows"></tbody></table></div></div>`;document.querySelector('main').append(propSection);
 const labels={stock:'En stock',vendue:'Vendue',location:'En location'};
 function drawProperties(){const search=document.getElementById('cloudPropertySearch');if(!search)return;const q=search.value.toLowerCase(),state=document.getElementById('cloudPropertyStatus').value;const rows=C.properties.filter(p=>(!state||p.status===state)&&[p.name,p.ref,p.address,p.type].join(' ').toLowerCase().includes(q));document.getElementById('cloudPropertyRows').innerHTML=rows.length?rows.map(p=>`<tr><td><strong>${esc(p.name)}</strong><small>${esc(p.ref)} · ${esc(p.type||'Bien')}<br>${esc(p.address||'Adresse non renseignée')}</small></td><td><span class="cloud-badge">${labels[p.status]||esc(p.status)}</span></td><td class="cloud-finance">${p.purchase==null?'—':fmt(p.purchase)}</td><td>${p.sale==null?'—':fmt(p.sale)}</td><td>${p.rent==null?'—':fmt(p.rent)}</td><td><div class="cloud-row-actions"><button data-property-view="${esc(p.id)}">Détails</button>${!readOnly?`<button data-property-edit="${esc(p.id)}">Modifier</button>${p.status!=='vendue'?`<button data-property-sale="${esc(p.id)}">Préparer vente</button><button data-property-rent="${esc(p.id)}">Préparer loyer</button>`:''}${C.role==='admin'?`<button data-property-archive="${esc(p.id)}">Archiver</button>`:''}`:''}</div></td></tr>`).join(''):'<tr><td colspan="6" class="cloud-empty">Aucune propriété pour cette sélection.</td></tr>';}
 document.getElementById('cloudPropertySearch').oninput=drawProperties;document.getElementById('cloudPropertyStatus').onchange=drawProperties;document.getElementById('cloudRefreshProperties').onclick=()=>void load().catch(()=>{});document.getElementById('cloudAddProperty').onclick=()=>editProperty();
-const propDialog=document.createElement('dialog');propDialog.id='cloudPropertyDialog';propDialog.className='cloud-dialog';propDialog.innerHTML=`<div class="cloud-dialog-head"><h2 id="cloudPropertyTitle">Propriété</h2><button id="cloudPropertyClose" type="button" aria-label="Fermer">✕</button></div><form id="cloudPropertyForm"><input name="id" type="hidden"><div class="cloud-form-grid"><label>Nom du bien *<input name="name" required maxlength="120"></label><label>Référence *<input name="ref" required maxlength="40"></label><label>Type<select name="type"><option>Maison</option><option>Villa</option><option>Appartement</option><option>Terrain</option><option>Local commercial</option><option>Autre</option></select></label><label>Statut<select name="status"><option value="stock">En stock</option><option value="vendue">Vendue</option><option value="location">En location</option></select></label><label class="cloud-wide">Adresse / quartier<input name="address" maxlength="200"></label><label>Prix d’achat ($) *<input name="purchase" type="number" min="0" step="0.01" required></label><label>Date d’achat<input name="purchaseDate" type="date"></label><label>Prix de vente prévu ($)<input name="sale" type="number" min="0" step="0.01"></label><label>Loyer mensuel ($)<input name="rent" type="number" min="0" step="0.01"></label><label>Surface (m²)<input name="surface" type="number" min="0" step="0.01"></label><label>Chambres<input name="rooms" type="number" min="0" step="1"></label><label>Client / locataire<input name="client" maxlength="120"></label><label class="cloud-wide">Notes privées<textarea name="notes" rows="3" maxlength="3000"></textarea></label></div><p class="cloud-help">Changer le statut ne crée pas d’opération. Utilisez « Préparer vente / loyer » pour enregistrer l’argent après vérification.</p><button class="cloud-primary" type="submit">Enregistrer en ligne</button></form><div id="cloudPropertyDetail"></div>`;document.body.append(propDialog);document.getElementById('cloudPropertyClose').onclick=()=>propDialog.close();const pf=document.getElementById('cloudPropertyForm');
-function editProperty(id,view=false){try{if(!view)writer();const p=C.properties.find(p=>p.id===id);pf.reset();pf.hidden=view;pf.elements.id.value=id||'';pf.elements.ref.value=p?.ref||'D8-'+UUID().slice(0,6).toUpperCase();if(p)for(const field of ['name','ref','type','status','address','purchase','purchaseDate','sale','rent','surface','rooms','client','notes'])if(pf.elements[field])pf.elements[field].value=p[field]??'';document.getElementById('cloudPropertyTitle').textContent=view?p.name:p?'Modifier la propriété':'Nouvelle propriété';document.getElementById('cloudPropertyDetail').innerHTML=view?`<div class="cloud-detail"><span class="cloud-badge">${labels[p.status]}</span><dl>${[['Référence',p.ref],['Type',p.type],['Adresse',p.address],['Prix de vente prévu',p.sale==null?'—':fmt(p.sale)],['Loyer mensuel',p.rent==null?'—':fmt(p.rent)],['Surface',p.surface?p.surface+' m²':'—'],['Chambres',p.rooms],...(C.role!=='viewer'&&!C.preview?[['Prix d’achat',fmt(p.purchase||0)],['Client / locataire',p.client],['Notes privées',p.notes]]:[])].map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd>').join('')}</dl></div>`:'';propDialog.showModal();}catch(error){notify(failure(error),'error');}}
-pf.onsubmit=async e=>{e.preventDefault();try{writer();const f=Object.fromEntries(new FormData(pf)),old=C.properties.find(p=>p.id===f.id),payload={...old,...f};delete payload.id;for(const k of ['purchase','sale','rent','surface','rooms'])payload[k]=f[k]===''?null:Number(f[k]);if(!payload.name.trim()||!payload.ref.trim())throw Error('Nom et référence requis.');payload.name=payload.name.trim();payload.ref=payload.ref.trim();if(old)await C.run(()=>updateRecord('property',old.id,payload));else await C.run(()=>addRecord('property',payload));propDialog.close();}catch(error){notify(failure(error),'error');}};
+const propDialog=document.createElement('dialog');propDialog.id='cloudPropertyDialog';propDialog.className='cloud-dialog';propDialog.innerHTML=`<div class="cloud-dialog-head"><h2 id="cloudPropertyTitle">Propriété</h2><button id="cloudPropertyClose" type="button" aria-label="Fermer">✕</button></div><form id="cloudPropertyForm"><input name="id" type="hidden"><div class="cloud-form-grid"><label>Nom du bien *<input name="name" required maxlength="120"></label><label>Référence *<input name="ref" required maxlength="40"></label><label>Type<select name="type"><option>Maison</option><option>Villa</option><option>Appartement</option><option>Terrain</option><option>Local commercial</option><option>Autre</option></select></label><label>Statut<select name="status"><option value="stock">En stock</option><option value="vendue">Vendue</option><option value="location">En location</option></select></label><label class="cloud-wide">Adresse / quartier<input name="address" maxlength="200"></label><label>Prix d’achat ($) *<input name="purchase" type="number" min="0" step="0.01" required></label><label>Date d’achat *<input name="purchaseDate" type="date" required><small>À l’enregistrement, le prix est débité du solde bancaire uniquement : ce n’est pas une charge avant la revente.</small></label><label>Prix de vente prévu ($)<input name="sale" type="number" min="0" step="0.01"></label><label>Loyer mensuel ($)<input name="rent" type="number" min="0" step="0.01"></label><label>Surface (m²)<input name="surface" type="number" min="0" step="0.01"></label><label>Chambres<input name="rooms" type="number" min="0" step="1"></label><label>Client / locataire<input name="client" maxlength="120"></label><label class="cloud-wide">Notes privées<textarea name="notes" rows="3" maxlength="3000"></textarea></label></div><p class="cloud-help">Changer le statut ne crée pas d’opération. Utilisez « Préparer vente / loyer » pour enregistrer l’argent après vérification.</p><button class="cloud-primary" type="submit">Enregistrer en ligne</button></form><div id="cloudPropertyDetail"></div>`;document.body.append(propDialog);document.getElementById('cloudPropertyClose').onclick=()=>propDialog.close();const pf=document.getElementById('cloudPropertyForm');
+function editProperty(id,view=false){try{if(!view)writer();const p=C.properties.find(p=>p.id===id);pf.reset();pf.hidden=view;pf.elements.id.value=id||'';pf.elements.ref.value=p?.ref||'D8-'+UUID().slice(0,6).toUpperCase();pf.elements.purchaseDate.value=p?.purchaseDate||iso(new Date());if(p)for(const field of ['name','ref','type','status','address','purchase','purchaseDate','sale','rent','surface','rooms','client','notes'])if(pf.elements[field])pf.elements[field].value=p[field]??'';document.getElementById('cloudPropertyTitle').textContent=view?p.name:p?'Modifier la propriété':'Nouvelle propriété';document.getElementById('cloudPropertyDetail').innerHTML=view?`<div class="cloud-detail"><span class="cloud-badge">${labels[p.status]}</span><dl>${[['Référence',p.ref],['Type',p.type],['Adresse',p.address],['Prix de vente prévu',p.sale==null?'—':fmt(p.sale)],['Loyer mensuel',p.rent==null?'—':fmt(p.rent)],['Surface',p.surface?p.surface+' m²':'—'],['Chambres',p.rooms],...(C.role!=='viewer'&&!C.preview?[['Prix d’achat',fmt(p.purchase||0)],['Client / locataire',p.client],['Notes privées',p.notes]]:[])].map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd>').join('')}</dl></div>`:'';propDialog.showModal();}catch(error){notify(failure(error),'error');}}
+async function syncPropertyPurchase(propertyId,payload){
+  const amount=num(payload.purchase,0),date=String(payload.purchaseDate||'');
+  if(!(amount>0))throw Error('Le prix d’achat doit être supérieur à zéro.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Indiquez la date réelle d’achat pour mettre à jour le solde bancaire.');
+  const oldEntry=entries.find(x=>x.propertyId===propertyId&&x.type==='out'&&x.cat==='Achat maison');
+  const matchingManual=entries.find(x=>!x.propertyId&&x.type==='out'&&x.cat==='Achat maison'&&x.date===date&&num(x.amount,0)===amount);
+  const existing=oldEntry||matchingManual;
+  const entry={date,type:'out',cat:'Achat maison',label:'Achat propriété · '+payload.ref+' · '+payload.name,amount,bank:true,propertyId};
+  if(existing)await updateRecord('entry',existing.id,entry);
+  else await addRecord('entry',entry);
+}
+pf.onsubmit=async e=>{e.preventDefault();try{writer();const f=Object.fromEntries(new FormData(pf)),old=C.properties.find(p=>p.id===f.id),payload={...old,...f};delete payload.id;for(const k of ['purchase','sale','rent','surface','rooms'])payload[k]=f[k]===''?null:Number(f[k]);if(!payload.name.trim()||!payload.ref.trim())throw Error('Nom et référence requis.');payload.name=payload.name.trim();payload.ref=payload.ref.trim();if(!(num(payload.purchase,0)>0))throw Error('Indiquez un prix d’achat supérieur à zéro.');if(!/^\d{4}-\d{2}-\d{2}$/.test(payload.purchaseDate||''))throw Error('Indiquez la date d’achat.');await C.run(async()=>{let propertyId;if(old){propertyId=old.id;await updateRecord('property',propertyId,payload);}else{propertyId=await addRecord('property',payload);pf.elements.id.value=propertyId;}await syncPropertyPurchase(propertyId,payload);},'Bien et débit bancaire enregistrés. L’achat reste exclu du bénéfice jusqu’à la vente.');propDialog.close();}catch(error){notify(failure(error),'error');}};
 function prepareProperty(id,kind){try{writer();const p=C.properties.find(p=>p.id===id);if(!p||p.status==='vendue')throw Error('Bien introuvable ou déjà vendu.');resetForm();showTab('ops');setTypeUI('in');document.getElementById('ct').value=kind==='sale'?'Vente de maison':'Location';renderCatPills();toggleAg();const ag=document.getElementById('ag');if(![...ag.options].some(o=>o.value===''))ag.add(new Option('Aucun agent',''));ag.value='';document.getElementById('am').value=kind==='sale'?p.sale||'':p.rent||'';document.getElementById('co').value=kind==='sale'?p.purchase||0:0;document.getElementById('lb').value=(kind==='sale'?'Vente':'Loyer')+' · '+p.ref+' · '+p.name;document.getElementById('dt').value=iso(new Date());C.pendingProperty={id,kind};pendingPropertyNotice();updateLivePreviews();document.getElementById('saisieCard').scrollIntoView({behavior:'smooth'});notify('Opération préparée, pas encore enregistrée. Vérifiez la date, le montant et l’agent.');}catch(error){notify(failure(error),'error');}}
 const pendingEl=document.createElement('div');pendingEl.id='cloudPendingProperty';form.before(pendingEl);
 function pendingPropertyNotice(){if(!document.getElementById('cloudPendingProperty'))return;pendingEl.innerHTML=C.pendingProperty?'<div class="cloud-notice">Bien lié : '+esc(C.properties.find(p=>p.id===C.pendingProperty.id)?.name||'')+' · Statut mis à jour après confirmation. <button type="button" id="cloudCancelProperty">Annuler le lien</button></div>':'';document.getElementById('cloudCancelProperty')?.addEventListener('click',()=>{C.pendingProperty=null;pendingPropertyNotice();});}
@@ -4319,6 +4346,6 @@ return C;
 </script>
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a321a6e97b8468',t:'MTc5NzMxMzQxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a321a6e97b8468',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a33302dc3a1d20',t:'MTc5NzMxNDEyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a33302dc3a1d20',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
