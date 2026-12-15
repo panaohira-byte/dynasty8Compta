@@ -3077,14 +3077,6 @@ function figuresFromBlocks(blocks){
     if(rows.some(r=>r.label===label))return;rows.push({label,value});};
   const syn=host.querySelector('#synthLines tbody');
   if(syn)[...syn.querySelectorAll('tr')].forEach(tr=>{const c=[...tr.children];if(c.length>=2)push(c[0].textContent,c[1].textContent);});
-  /* le solde bancaire publié complète utilement le relevé */
-  host.querySelectorAll('.glass-card').forEach(card=>{
-    const ps=[...card.querySelectorAll('p')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
-    if(ps.length>=2&&/solde bancaire/i.test(ps[0])){
-      const value=ps.find((t,i)=>i>0&&/[\d$]/.test(t));
-      if(value)push(ps[0],value);
-    }
-  });
   /* pas de doublons : les cartes KPI ne servent que si aucun tableau n'est publié */
   if(!rows.length){
     host.querySelectorAll('#kpisPrimary > div,#kpisSecondary > div,#synthKpis > div').forEach(card=>{
@@ -3094,18 +3086,6 @@ function figuresFromBlocks(blocks){
   }
   return rows.slice(0,16);
 }
-function publishedTableRows(doc, selector, maxRows=80){
-  if(!doc || !Array.isArray(doc.blocks)) return [];
-  const host=document.createElement('div');
-  host.innerHTML=doc.blocks.map(b=>String(b&&b.html||'')).join('');
-  const table=host.querySelector(selector);
-  if(!table) return [];
-  return [...table.querySelectorAll('tbody tr')].map(tr=>{
-    const cells=[...tr.children];
-    const values=cells.map(td=>td.querySelector('input')?.value || td.textContent.replace(/\s+/g,' ').trim());
-    return values;
-  }).filter(cells=>cells.length>=3 && cells.some(Boolean) && !cells.join(' ').includes('Aucun mouvement correspondant')).slice(0,maxRows);
-}
 function generatePublic(){
   const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});
   const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label:String(label),value:String(value),kind:bold?'boldpair':'pair'});
@@ -3113,55 +3093,21 @@ function generatePublic(){
   const weekIso=publicWeekIsoSafe();
   const label=(doc&&doc.meta&&doc.meta.week)||((document.getElementById('wk')||{}).textContent||'');
   snap={week:weekIso||'public',stamp:new Date().toLocaleString('fr-FR')};
-  add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RELEVÉ DE LA SEMAINE','heading');
+  add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RÉCAPITULATIF HEBDOMADAIRE','heading');
   if(label)add(String(label).toUpperCase(),'center');line();
   const figures=figuresFromBlocks(doc&&doc.blocks);
   if(figures.length){
-    add('BILAN PUBLIÉ','heading');
+    add('BILAN DE LA SEMAINE','heading');
     figures.forEach((f,i)=>pair(f.label,f.value,i===figures.length-1));
     line();
   }else{
     add('Aucun chiffre publié pour cette semaine.','muted');line();
   }
-  const operations=publishedTableRows(doc,'#lst',80);
-  if(operations.length){
-    add('OPÉRATIONS PUBLIÉES','heading');
-    operations.forEach(c=>{
-      const date=c[0]||''; const type=c[1]||''; const description=c[2]||''; const amount=c[3]||'';
-      if(!description || /Aucun mouvement/.test(description)) return;
-      add([date,type].filter(Boolean).join(' · '),'muted');
-      add(description);
-      if(amount) pair('Montant publié',amount);
-      add('','gap');
-    });
-    line();
-  }
-  const bankRows=publishedTableRows(doc,'#bankLedgerTable',200).filter(c=>{
-    if(!weekIso)return true;
-    const m=String(c[0]||'').match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-    if(!m)return false;
-    const d=new Date(+m[3],+m[2]-1,+m[1]);
-    const isoDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-    const last=addDays(weekIso,6);
-    return isoDate>=weekIso&&isoDate<=last;
-  });
-  if(bankRows.length){
-    add('MOUVEMENTS BANCAIRES PUBLIÉS','heading');
-    bankRows.forEach(c=>{
-      const date=c[0]||''; const description=c[1]||''; const movement=c[2]||''; const balance=c[3]||'';
-      if(!description || description==='Opération') return;
-      add(date,'muted'); add(description);
-      if(movement) pair('Mouvement publié',movement);
-      if(balance && balance!=='—') pair('Solde publié',balance);
-      add('','gap');
-    });
-    line();
-  }
   add('INFORMATIONS','heading');
-  add('Relevé établi à partir des informations publiées par l\'agence à la date d\'édition.','muted');
-  add('Les éléments que l\'agence a masqués ne figurent pas sur ce relevé.','muted');
+  add('Récapitulatif établi uniquement à partir des chiffres hebdomadaires publiés par l\'administrateur.','muted');
+  
   add('Les commissions et le FISC affichés ne signifient pas nécessairement qu\'un paiement a déjà été effectué.','muted');
-  line();add('Édité le '+snap.stamp,'center');add('Document public','center');add('Ne constitue pas une facture.','center');
+  line();add('Édité le '+snap.stamp,'center');add('Récapitulatif public','center');add('Ne constitue pas une facture.','center');
   add('MERCI','heading');
   return renderRows(rows);
 }
@@ -4404,6 +4350,6 @@ return C;
 </script>
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4ac4fda97b93a',t:'MTc5NzMyOTU3OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4ac4fda97b93a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4b3033908b93a',t:'MTc5NzMyOTg1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4b3033908b93a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
