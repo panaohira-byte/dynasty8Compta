@@ -3057,7 +3057,7 @@ function details(items){if(!items.length)add('Aucune opération.');items.forEach
 details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);line();add('BILAN DE LA SEMAINE','heading');pair('Entrées brutes',a.brut,true);pair('Prix d’achat associés',a.cost);pair('Dépenses / salaires saisis',a.out);pair('Commissions calculées',a.comm);line();pair('Résultat avant FISC',a.net,true);pair('FISC calculé',a.imp);pair(a.profit<0?'PERTE APRÈS FISC':'BÉNÉFICE APRÈS FISC',a.profit,true);pair('Part investisseurs',a.inv);line();pair('RÉSULTAT DISPONIBLE',a.final,true);line();
 
 if(bank.length){add('BANQUE · HORS RÉSULTAT','heading');details(bank);line();}
-add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats saisis en sortie sont déduits du résultat. Les mouvements bancaires sont hors résultat.','muted');add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
+add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats de maison et la tenue de compte affectent le solde bancaire, mais pas le bénéfice opérationnel : le prix d’achat de la maison est déduit au moment de la revente.','muted');add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
 return renderRows(rows);}
 function renderRows(rows){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
 function wrap(value,width,size){measure.font=`${size}px "Courier New",monospace`;let result=[],line='';for(let word of String(value).replace(/\s+/g,' ').split(' ')){while(measure.measureText(word).width>width){if(line){result.push(line);line='';}let n=1;while(n<word.length&&measure.measureText(word.slice(0,n+1)).width<=width)n++;result.push(word.slice(0,n));word=word.slice(n);}if(measure.measureText(line+' '+word).width>width&&line){result.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)result.push(line);return result;}
@@ -3094,6 +3094,18 @@ function figuresFromBlocks(blocks){
   }
   return rows.slice(0,16);
 }
+function publishedTableRows(doc, selector, maxRows=80){
+  if(!doc || !Array.isArray(doc.blocks)) return [];
+  const host=document.createElement('div');
+  host.innerHTML=doc.blocks.map(b=>String(b&&b.html||'')).join('');
+  const table=host.querySelector(selector);
+  if(!table) return [];
+  return [...table.querySelectorAll('tbody tr')].map(tr=>{
+    const cells=[...tr.children];
+    const values=cells.map(td=>td.querySelector('input')?.value || td.textContent.replace(/\s+/g,' ').trim());
+    return values;
+  }).filter(cells=>cells.length>=3 && cells.some(Boolean) && !cells.join(' ').includes('Aucun mouvement correspondant')).slice(0,maxRows);
+}
 function generatePublic(){
   const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});
   const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label:String(label),value:String(value),kind:bold?'boldpair':'pair'});
@@ -3110,6 +3122,40 @@ function generatePublic(){
     line();
   }else{
     add('Aucun chiffre publié pour cette semaine.','muted');line();
+  }
+  const operations=publishedTableRows(doc,'#lst',80);
+  if(operations.length){
+    add('OPÉRATIONS PUBLIÉES','heading');
+    operations.forEach(c=>{
+      const date=c[0]||''; const type=c[1]||''; const description=c[2]||''; const amount=c[3]||'';
+      if(!description || /Aucun mouvement/.test(description)) return;
+      add([date,type].filter(Boolean).join(' · '),'muted');
+      add(description);
+      if(amount) pair('Montant publié',amount);
+      add('','gap');
+    });
+    line();
+  }
+  const bankRows=publishedTableRows(doc,'#bankLedgerTable',200).filter(c=>{
+    if(!weekIso)return true;
+    const m=String(c[0]||'').match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if(!m)return false;
+    const d=new Date(+m[3],+m[2]-1,+m[1]);
+    const isoDate=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+    const last=addDays(weekIso,6);
+    return isoDate>=weekIso&&isoDate<=last;
+  });
+  if(bankRows.length){
+    add('MOUVEMENTS BANCAIRES PUBLIÉS','heading');
+    bankRows.forEach(c=>{
+      const date=c[0]||''; const description=c[1]||''; const movement=c[2]||''; const balance=c[3]||'';
+      if(!description || description==='Opération') return;
+      add(date,'muted'); add(description);
+      if(movement) pair('Mouvement publié',movement);
+      if(balance && balance!=='—') pair('Solde publié',balance);
+      add('','gap');
+    });
+    line();
   }
   add('INFORMATIONS','heading');
   add('Relevé établi à partir des informations publiées par l\'agence à la date d\'édition.','muted');
@@ -3727,6 +3773,8 @@ function publishedWeeksList(){
 function publishedBounds(){const list=publishedWeeksList();return {min:list[0]||null,max:list.length?list[list.length-1]:null};}
 
 let publicWeek=null,publicWeeks=[],publicAssets={},publicWeekMode=false,publicLoading=false,autoPublishTimer=null;
+// Le reçu visiteur ne lit que l’instantané publié, jamais les écritures privées de l’admin.
+Object.defineProperties(window.Cloud,{publicDocument:{configurable:true,get:()=>publicDocument},publicWeek:{configurable:true,get:()=>publicWeek}});
 
 function gotoDisplayedWeek(iso){
   if(!iso)return;
@@ -4356,6 +4404,6 @@ return C;
 </script>
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a4014eda366e73',t:'MTc5NzMyMjU3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a4014eda366e73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6a49d786a2ab93a',t:'MTc5NzMyODk3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6a49d786a2ab93a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
