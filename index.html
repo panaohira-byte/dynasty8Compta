@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Dynasty 8 Immo — Compta Hebdo</title>
-  <meta name="claude:search" content="Application de comptabilité hebdomadaire pour l'agence Dynasty 8 Immo : saisie des entrées d'argent (ventes, locations, sécurité), des sorties (salaires, dépenses), calcul de la TVA et de l'impôt, historique par semaine et graphique du bénéfice. Style tableau de bord FinTech sombre.">
+  <meta name="claude:search" content="Application de comptabilité hebdomadaire pour l'agence Dynasty 8 Immo : saisie manuelle des ventes, achats et dépenses, calcul du bénéfice net et du FISC, historique par semaine et graphique du bénéfice. Style tableau de bord FinTech sombre.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   
   <!-- Tailwind CSS & Chart.js & Lucide Icons -->
@@ -303,7 +303,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   <!-- CONTENU PRINCIPAL -->
   <div class="flex-1 lg:pl-68 xl:pl-72 flex flex-col min-h-screen relative z-10 pb-24 lg:pb-10">
 
-    <!-- HEADER TOPBAR (Navigation semaine + Taux TVA / Impôt + Bouton Action) -->
+    <!-- HEADER TOPBAR (Navigation semaine + FISC + Bouton Action) -->
     <header class="sticky top-0 z-20 glass-card border-b border-slate-200/80 dark:border-white/[0.07] px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         
@@ -331,7 +331,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           </button>
         </div>
 
-        <!-- Taux fiscaux & Action rapide -->
+        <!-- Taux FISC & Action rapide -->
         <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
           <!-- Pill FISC -->
           <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs">
@@ -339,11 +339,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
             <input id="ri" type="number" min="0" max="100" step="0.5" class="w-12 bg-transparent text-right font-mono font-bold text-slate-900 dark:text-white focus:outline-none">
             <span class="text-rose-600/80 dark:text-rose-400/80 font-mono">%</span>
           </label>
-          <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs" title="TVA retenue quand l'argent d'un client arrive sur le compte">
-            <span class="font-semibold text-amber-600 dark:text-amber-400">TVA</span>
-            <input id="rt" type="number" min="0" max="100" step="0.5" class="w-12 bg-transparent text-right font-mono font-bold text-slate-900 dark:text-white focus:outline-none">
-            <span class="text-amber-600/80 dark:text-amber-400/80 font-mono">%</span>
-          </label>
+
 
           <!-- Bouton thème mobile -->
           <button id="themeToggleMob" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300">
@@ -519,7 +515,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
                 <div id="coL" style="display:none" class="space-y-2.5">
                   <div>
                     <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Prix d'achat du bien ($)</label>
-                    <input id="co" type="number" min="0" step="any" placeholder="Prix d'achat de la maison (déduit du bénéfice)" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono focus:outline-none focus:border-amber-500">
+                    <input id="co" type="number" min="0" step="any" placeholder="Prix d'achat du bien (déduit du bénéfice)" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-mono focus:outline-none focus:border-amber-500">
+                    <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Saisissez le montant de l'historique. Déduisez cet achat ici ou dans les sorties « Achat maison », mais pas les deux.</p>
                   </div>
                   <!-- Aperçu en direct de la commission calculée -->
                   <div id="liveCommPreview" class="p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/25 flex items-center justify-between text-xs">
@@ -727,7 +724,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           </form>
 
           <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-            <strong>Règle de calcul :</strong> Commission = (Prix de vente − TVA − Prix d'achat) × % du grade. Les commissions sont déjà déduites automatiquement du bénéfice ; le bouton vert ci-dessus génère uniquement les écritures de salaires fixes manquantes pour cette semaine.
+            <strong>Règle de calcul :</strong> Commission = (Prix de vente − Prix d'achat) × % du grade. Les commissions sont déjà déduites automatiquement du bénéfice ; le bouton vert ci-dessus génère uniquement les écritures de salaires fixes manquantes pour cette semaine.
           </p>
         </div>
       </section>
@@ -838,7 +835,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Données FISC par semaine</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Chaque semaine est calculée seule : ventes − TVA − prix d'achat = bénéfice, puis − dépenses − commissions de la semaine = revenu net, puis FISC. Le solde du compte bancaire n'entre pas dans le calcul. Cliquez sur une semaine pour afficher son détail en dessous.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Chaque semaine est calculée seule : ventes − prix d'achat − achats et autres dépenses − commissions = revenu net, puis FISC. Le solde du compte bancaire n'entre pas dans le calcul. Cliquez sur une semaine pour afficher son détail en dessous.</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-rose-500/15 text-rose-400 border border-rose-500/25">Taux FISC : <span id="fiscRateBadge">20</span>%</span>
           </div>
@@ -906,12 +903,9 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
                 Ce montant sert de base au grand livre bancaire avant les entrées et sorties datées.
               </p>
               <label class="block pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">TVA retenue à l'arrivée sur le compte (%) — même taux que le champ TVA en haut</span>
-                <input id="bankTvaInput" type="number" min="0" max="100" step="0.5" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-amber-500">
+
               </label>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Ex. : un client envoie 130 000 $ → 117 000 $ arrivent sur le compte (TVA 10 %). Les montants saisis restent bruts ; la TVA est retirée pour le solde, le bénéfice et le FISC.
-              </p>
+
               <label class="block pt-2 border-t border-slate-200/70 dark:border-white/[0.06]">
                 <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Tenue de compte (%) — prélevée par la banque sur le solde à chaque fin de semaine</span>
                 <input id="bankFeeInput" type="number" min="0" max="100" step="0.1" class="w-full rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-white/10 px-3 py-2 text-sm font-mono font-bold focus:outline-none focus:border-amber-500">
@@ -1138,7 +1132,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   let db = null, entries = [], agents = [], investors = [];
   let gradePct = { 1: 5, 2: 10, 3: 15, 4: 20 };
   let gradeSal = { 1: 25000, 2: 30000, 3: 40000, 4: 50000 };
-  let rates = { tva: 10, imp: 20, fee: 10, carry: 0 };
+  let rates = { tva: 0, imp: 20, fee: 10, carry: 0 };
   let bankInitial = 0;
   let week = monday(iso(new Date()));
   let chosen = false, chart = null, seq = 0, editId = null;
@@ -1214,10 +1208,10 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   // =========================================================================
   // MOTEUR DE CALCUL COMPTABLE
   // =========================================================================
-  // TVA figée à la saisie (le changement du taux global ne réécrit plus l'historique)
-  const tvaOf = e => (e.tva != null && e.tva !== "" && Number.isFinite(+e.tva)) ? +e.tva : rates.tva;
+  // La TVA est désactivée : les montants saisis sont utilisés tels quels.
+  const tvaOf = () => 0;
   const commOf = e => e.type === "in" && e.agent && +e.pct > 0
-    ? Math.max(0, (+e.amount || 0) * (1 - tvaOf(e) / 100) - (+e.cost || 0)) * e.pct / 100
+    ? Math.max(0, (+e.amount || 0) - (+e.cost || 0)) * e.pct / 100
     : 0;
 
   // Report des déficits FISC (option) : une semaine négative réduit la base des semaines suivantes
@@ -1236,28 +1230,25 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     return calcC(list, d ? carryFor(monday(d.date)) : 0);
   }
   function calcC(list, carryIn) {
-    let brut = 0, out = 0, comm = 0, cost = 0, taxable = 0, achatOut = 0, tvaSum = 0;
+    let brut = 0, out = 0, comm = 0, cost = 0, achatOut = 0;
     list.forEach(e => {
-      if (e.bank) return; // mouvements purement bancaires : hors compta et hors FISC
+      if (e.bank) return; // mouvements purement bancaires : hors résultat
       const a = +e.amount || 0;
       if (e.type === "out") {
-        // Un achat de maison est déjà compté via le prix d'achat de la vente : pas de double comptage
-        if (e.cat === "Achat maison") achatOut += a; else out += a;
+        // Tous les achats, salaires et autres frais saisis sont déduits.
+        if (e.cat === "Achat maison") achatOut += a;
+        out += a;
       } else {
         brut += a;
-        taxable += a; tvaSum += a * tvaOf(e) / 100; cost += +e.cost || 0;
+        cost += +e.cost || 0;
         comm += commOf(e);
       }
     });
-    // 1) TVA retenue à l'arrivée de l'argent  2) Bénéfice = reçu − prix d'achat
-    // 3) on retire les dépenses et commissions de la semaine  4) FISC sur le revenu net
-    const tva = tvaSum;
-    const recu = brut - tva;
-    const benef = recu - cost;
+    const tva = 0; // TVA désactivée : les montants d'historique sont saisis tels quels.
+    const recu = brut;
+    const benef = brut - cost;
     const net = benef - out - comm;
-    // Montant FISC = % appliqué uniquement sur le Revenu Net positif (ex: 20% du Revenu Net)
     const imp = Math.max(0, net - (carryIn || 0)) * rates.imp / 100;
-    // Bénéfice après paiement du FISC
     const profit = net - imp;
     const inv = Math.max(0, profit) * investors.reduce((s, i) => s + (+i.pct || 0), 0) / 100;
     return { brut, tva, recu, cost, benef, achatOut, imp, net, out, comm, profit, inv, final: profit - inv };
@@ -1399,13 +1390,13 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       netBox.classList.add("hidden");
     } else {
       netBox.classList.remove("hidden");
-      const net = amount * (1 - rates.tva / 100);
+      const net = amount;
       $("#liveNetVal").textContent = fmt(net);
     }
 
     if (isSale && ag) {
       const pct = num(gradePct[ag.grade], 0);
-      const comm = Math.max(0, amount * (1 - rates.tva / 100) - cost) * pct / 100;
+      const comm = Math.max(0, amount - cost) * pct / 100;
       $("#liveCommVal").textContent = `${fmt(comm)} (${pct}%)`;
     } else {
       $("#liveCommVal").textContent = "0 $";
@@ -1491,7 +1482,6 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         }
       }
     }
-    if (e.type === "in") e.tva = (prev && prev.tva != null) ? prev.tva : rates.tva;
     if (e.type === "in" && e.cat === "Vente de maison") e.cost = parseFloat($("#co").value) || 0;
     week = monday(e.date);
     chosen = true;
@@ -1532,7 +1522,6 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     render();
     save(() => db.doc("settings/rates").set({ tva: rates.tva, imp: rates.imp, fee: rates.fee, carry: rates.carry }), () => {});
   }
-  $("#rt").onchange = e => setRate("tva", e.target);
   $("#ri").onchange = e => setRate("imp", e.target);
 
   function setMovFilter(f) {
@@ -1617,7 +1606,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
 
     $("#kpisPrimary").innerHTML =
       pCard("Entrées d'argent", c.brut, `${wl.filter(e => e.type !== "out").length} encaissement(s) cette semaine`, "border-t-emerald-500", "wallet") +
-      pCard("TVA, Achats & Dépenses", c.tva + c.cost + c.out + c.comm, `TVA ${fmt(c.tva)} · Achats ${fmt(c.cost)} · Frais ${fmt(c.out)} · Comm. ${fmt(c.comm)}`, "border-t-orange-500", "receipt") +
+      pCard("Achats & Dépenses", c.cost + c.out + c.comm, `Prix d’achat ${fmt(c.cost)} · Dépenses ${fmt(c.out)} · Comm. ${fmt(c.comm)}`, "border-t-orange-500", "receipt") +
       pCard("Bénéfice Final Agence", c.final, `Revenu Net : ${fmt(c.net)} · FISC (${rates.imp}%) : ${fmt(c.imp)}`, c.final >= 0 ? "border-t-amber-500" : "border-t-rose-500", "award");
 
     // KPIs Secondaires (4 tuiles essentielles sans doublons)
@@ -1660,7 +1649,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         <tr class="bg-slate-100/90 dark:bg-obsidian-950/90 text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">
           <th class="py-3 px-3.5 font-bold">Semaine</th>
           <th class="py-3 px-2.5 font-bold text-right">Entrées</th>
-          <th class="py-3 px-2.5 font-bold text-right">TVA, achats, dép.</th>
+          <th class="py-3 px-2.5 font-bold text-right">Achats & dép.</th>
           <th class="py-3 px-2.5 font-bold text-right">Revenu Net</th>
           <th class="py-3 px-2.5 font-bold text-right">FISC (${rates.imp}%)</th>
           <th class="py-3 px-2.5 font-bold text-right">Investisseurs</th>
@@ -1677,7 +1666,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         <tr data-w="${k}" class="cursor-pointer transition ${k === week ? "bg-amber-500/10" : "hover:bg-slate-50 dark:hover:bg-white/[0.03]"}">
           <td class="py-3 px-3.5 font-sans font-bold whitespace-nowrap ${k === week ? "text-amber-500" : "text-slate-800 dark:text-slate-200"}">${fr(k)} → ${fr(addDays(k, 6))}</td>
           <td class="py-3 px-2.5 text-right text-emerald-500 whitespace-nowrap">${fmt(x.brut)}</td>
-          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(x.tva + x.cost + x.out + x.comm)}</td>
+          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(x.cost + x.out + x.comm)}</td>
           <td class="py-3 px-2.5 text-right font-bold text-teal-400 whitespace-nowrap">${fmt(x.net)}</td>
           <td class="py-3 px-2.5 text-right text-rose-400 whitespace-nowrap">${fmt(x.imp)}</td>
           <td class="py-3 px-2.5 text-right text-cyan-400 whitespace-nowrap">${fmt(x.inv)}</td>
@@ -1691,7 +1680,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         <tr class="bg-slate-100 dark:bg-obsidian-950 font-mono font-bold tabular-nums border-t-2 border-slate-300 dark:border-white/15">
           <td class="py-3 px-3.5 font-sans text-slate-900 dark:text-white">CUMUL TOTAL</td>
           <td class="py-3 px-2.5 text-right text-emerald-500 whitespace-nowrap">${fmt(t.brut)}</td>
-          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(t.tva + t.cost + t.out + t.comm)}</td>
+          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(t.cost + t.out + t.comm)}</td>
           <td class="py-3 px-2.5 text-right text-teal-400 whitespace-nowrap">${fmt(t.net)}</td>
           <td class="py-3 px-2.5 text-right text-rose-400 whitespace-nowrap">${fmt(t.imp)}</td>
           <td class="py-3 px-2.5 text-right text-cyan-400 whitespace-nowrap">${fmt(ti)}</td>
@@ -1817,9 +1806,8 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       dashAlert.classList.toggle("hidden", nd === 0);
       $("#dashUndatedText").textContent = `${nd} opération(s) en attente de date`;
     }
-    // Synchronisation des taux TVA et FISC
-    const rt = $("#rt"), ri = $("#ri");
-    if (rt && document.activeElement !== rt) rt.value = rates.tva;
+    // Synchronisation du taux FISC
+    const ri = $("#ri");
     if (document.activeElement !== ri) ri.value = rates.imp;
 
     renderAg();
@@ -1840,11 +1828,11 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     const map = weekMap();
     if (!map[week]) map[week] = [];
     const sortedWeeks = Object.keys(map).sort();
-    const T = { brut: 0, tva: 0, cost: 0, benef: 0, out: 0, comm: 0, net: 0, imp: 0, profit: 0 };
+    const T = { brut: 0, cost: 0, benef: 0, out: 0, comm: 0, net: 0, imp: 0, profit: 0 };
     const catSum = {};
     sortedWeeks.forEach(k => {
       const x = calc(map[k]);
-      T.brut += x.brut; T.tva += x.tva; T.cost += x.cost; T.benef += x.benef; T.out += x.out; T.comm += x.comm;
+      T.brut += x.brut; T.cost += x.cost; T.benef += x.benef; T.out += x.out; T.comm += x.comm;
       T.net += x.net; T.imp += x.imp; T.profit += x.profit;
       map[k].forEach(e => { if (e.type === "in" && !e.bank) catSum[e.cat] = (catSum[e.cat] || 0) + (+e.amount || 0); });
     });
@@ -1863,7 +1851,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       </div>`;
 
     $("#tenueKpis").innerHTML =
-      tCard("Entrées − Dépenses (Revenu Net)", c.net, `${fmt(c.brut)} d'entrées − ${fmt(c.tva + c.cost + c.out + c.comm)} (TVA, achats, dépenses, comm.)`, "border-t-teal-500") +
+      tCard("Entrées − Dépenses (Revenu Net)", c.net, `${fmt(c.brut)} d'entrées − ${fmt(c.cost + c.out + c.comm)} (achats, dépenses, comm.)`, "border-t-teal-500") +
       tCard(`FISC à payer (${rates.imp}%)`, c.imp, `Sur les entrées et dépenses de cette semaine uniquement`, "border-t-rose-500") +
       tCard("Reste Agence (Bénéfice Final)", c.final, `Après FISC et part investisseurs (${fmt(c.inv)})`, c.final >= 0 ? "border-t-emerald-500" : "border-t-rose-500");
 
@@ -1871,19 +1859,18 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     if ($("#fiscWeeklyTable")) {
       const th = (t, r) => `<th class="py-3 px-3 font-bold whitespace-nowrap ${r ? "text-right" : ""}">${t}</th>`;
       let f = `<thead><tr class="bg-slate-100/90 dark:bg-obsidian-950/90 text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">
-        ${th("Semaine")}${IN.map(c => th(esc(c), 1)).join("")}${th("Total entrées", 1)}${th("TVA (" + rates.tva + "%)", 1)}${th("Prix d'achat", 1)}${th("Bénéfice", 1)}${th("Dépenses", 1)}${th("Commissions", 1)}${th("Revenu net", 1)}${th("FISC (" + rates.imp + "%)", 1)}${th("Net après FISC", 1)}${th("", 1)}
+        ${th("Semaine")}${IN.map(c => th(esc(c), 1)).join("")}${th("Total entrées", 1)}${th("Prix d'achat", 1)}${th("Bénéfice", 1)}${th("Dépenses", 1)}${th("Commissions", 1)}${th("Revenu net", 1)}${th("FISC (" + rates.imp + "%)", 1)}${th("Net après FISC", 1)}${th("", 1)}
       </tr></thead><tbody class="divide-y divide-slate-200/70 dark:divide-white/[0.06] font-mono tabular-nums">`;
       sortedWeeks.slice().reverse().forEach(k => {
         const x = calc(map[k]);
         const byCat = {};
         map[k].forEach(e => { if (e.type === "in" && !e.bank) byCat[e.cat] = (byCat[e.cat] || 0) + (+e.amount || 0); });
         const label = `${fr(k)} → ${fr(addDays(k, 6))}`;
-        const txt = `Semaine ${label} : Entrées ${fmt(x.brut)} | TVA ${fmt(x.tva)} | Prix d'achat ${fmt(x.cost)} | Bénéfice ${fmt(x.benef)} | Dépenses ${fmt(x.out)} | Commissions ${fmt(x.comm)} | Revenu net ${fmt(x.net)} | FISC (${rates.imp}%) ${fmt(x.imp)}`;
+        const txt = `Semaine ${label} : Entrées ${fmt(x.brut)}  | Prix d'achat ${fmt(x.cost)} | Bénéfice ${fmt(x.benef)} | Dépenses ${fmt(x.out)} | Commissions ${fmt(x.comm)} | Revenu net ${fmt(x.net)} | FISC (${rates.imp}%) ${fmt(x.imp)}`;
         f += `<tr class="${k === week ? "bg-amber-500/10" : "hover:bg-slate-50 dark:hover:bg-white/[0.02]"}">
           <td data-fw="${k}" class="py-2.5 px-3 font-sans font-bold cursor-pointer whitespace-nowrap ${k === week ? "text-amber-500" : "text-slate-800 dark:text-slate-200"}">${label}</td>
           ${IN.map(c => `<td class="py-2.5 px-3 text-right text-emerald-500 whitespace-nowrap">${fmt(byCat[c] || 0)}</td>`).join("")}
           <td class="py-2.5 px-3 text-right font-bold text-emerald-500 whitespace-nowrap">${fmt(x.brut)}</td>
-          <td class="py-2.5 px-3 text-right text-slate-500 whitespace-nowrap">${fmt(x.tva)}</td>
           <td class="py-2.5 px-3 text-right text-orange-400 whitespace-nowrap">${fmt(x.cost)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-emerald-400 whitespace-nowrap">${fmt(x.benef)}</td>
           <td class="py-2.5 px-3 text-right text-orange-400 whitespace-nowrap">${fmt(x.out)}</td>
@@ -1898,7 +1885,6 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         <td class="py-3 px-3 font-sans text-slate-900 dark:text-white">TOTAL (somme des semaines)</td>
         ${IN.map(c => `<td class="py-3 px-3 text-right text-emerald-500 whitespace-nowrap">${fmt(catSum[c] || 0)}</td>`).join("")}
         <td class="py-3 px-3 text-right text-emerald-500 whitespace-nowrap">${fmt(T.brut)}</td>
-        <td class="py-3 px-3 text-right text-slate-500 whitespace-nowrap">${fmt(T.tva)}</td>
         <td class="py-3 px-3 text-right text-orange-400 whitespace-nowrap">${fmt(T.cost)}</td>
         <td class="py-3 px-3 text-right text-emerald-400 whitespace-nowrap">${fmt(T.benef)}</td>
         <td class="py-3 px-3 text-right text-orange-400 whitespace-nowrap">${fmt(T.out)}</td>
@@ -1936,14 +1922,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         </tr>`;
     });
 
-    if (c.tva > 0) {
-      rows += `
-        <tr>
-          <td class="py-2.5 px-3.5 font-sans font-semibold text-slate-800 dark:text-slate-200">TVA retenue (${rates.tva}%)</td>
-          <td class="py-2.5 px-3 font-sans"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400">TVA</span></td>
-          <td class="py-2.5 px-3.5 text-right font-bold text-slate-400">−${fmt(c.tva)}</td>
-        </tr>`;
-    }
+
     if (c.cost > 0) {
       rows += `
         <tr>
@@ -2023,8 +2002,6 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
   // =========================================================================
   function renderBanque() {
     if (!$("#bankKpis")) return;
-    const tvaInput = $("#bankTvaInput");
-    if (tvaInput && document.activeElement !== tvaInput) tvaInput.value = rates.tva;
     const carryIn = $("#fiscCarryInput");
     if (carryIn) carryIn.checked = !!rates.carry;
     const feeInput = $("#bankFeeInput");
@@ -2044,7 +2021,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
       .sort((a, b) => a.date.localeCompare(b.date));
 
     let running = openingTotal;
-    let totalIn = 0, totalOut = 0, totalTva = 0, totalFees = 0;
+    let totalIn = 0, totalOut = 0, totalFees = 0;
     const ledgerRows = [];
     const byWk = {};
     dated.forEach(e => { const k = monday(e.date); (byWk[k] = byWk[k] || []).push(e); });
@@ -2057,18 +2034,16 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
         (byWk[wk] || []).forEach(e => {
           const amt = +e.amount || 0;
           const comm = commOf(e);
-          let tvaAmt = 0;
+          const tvaAmt = 0;
           if (e.type === "out") {
             totalOut += amt;
             running -= amt;
           } else {
-            tvaAmt = e.bank ? 0 : amt * tvaOf(e) / 100;
-            totalIn += amt - tvaAmt;
-            totalTva += tvaAmt;
-            running += amt - tvaAmt;
+            totalIn += amt;
+            running += amt;
             if (comm > 0) { totalOut += comm; running -= comm; }
           }
-          ledgerRows.push({ entry: e, delta: e.type === "out" ? -amt : (amt - tvaAmt - comm), comm, tvaAmt, balanceAfter: running });
+          ledgerRows.push({ entry: e, delta: e.type === "out" ? -amt : (amt - comm), comm, tvaAmt, balanceAfter: running });
         });
         const sunday = addDays(wk, 6);
         if (sunday <= today) { // semaine terminée : prélèvements de fin de semaine
@@ -2102,7 +2077,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     $("#bankKpis").innerHTML =
       bCard("Solde Bancaire Actuel", running, `Base : ${fmt(bankInitial)} + Investissements : ${fmt(totalInvestCapital)}`, running >= 0 ? "border-t-emerald-500" : "border-t-rose-500", "landmark") +
       bCard("Apports Investisseurs en Banque", totalInvestCapital, `${investors.length} investisseur(s) inclus dans le solde`, "border-t-cyan-500", "briefcase") +
-      bCard("Flux d'Activité (Entrées − Sorties)", totalIn - totalOut, `+${fmt(totalIn)} entrées (après TVA ${fmt(totalTva)}) · −${fmt(totalOut)} sorties (dont FISC, dividendes et tenue de compte ${fmt(totalFees)} de tenue)`, (totalIn - totalOut) >= 0 ? "border-t-amber-500" : "border-t-rose-500", "arrow-left-right");
+      bCard("Flux d'Activité (Entrées − Sorties)", totalIn - totalOut, `+${fmt(totalIn)} entrées · −${fmt(totalOut)} sorties (dont FISC, dividendes et tenue de compte ${fmt(totalFees)} de tenue)`, (totalIn - totalOut) >= 0 ? "border-t-amber-500" : "border-t-rose-500", "arrow-left-right");
 
     const lastEl = $("#bankLastUpdate");
     if (lastEl) {
@@ -2129,7 +2104,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           <td class="py-2.5 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400">${fr(e.date)}</td>
           <td class="py-2.5 px-3 font-sans">
             <div class="font-bold text-slate-800 dark:text-slate-100">${esc(e.label || e.cat)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(e.cat)}${row.tvaAmt > 0 ? ` · ${fmt(e.amount)} − TVA ${fmt(row.tvaAmt)} = ${fmt(e.amount - row.tvaAmt)} reçus` : ""}${row.comm > 0 ? ` (dont −${fmt(row.comm)} comm.)` : ""}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(e.cat)}${row.comm > 0 ? ` (dont −${fmt(row.comm)} comm.)` : ""}</div>
           </td>
           <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${isPos ? "text-emerald-500" : "text-rose-500"}">
             ${isPos ? "+" : "−"}${fmt(Math.abs(row.delta))}
@@ -2180,12 +2155,6 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     };
   }
 
-  if ($("#bankTvaInput")) {
-    $("#bankTvaInput").onchange = e => {
-      setRate("tva", e.target);
-      toast("TVA réglée sur " + rates.tva + "%", "success");
-    };
-  }
 
   if ($("#saveBankInitialBtn")) {
     $("#saveBankInitialBtn").onclick = () => {
@@ -2590,12 +2559,12 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     const c = synthSum(R.from, R.to) || calcC([], 0);
     const p = synthSum(R.prevFrom, R.prevTo);
     const scope = document.getElementById('synthScope');
-    if (scope) scope.textContent = 'Période analysée : ' + R.label + ' · calculée avec les mêmes règles que le bilan hebdomadaire (TVA, achats, dépenses, commissions, FISC ' + rates.imp + ' %).';
+    if (scope) scope.textContent = 'Période analysée : ' + R.label + ' · calculée avec les mêmes règles que le bilan hebdomadaire (achats, dépenses, commissions, FISC ' + rates.imp + ' %).';
     const tag = document.getElementById('synthTag');
     if (tag) tag.textContent = R.label;
 
     const nbIn = entries.filter(e => e.date && e.date >= R.from && e.date <= R.to && !e.bank && e.type !== 'out').length;
-    const charges = c.tva + c.cost + c.out + c.comm;
+    const charges = c.cost + c.out + c.comm;
     const card = (title, val, sub, accent, icon) => `
       <div class="glass-card rounded-2xl p-5 border-t-2 ${accent} flex items-start justify-between gap-3">
         <div>
@@ -2611,7 +2580,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     if (kpis) {
       kpis.innerHTML =
         card("Entrées d'argent", c.brut, nbIn + ' encaissement(s) · ' + R.label, 'border-t-emerald-500', 'wallet') +
-        card('TVA, Achats & Charges', charges, 'TVA ' + fmt(c.tva) + ' · Achats ' + fmt(c.cost) + ' · Dépenses ' + fmt(c.out) + ' · Comm. ' + fmt(c.comm), 'border-t-orange-500', 'receipt') +
+        card('Achats & Charges', charges, 'Prix d’achat ' + fmt(c.cost) + ' · Dépenses ' + fmt(c.out) + ' · Comm. ' + fmt(c.comm), 'border-t-orange-500', 'receipt') +
         card('Résultat agence', c.final, 'Revenu net ' + fmt(c.net) + ' · FISC ' + rates.imp + ' % : ' + fmt(c.imp), c.final >= 0 ? 'border-t-amber-500' : 'border-t-rose-500', 'award');
     }
 
@@ -2636,8 +2605,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
 
     tb.innerHTML = th + '<tbody class="divide-y divide-slate-200/70 dark:divide-white/[0.06] font-mono tabular-nums">'
       + row("Entrées d'argent", c.brut, p ? p.brut : null, { noPct: true, strong: true, cls: 'text-emerald-500' })
-      + row('TVA retenue', c.tva, p ? p.tva : null, { muted: true, invert: true })
-      + row("Prix d'achat des biens", c.cost, p ? p.cost : null, { muted: true, invert: true })
+            + row("Prix d'achat des biens", c.cost, p ? p.cost : null, { muted: true, invert: true })
       + row('Bénéfice brut', c.benef, p ? p.benef : null, {})
       + row('Dépenses', c.out, p ? p.out : null, { invert: true })
       + row('Commissions agents', c.comm, p ? p.comm : null, { invert: true })
@@ -2655,7 +2623,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     /* Le total reprend les chiffres exacts de la période (identiques au bloc
        « Détail de la période ») : le FISC étant calculé période par période,
        la somme des lignes peut différer de quelques unités. */
-    const totals = { brut: c.brut, charges: c.tva + c.cost + c.out + c.comm, net: c.net, imp: c.imp, final: c.final };
+    const totals = { brut: c.brut, charges: c.cost + c.out + c.comm, net: c.net, imp: c.imp, final: c.final };
     if (cb) {
       cb.innerHTML = '<thead><tr class="bg-slate-100/90 dark:bg-obsidian-950/90 text-slate-500 dark:text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-white/10">'
         + '<th class="py-3 px-3.5 font-bold">Période</th>'
@@ -2670,7 +2638,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
           return '<tr class="hover:bg-slate-50 dark:hover:bg-white/[0.02]">'
             + '<td class="py-2.5 px-3.5 font-sans text-slate-800 dark:text-slate-100 whitespace-nowrap">' + per.label + '</td>'
             + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-emerald-500">' + fmt(v.brut) + '</td>'
-            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-500">' + fmt(v.tva + v.cost + v.out + v.comm) + '</td>'
+            + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-500">' + fmt(v.cost + v.out + v.comm) + '</td>'
             + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-teal-400">' + fmt(v.net) + '</td>'
             + '<td class="py-2.5 px-3 text-right whitespace-nowrap text-rose-500">' + fmt(v.imp) + '</td>'
             + '<td class="py-2.5 px-3.5 text-right whitespace-nowrap font-bold ' + (v.final >= 0 ? 'text-amber-500' : 'text-rose-500') + '">' + fmt(v.final) + '</td></tr>';
@@ -2846,7 +2814,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     const S = "Sécurité & Autres";
     const o = (id, date, label, amount) => ({ id, date, type: "in", cat: S, label, amount });
     return {
-      rates: { tva: 10, imp: 20, fee: 10 },
+      rates: { tva: 0, imp: 20, fee: 10 },
       bankInitial: 0,
       gradePct: { 1: 5, 2: 10, 3: 15, 4: 20 },
       gradeSal: { 1: 25000, 2: 30000, 3: 40000, 4: 50000 },
@@ -2903,7 +2871,7 @@ body.ro main,body.d8-public main,body.cloud-preview main{padding-bottom:84px}
     if (d.rates) rates = { tva: num(d.rates.tva, 0), imp: num(d.rates.imp, 0), fee: num(d.rates.fee, 10), carry: num(d.rates.carry, 0) };
     if (d.bankInitial != null) bankInitial = num(d.bankInitial, 0);
     if (d.bankTva != null && !(rates.tva > 0)) rates.tva = num(d.bankTva, 10); // migration de l'ancien réglage
-    entries.forEach(e => { if (e.type === "in" && !e.bank && e.tva == null) e.tva = rates.tva; });
+    
     const nd = entries.filter(e => !e.date).length;
     if (nd) toast(nd + " opération(s) sans date : exclues de tous les calculs tant qu'elles n'ont pas de date.", "warn");
     const ds = entries.map(e => e.date).filter(Boolean).sort();
@@ -3058,11 +3026,11 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function generateAdmin(){const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label,value:fmt(value),kind:bold?'boldpair':'pair'});const list=entries.filter(e=>e.date&&monday(e.date)===week).map(e=>({...e})).sort((a,b)=>a.date.localeCompare(b.date));const a=calc(list);snap={week,stamp:new Date().toLocaleString('fr-FR')};
 add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RÉCAPITULATIF HEBDOMADAIRE','heading');add('DU '+fr(week)+' AU '+fr(addDays(week,6)),'center');line();
 add('ENTRÉES D’ARGENT','heading');const incoming=list.filter(e=>!e.bank&&e.type!=='out'),outgoing=list.filter(e=>!e.bank&&e.type==='out'),bank=list.filter(e=>e.bank);
-function details(items){if(!items.length)add('Aucune opération.');items.forEach(e=>{add(fr(e.date)+' · '+(e.cat||'Sans catégorie'),'muted');add(e.label||'Opération');pair(e.type==='out'?'Sortie':'Entrée',+e.amount||0);if(e.agentName)add('Agent : '+e.agentName,'muted');if(!e.bank&&e.type!=='out'){pair('  TVA',(+e.amount||0)*tvaOf(e)/100);if(+e.cost)pair('  Prix d’achat',+e.cost);if(commOf(e))pair('  Commission',commOf(e));}if(e.type==='out'&&e.cat==='Achat maison')add('Achat séparé : non déduit deux fois.','muted');add('','gap');});}
-details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);line();add('BILAN DE LA SEMAINE','heading');pair('Entrées brutes',a.brut,true);pair('TVA retenue',a.tva);pair('Prix d’achat associés',a.cost);pair('Dépenses / salaires saisis',a.out);pair('Commissions calculées',a.comm);line();pair('Résultat avant FISC',a.net,true);pair('FISC calculé',a.imp);pair(a.profit<0?'PERTE APRÈS FISC':'BÉNÉFICE APRÈS FISC',a.profit,true);pair('Part investisseurs',a.inv);line();pair('RÉSULTAT DISPONIBLE',a.final,true);line();
-if(a.achatOut)pair('Achats séparés (information)',a.achatOut);
+function details(items){if(!items.length)add('Aucune opération.');items.forEach(e=>{add(fr(e.date)+' · '+(e.cat||'Sans catégorie'),'muted');add(e.label||'Opération');pair(e.type==='out'?'Sortie':'Entrée',+e.amount||0);if(e.agentName)add('Agent : '+e.agentName,'muted');if(!e.bank&&e.type!=='out'){if(+e.cost)pair('  Prix d’achat',+e.cost);if(commOf(e))pair('  Commission',commOf(e));}add('','gap');});}
+details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);line();add('BILAN DE LA SEMAINE','heading');pair('Entrées brutes',a.brut,true);pair('Prix d’achat associés',a.cost);pair('Dépenses / salaires saisis',a.out);pair('Commissions calculées',a.comm);line();pair('Résultat avant FISC',a.net,true);pair('FISC calculé',a.imp);pair(a.profit<0?'PERTE APRÈS FISC':'BÉNÉFICE APRÈS FISC',a.profit,true);pair('Part investisseurs',a.inv);line();pair('RÉSULTAT DISPONIBLE',a.final,true);line();
+
 if(bank.length){add('BANQUE · HORS RÉSULTAT','heading');details(bank);line();}
-add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats maison séparés ne sont pas déduits une seconde fois. Les mouvements bancaires sont hors résultat.','muted');add('TVA, commissions et FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
+add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats saisis en sortie sont déduits du résultat. Les mouvements bancaires sont hors résultat.','muted');add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
 return renderRows(rows);}
 function renderRows(rows){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
 function wrap(value,width,size){measure.font=`${size}px "Courier New",monospace`;let result=[],line='';for(let word of String(value).replace(/\s+/g,' ').split(' ')){while(measure.measureText(word).width>width){if(line){result.push(line);line='';}let n=1;while(n<word.length&&measure.measureText(word.slice(0,n+1)).width<=width)n++;result.push(word.slice(0,n));word=word.slice(n);}if(measure.measureText(line+' '+word).width>width&&line){result.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)result.push(line);return result;}
@@ -3119,7 +3087,7 @@ function generatePublic(){
   add('INFORMATIONS','heading');
   add('Relevé établi à partir des informations publiées par l\'agence à la date d\'édition.','muted');
   add('Les éléments que l\'agence a masqués ne figurent pas sur ce relevé.','muted');
-  add('TVA, commissions et FISC affichés ne signifient pas nécessairement qu\'un paiement a déjà été effectué.','muted');
+  add('Les commissions et le FISC affichés ne signifient pas nécessairement qu\'un paiement a déjà été effectué.','muted');
   line();add('Édité le '+snap.stamp,'center');add('Document public','center');add('Ne constitue pas une facture.','center');
   add('MERCI','heading');
   return renderRows(rows);
@@ -3212,7 +3180,7 @@ if(emptyRead&&!load.warnedEmpty){
   notify('La base a renvoyé une liste vide alors que des données étaient affichées : elles sont conservées telles quelles. Vérifiez la connexion puis rechargez la page (F5).','warn');
 }
 C.role=membership.role;C.branding=brand.data||{};C.settings=settings;
-if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:num(settings.tva,10),imp:num(settings.imp,20),fee:num(settings.fee,10),carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
+if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:num(settings.fee,10),carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();applyVisibility();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
 async function bootstrap(){if(currentAuthMode==='password')return;try{const {session}=assert(await client.auth.getSession());if(!session){clearData();await showPublic();return;}document.body.classList.remove('d8-public','d8-public-auth');publicRoot.hidden=true;C.user=session.user;const memberships=assert(await client.from('memberships').select('agency_id,role').eq('user_id',session.user.id));C.memberships=memberships;if(!memberships.length){clearData();C.user=session.user;locked(true);document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;document.getElementById('cloudAgencyOnboarding').hidden=false;document.getElementById('cloudGateTitle').textContent='Bienvenue, votre compte est prêt.';gateMessage('Connecté : '+session.user.email);return;}const selected=memberships.find(m=>m.agency_id===C.agency)||memberships[0];if(C.agency!==selected.agency_id){C.generation++;C.agency=selected.agency_id;}C.role=selected.role;await load();if(!C.ready)return;locked(false);syncRole();if(C.role==='viewer')showTab('properties');if(!refreshTimer)refreshTimer=setInterval(()=>{if(C.ready&&C.pending===0&&!document.hidden&&!userIsEditing())void load().catch(()=>{});},30000);// Cross-device refresh uses polling and focus refresh; no WebSocket dependency.
 }catch(error){if(!C.user){void showPublic();return;}locked(true);gateMessage(failure(error),true);}}
@@ -3516,7 +3484,7 @@ function buildPublicHeader(){
     el.title=blocked?(sel==='#prev'?'Première semaine publiée':'Dernière semaine publiée'):(sel==='#prev'?'Semaine précédente':'Semaine suivante');
     if(!blocked)el.onclick=()=>void openPublicWeek(stepWeekIso(publicWeek,sel==='#prev'?-1:1));
   });
-  [['#ri',meta.fisc],['#rt',meta.tva]].forEach(pair=>{const el=header.querySelector(pair[0]);if(!el)return;const span=document.createElement('span');span.className=el.className+' inline-block text-center';span.textContent=pair[1]===undefined||pair[1]===''?'—':String(pair[1]);el.replaceWith(span);});
+  [['#ri',meta.fisc]].forEach(pair=>{const el=header.querySelector(pair[0]);if(!el)return;const span=document.createElement('span');span.className=el.className+' inline-block text-center';span.textContent=pair[1]===undefined||pair[1]===''?'—':String(pair[1]);el.replaceWith(span);});
   /* Le thème reste utilisable par les visiteurs : bouton réel, visible à toutes les tailles. */
   ['#themeToggleMob','#themeToggleDesk'].forEach(sel=>{const el=header.querySelector(sel);if(!el)return;
     const btn=document.createElement('button');btn.type='button';
@@ -3832,7 +3800,7 @@ async function buildWeekSnapshots(weekList,excluded){
       const captured=captureSections(excluded,markedMasked);
       let heroImage='';
       for(const item of captured)if(item.heroImage)heroImage=item.heroImage;
-      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',tva:(document.getElementById('rt')||{}).value||'',at:new Date().toISOString(),agency:C.agency,masks:maskSignature(),counts:docCounts()}});
+      out.push({week:iso,captured,heroImage,meta:{week:weekLabelOf(iso),fisc:(document.getElementById('ri')||{}).value||'',at:new Date().toISOString(),agency:C.agency,masks:maskSignature(),counts:docCounts()}});
     }
   }finally{
     gotoDisplayedWeek(restoreWeek);
@@ -4350,5 +4318,6 @@ return C;
 </script>
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6858624eeccecda',t:'MTc5NzAwMjk1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6858624eeccecda',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
