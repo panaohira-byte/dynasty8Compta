@@ -5766,8 +5766,8 @@ async function syncPublishedTheme(){
   return true;
 }
 async function refreshPublicTheme(){
-  if((typeof pvFrame!=='undefined'&&pvFrame)||C.role!=='public'||!C.ready||document.hidden)return;
-  try{var result=await client.rpc('public_theme_snapshot');if(!result.error&&result.data&&result.data.ok&&result.data.theme)window.d8ApplySharedTheme(result.data.theme);}catch(e){}
+  if((typeof pvFrame!=='undefined'&&pvFrame)||window.Cloud.role!=='public'||!window.Cloud.ready||document.hidden)return;
+  try{var result=await window.Cloud.client.rpc('public_theme_snapshot');if(!result.error&&result.data&&result.data.ok&&result.data.theme)window.d8ApplySharedTheme(result.data.theme);}catch(e){}
 }
 window.addEventListener('focus',refreshPublicTheme);
 setInterval(refreshPublicTheme,60000);
@@ -5909,7 +5909,7 @@ if(pvFrame){
 ensureDecorEl();
 applyPublished();
 if(window.__D8_PENDING_SHARED_THEME){var pendingSharedTheme=window.__D8_PENDING_SHARED_THEME;delete window.__D8_PENDING_SHARED_THEME;window.d8ApplySharedTheme(pendingSharedTheme);}
-else if(C.role==='admin'&&C.branding&&C.branding.publicTheme)window.d8ApplySharedTheme(C.branding.publicTheme);
+else if(window.Cloud.role==='admin'&&window.Cloud.branding&&window.Cloud.branding.publicTheme)window.d8ApplySharedTheme(window.Cloud.branding.publicTheme);
 auditDom();setTimeout(auditDom,900);setTimeout(auditDom,2200);observeAuditDom();
 /* Navigation mobile défilante : centrer l'onglet choisi au toucher/clic */
 document.addEventListener('click',function(e){
@@ -5939,7 +5939,7 @@ document.body.appendChild(fab);
 var dockStudioBtn=document.createElement('button');dockStudioBtn.id='d8AdminStudioShortcut';dockStudioBtn.type='button';dockStudioBtn.className='d8-admin-theme-shortcut';dockStudioBtn.textContent='🎨 Ouvrir le Studio Thèmes';dockStudioBtn.hidden=true;dockStudioBtn.addEventListener('click',openStudio);
 var accountDock=document.getElementById('cloudAccountDock');if(accountDock)accountDock.insertBefore(dockStudioBtn,document.getElementById('cloudAccount'));
 var mobileStudioBtn=document.createElement('button');mobileStudioBtn.id='d8AdminStudioMobileBtn';mobileStudioBtn.type='button';mobileStudioBtn.className='mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0 d8-admin-theme-shortcut';mobileStudioBtn.innerHTML='<span aria-hidden="true">🎨</span><span>Studio</span>';mobileStudioBtn.hidden=true;mobileStudioBtn.addEventListener('click',openStudio);document.getElementById('mobileNav')?.appendChild(mobileStudioBtn);
-function syncThemeStudioFab(){const isAdmin=!!(C.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);fab.style.display=isAdmin?'flex':'none';dockStudioBtn.hidden=!isAdmin;mobileStudioBtn.hidden=!isAdmin;}
+function syncThemeStudioFab(){const isAdmin=!!(window.Cloud.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);fab.style.display=isAdmin?'flex':'none';dockStudioBtn.hidden=!isAdmin;mobileStudioBtn.hidden=!isAdmin;}
 window.addEventListener('d8-admin-mode-change',syncThemeStudioFab);
 syncThemeStudioFab();
 if(currentApplied)$('#d8FabBadge').textContent=currentApplied.label;
@@ -6038,7 +6038,7 @@ function closeConfirm(){$('#d8Confirm').classList.remove('open');confirmCb=null;
 
 /* ---------- Ouverture / fermeture ---------- */
 function openStudio(){
-  if(C.role!=='admin')return;
+  if(window.Cloud.role!=='admin')return;
   studio.open=true;studioRoot.classList.add('open');
   document.body.style.overflow='hidden';
   if(!studio.previewId){
