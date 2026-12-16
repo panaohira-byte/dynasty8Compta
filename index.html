@@ -1364,6 +1364,10 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
       ? Math.max(0, (+e.amount || 0) - (+e.cost || 0)) * pct / 100
       : 0;
   };
+  const commAccountingOf = e => {
+    const snap = e?.date && e?.agent && window.D8_WEEK_LOCK_SNAPSHOTS?.[monday(e.date)]?.[e.agent];
+    return snap?.salaryTotalIncludesCommission ? 0 : commOf(e);
+  };
 
   // Report des déficits FISC (option) : une semaine négative réduit la base des semaines suivantes
   function carryFor(wk) {
@@ -1394,7 +1398,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
       } else {
         brut += a;
         cost += +e.cost || 0;
-        comm += commOf(e);
+        comm += commAccountingOf(e);
       }
     });
     const tva = 0; // TVA désactivée : les montants d'historique sont saisis tels quels.
@@ -2211,6 +2215,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
         (byWk[wk] || []).forEach(e => {
           const amt = +e.amount || 0;
           const comm = commOf(e);
+          const commForCash = commAccountingOf(e);
           const tvaAmt = 0;
           if (e.type === "out") {
             totalOut += amt;
@@ -2219,9 +2224,9 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
           } else {
             totalIn += amt;
             running += amt;
-            if (comm > 0) { totalOut += comm; running -= comm; }
+            if (commForCash > 0) { totalOut += commForCash; running -= commForCash; }
           }
-          ledgerRows.push({ entry: e, delta: e.type === "out" ? -amt : (amt - comm), comm, tvaAmt, balanceAfter: running });
+          ledgerRows.push({ entry: e, delta: e.type === "out" ? -amt : (amt - commForCash), comm, tvaAmt, balanceAfter: running });
         });
         const sunday = addDays(wk, 6);
         if (sunday <= today) { // semaine terminée : prélèvements de fin de semaine
@@ -3788,7 +3793,7 @@ function buildAdminDocuments() {
     for (const e of wkEntries) {
       const amt = +e.amount || 0;
       if (!(amt > 0)) continue;
-      const comm = commOf(e);
+      const comm = commAccountingOf(e);
       if (e.type === 'out') {
         const before = running;
         running -= amt;
@@ -4475,23 +4480,25 @@ function d8OpenCloseAllPastWeeks(){
     const wk=todo[index];
     const staff=(agents||[]).map(a=>{const terms=d8GetAgentTermsForWeek(a,wk);return{agent:a,grade:terms.grade||a.grade||1,pct:Number.isFinite(+terms.pct)?terms.pct:(+gradePct[a.grade]||0),fixed:Number.isFinite(+terms.fixed)?terms.fixed:(+gradeSal[a.grade]||0)};});
     const rows=staff.length?staff.map(({agent,grade,pct,fixed})=>`<tr><td style="padding:10px 8px;border-bottom:1px solid #e5e7eb"><strong>${esc(agent.name||'Employé')}</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="1" max="4" step="1" value="${esc(grade)}" data-snap-grade="${esc(agent.id)}" style="width:76px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"></td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="0" max="100" step="0.01" value="${esc(pct)}" data-snap-pct="${esc(agent.id)}" style="width:100px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"> %</td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="0" step="1" value="${esc(fixed)}" data-snap-fixed="${esc(agent.id)}" style="width:130px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"></td></tr>`).join(''):'<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b">Aucun employé à enregistrer pour cette semaine.</td></tr>';
-    overlay.innerHTML=`<div role="dialog" aria-modal="true" style="width:min(920px,100%);max-height:90vh;overflow:auto;background:#fff;color:#172033;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.35);padding:22px;font:14px/1.5 Inter,system-ui,sans-serif"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#b45309">CLÔTURE DES SEMAINES PASSÉES · ${index+1}/${todo.length}</div><h2 style="font:700 22px Georgia,serif;margin:6px 0">Semaine du ${fr(wk)}</h2><p style="margin:0 0 14px;color:#475569">Confirme le grade, le pourcentage de commission et le salaire fixe de chaque employé pour cette semaine. Ces valeurs seront figées.</p></div><button type="button" data-wiz-cancel aria-label="Fermer" style="border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer">✕</button></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#f1f5f9"><th style="padding:9px">Employé</th><th style="padding:9px">Grade</th><th style="padding:9px">Commission</th><th style="padding:9px">Salaire fixe</th></tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap"><small style="color:#64748b">Après confirmation, cette semaine ne sera modifiable qu’après réouverture par l’Admin.</small><div style="display:flex;gap:8px"><button type="button" data-wiz-cancel style="padding:9px 13px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;font-weight:700;cursor:pointer">Annuler</button><button type="button" data-wiz-save style="padding:9px 15px;border:0;background:#f59e0b;color:#111827;border-radius:9px;font-weight:800;cursor:pointer">Confirmer et ${index+1<todo.length?'continuer':'terminer'}</button></div></div></div>`;
+    overlay.innerHTML=`<div role="dialog" aria-modal="true" style="width:min(920px,100%);max-height:90vh;overflow:auto;background:#fff;color:#172033;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.35);padding:22px;font:14px/1.5 Inter,system-ui,sans-serif"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#b45309">CLÔTURE DES SEMAINES PASSÉES · ${index+1}/${todo.length}</div><h2 style="font:700 22px Georgia,serif;margin:6px 0">Semaine du ${fr(wk)}</h2><p style="margin:0 0 14px;color:#475569">Confirme le grade, le pourcentage de commission et le salaire fixe de chaque employé. À la clôture, le total fixe + commissions sera inscrit dans le journal « Salaires » (la ligne existante sera mise à jour, sans doublon).</p></div><button type="button" data-wiz-cancel aria-label="Fermer" style="border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer">✕</button></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#f1f5f9"><th style="padding:9px">Employé</th><th style="padding:9px">Grade</th><th style="padding:9px">Commission</th><th style="padding:9px">Salaire fixe</th></tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap"><small style="color:#64748b">Après confirmation, la semaine sera verrouillée et son salaire total apparaîtra dans le journal. Pour modifier, l’Admin devra la rouvrir.</small><div style="display:flex;gap:8px"><button type="button" data-wiz-cancel style="padding:9px 13px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;font-weight:700;cursor:pointer">Annuler</button><button type="button" data-wiz-save style="padding:9px 15px;border:0;background:#f59e0b;color:#111827;border-radius:9px;font-weight:800;cursor:pointer">Confirmer et ${index+1<todo.length?'continuer':'terminer'}</button></div></div></div>`;
     overlay.querySelectorAll('[data-wiz-cancel]').forEach(b=>b.onclick=finish);
     overlay.querySelector('[data-wiz-save]').onclick=async()=>{
       const snapshot={};
       for(const {agent} of staff){
         const id=String(agent.id),grade=Number(overlay.querySelector(`[data-snap-grade="${CSS.escape(id)}"]`)?.value),pct=Number(overlay.querySelector(`[data-snap-pct="${CSS.escape(id)}"]`)?.value),fixed=Number(overlay.querySelector(`[data-snap-fixed="${CSS.escape(id)}"]`)?.value);
         if(!Number.isInteger(grade)||grade<1||grade>4||!Number.isFinite(pct)||pct<0||pct>100||!Number.isFinite(fixed)||fixed<0){notify('Vérifie le grade (1 à 4), le taux (0 à 100 %) et le salaire (positif ou nul).','warn');return;}
-        snapshot[id]={name:String(agent.name||'Employé'),grade,pct,fixed};
+        snapshot[id]={name:String(agent.name||'Employé'),grade,pct,fixed,salaryTotalIncludesCommission:true};
       }
       const btn=overlay.querySelector('[data-wiz-save]');btn.disabled=true;btn.textContent='Enregistrement…';
       try{
         const result=await client.rpc('d8_close_week',{p_agency:C.agency,p_week:wk,p_payroll_snapshot:snapshot});if(result.error)throw result.error;if(!result.data?.ok)throw new Error(result.data?.error||'La clôture a échoué.');
-        const saved=await client.from('week_locks').select('*').eq('agency_id',C.agency).eq('week',wk).single();if(saved.error)throw saved.error;
-        C.weekLocks=[...(C.weekLocks||[]).filter(r=>String(r.week).slice(0,10)!==wk),saved.data];
-        const reopened=(C.branding?.reopenedWeeks||[]).filter(x=>x!==wk),manual=(C.branding?.manualClosedWeeks||[]).filter(x=>x!==wk);
-        if(reopened.length!==(C.branding?.reopenedWeeks||[]).length||manual.length!==(C.branding?.manualClosedWeeks||[]).length){C.branding={...(C.branding||{}),reopenedWeeks:reopened,manualClosedWeeks:manual};try{await writeSettings(C.settings,C.branding);}catch(cleanupError){notify('La semaine est bien verrouillée côté serveur; un ancien marqueur de clôture n’a pas pu être nettoyé.','warn');}}
-        d8SyncWeekLockSnapshots();index++;draw();
+        index++;
+        try{
+          await load();
+          const reopened=(C.branding?.reopenedWeeks||[]).filter(x=>x!==wk),manual=(C.branding?.manualClosedWeeks||[]).filter(x=>x!==wk);
+          if(reopened.length!==(C.branding?.reopenedWeeks||[]).length||manual.length!==(C.branding?.manualClosedWeeks||[]).length){C.branding={...(C.branding||{}),reopenedWeeks:reopened,manualClosedWeeks:manual};try{await writeSettings(C.settings,C.branding);}catch(cleanupError){notify('La semaine est bien verrouillée côté serveur; un ancien marqueur de clôture n’a pas pu être nettoyé.','warn');}}
+        }catch(refreshError){notify('La clôture et le salaire total sont enregistrés; actualise la page pour mettre le journal à jour.','warn');}
+        draw();
       }catch(error){notify('Clôture non enregistrée : '+failure(error),'error');btn.disabled=false;btn.textContent='Réessayer';}
     };
   };
@@ -4509,12 +4516,13 @@ function d8ShowWeekLockBanner() {
   if(C.role==='admin'){
     const button=document.createElement('button');button.type='button';button.style.cssText='padding:6px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:800;cursor:pointer';
     if(lockedWeek||legacyManual){button.textContent='🔓 Rouvrir cette semaine';button.onclick=async()=>{
-      if(!confirm('Rouvrir la semaine '+fr(wk)+' ? Les opérations et calculs de paie pourront être modifiés; son instantané de paie sera supprimé et devra être confirmé à la prochaine clôture.'))return;
+      if(!confirm('Rouvrir la semaine '+fr(wk)+' ? Les opérations redeviendront modifiables. La ligne de salaire créée automatiquement sera retirée, ou la ligne préexistante restaurée; les valeurs de paie devront être confirmées à la prochaine clôture.'))return;
       try{
         C.branding={...(C.branding||{}),reopenedWeeks:[...new Set([...(C.branding?.reopenedWeeks||[]),wk])],manualClosedWeeks:(C.branding?.manualClosedWeeks||[]).filter(x=>x!==wk)};
         await writeSettings(C.settings,C.branding);
         const result=await client.rpc('d8_reopen_week',{p_agency:C.agency,p_week:wk});if(result.error)throw result.error;if(!result.data?.ok)throw new Error(result.data?.error||'Réouverture impossible.');
-        C.weekLocks=(C.weekLocks||[]).filter(r=>String(r.week).slice(0,10)!==wk);d8SyncWeekLockSnapshots();d8ShowWeekLockBanner();render();notify('Semaine rouverte.','success');
+        try{await load();}catch(refreshError){C.weekLocks=(C.weekLocks||[]).filter(r=>String(r.week).slice(0,10)!==wk);d8SyncWeekLockSnapshots();notify('La semaine est rouverte; actualise la page pour actualiser le journal.','warn');}
+        d8ShowWeekLockBanner();render();notify('Semaine rouverte.','success');
       }catch(error){notify('Réouverture impossible : '+failure(error),'error');}
     };banner.append(button);
     }else if(wk<current||wk===current){button.textContent='🔒 Clôturer les semaines passées';button.onclick=d8OpenCloseAllPastWeeks;banner.append(button);}
@@ -6595,5 +6603,6 @@ body:not(.cloud-admin) #d8SeasonFab,body:not(.cloud-admin) #d8StudioRoot,body:no
 #d8TabVisibilityStatus{font-size:11px;color:var(--ui-muted,#64748b)}
 </style>
 
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b0ad09fd963983',t:'MTc5NzQ1NTQzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b0ad09fd963983',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
