@@ -4587,8 +4587,16 @@ function getPortalCodesConfig() {
     : {};
   return {
     fiscCode: String(raw.fiscCode || ''),
-    employees: (raw.employees && typeof raw.employees === 'object') ? { ...raw.employees } : {}
+    employees: (raw.employees && typeof raw.employees === 'object') ? { ...raw.employees } : {},
+    investors: (raw.investors && typeof raw.investors === 'object') ? { ...raw.investors } : {}
   };
+}
+
+function makeInvestorCode(name, usedSet) {
+  const clean = String(name || 'INV').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+  const prefix = (clean.slice(0, 2) || 'IV').padEnd(2, 'X');
+  for (let tries=0; tries<50; tries++) { const candidate=`D8-INV-${prefix}-${randomDigits(4)}`; if(!usedSet.has(normalizePortalCode(candidate))){usedSet.add(normalizePortalCode(candidate));return candidate;} }
+  return `D8-INV-${prefix}-${Date.now().toString().slice(-4)}`;
 }
 
 function getComplianceConfig() {
@@ -4619,6 +4627,14 @@ function ensureLocalCodes() {
     } else {
       used.add(normalizePortalCode(existing));
     }
+  }
+  for (const inv of (investors || [])) {
+    if (!inv || !inv.id) continue;
+    const existing = cfg.investors[inv.id];
+    if (!existing || normalizePortalCode(existing).length < 4 || used.has(normalizePortalCode(existing))) {
+      cfg.investors[inv.id] = makeInvestorCode(inv.name, used);
+      changed = true;
+    } else used.add(normalizePortalCode(existing));
   }
   if (changed) {
     C.branding = { ...C.branding, portalCodes: cfg };
@@ -4771,12 +4787,21 @@ function buildPortalPayload() {
     }
   }
 
+  const totalInvestorPct = (investors || []).reduce((sum, iv) => sum + (+iv.pct || 0), 0);
+  const investorAccess = (investors || []).map(iv => ({
+    id:String(iv.id||''), code:codes.investors[iv.id] || '', name:iv.name || 'Investisseur', amount:+iv.amount || 0, pct:+iv.pct || 0,
+    statements:weeks.map(wk => {
+      const wkEntries=byWk[wk] || []; const c=calc(wkEntries);
+      return {week:wk,weekEnd:addDays(wk,6),shareAmount:totalInvestorPct>0?(+c.inv||0)*(+iv.pct||0)/totalInvestorPct:0,totalDividend:+c.inv||0};
+    })
+  }));
   const ledger = {
     openingBase,
     investorCapital: totalInvestCapital,
     openingTotal,
     currentBalance: running,
-    investors: (investors || []).map(iv => ({ name: iv.name || 'Investisseur', amount: +iv.amount || 0, pct: +iv.pct || 0 })),
+    investors: (investors || []).map(iv => ({ id:String(iv.id||''), name: iv.name || 'Investisseur', amount: +iv.amount || 0, pct: +iv.pct || 0 })),
+    investorAccess,
     weeks,
     rows: ledgerRows
   };
@@ -5329,6 +5354,37 @@ function renderReceiptPreviewCards(items, hostEl) {
   });
 }
 
+/* 4) RELEVÉ STRICTEMENT INDIVIDUEL D'INVESTISSEUR */
+function buildInvestorReceiptItems(inv, opts = {}) {
+  if (!inv) return [];
+  const weekFilter = opts.week || 'all';
+  const statements = (inv.statements || []).filter(s => weekFilter === 'all' || s.week === weekFilter);
+  const b = makeRowsBuilder();
+  b.add('DYNASTY 8', 'brand');
+  b.add('I M M O B I L I E R', 'center');
+  b.add('RELEVÉ PERSONNEL INVESTISSEUR', 'heading');
+  b.add(String(inv.name || 'Investisseur'), 'center');
+  b.line();
+  b.add('VOTRE PARTICIPATION', 'heading');
+  b.pair('Capital apporté', fmt(inv.amount || 0), true);
+  b.pair('Part de répartition', `${Number(inv.pct || 0).toLocaleString('fr-FR')} %`, true);
+  b.line();
+  b.add('DIVIDENDES CALCULÉS', 'heading');
+  if (!statements.length) b.add('Aucun relevé disponible pour cette période.', 'muted');
+  statements.forEach(st => {
+    b.add(`Semaine du ${fr(st.week)} au ${fr(st.weekEnd || addDays(st.week, 6))}`, 'muted');
+    b.pair('Votre part distribuée', fmt(st.shareAmount || 0), true);
+    b.gap();
+  });
+  const total = statements.reduce((sum, st) => sum + (+st.shareAmount || 0), 0);
+  b.line();
+  b.pair('TOTAL DE VOS DIVIDENDES', fmt(total), true);
+  b.line();
+  b.add('Ce relevé contient uniquement vos informations personnelles.', 'muted');
+  b.add('Les montants sont calculés selon la quote-part enregistrée par la Direction.', 'muted');
+  return [{ title:`Relevé investisseur — ${inv.name || 'Investisseur'}`, fileTag:`Dynasty8_Releve_Investisseur_${String(inv.name||'').replace(/[^a-z0-9]+/gi,'_')}`, rows:b.rows }];
+}
+
 /* ==========================================================================
    PARTIE 3 : PORTAIL FERMÉ (CONTRÔLEUR FISCAL & EMPLOYÉ INDIVIDUEL)
    Affichage en image directe (canvas reçu Dynasty 8) + imprimante #weeklyReport
@@ -5371,6 +5427,7 @@ function renderPortalUI() {
   const p = activePortalPayload;
   if (!p) return;
   const isFisc = p.role === 'fisc';
+  const isInvestor = p.role === 'investor';
   const updatedStr = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR') : 'Récent';
 
   const payrollData = isFisc ? (p.payroll || { weeks: [], employees: [], slips: [] }) : {
@@ -5381,11 +5438,13 @@ function renderPortalUI() {
   const ledgerData = p.ledger || { weeks: [], rows: [] };
   const fiscData = p.fisc || { companyName: p.company_name || 'Dynasty 8', taxRate: 10, declarations: [] };
 
-  const allWeeks = isFisc
+  const allWeeks = isInvestor
+    ? (p.investor?.statements || []).map(st => st.week).sort()
+    : isFisc
     ? Array.from(new Set([...(ledgerData.weeks || []), ...(payrollData.weeks || []), ...(fiscData.declarations || []).map(d => d.week).filter(Boolean)])).sort()
     : (payrollData.weeks || []).slice().sort();
 
-  const defaultTab = isFisc ? 'ledger' : 'payroll';
+  const defaultTab = isFisc ? 'ledger' : (isInvestor ? 'investor' : 'payroll');
   const defaultWeek = isFisc ? (allWeeks[allWeeks.length - 1] || 'ALL') : (allWeeks[allWeeks.length - 1] || 'ALL');
 
   portalRoot.innerHTML = `
@@ -5393,10 +5452,10 @@ function renderPortalUI() {
       <div class="d8p-brand">
         <div class="d8p-badge">${isFisc ? '🏛️' : '🧾'}</div>
         <div>
-          <h1>${esc(p.company_name || 'Dynasty 8 Real Estate')} — ${isFisc ? 'Portail Officiel Contrôle Fiscal' : 'Espace Personnel Fiches de Paie'}</h1>
+          <h1>${esc(p.company_name || 'Dynasty 8 Real Estate')} — ${isFisc ? 'Portail Officiel Contrôle Fiscal' : (isInvestor ? 'Espace Personnel Investisseur' : 'Espace Personnel Fiches de Paie')}</h1>
           <p>${isFisc
             ? 'Accès certifié Contrôleur Fiscal · Cahier de compte, Fiches de paie & Déclarations fiscales'
-            : `Collaborateur : ${esc(p.employee?.name || 'Employé')} · ${esc(p.employee?.role || 'Agent')} (accès strictement individuel)`
+            : (isInvestor ? `Investisseur : ${esc(p.investor?.name || 'Investisseur')} · accès strictement individuel` : `Collaborateur : ${esc(p.employee?.name || 'Employé')} · ${esc(p.employee?.role || 'Agent')} (accès strictement individuel)`)
           } · Synchro : ${esc(updatedStr)}</p>
         </div>
       </div>
@@ -5416,6 +5475,8 @@ function renderPortalUI() {
             <button type="button" data-ptab="payroll">🧾 Fiches de paie (${(payrollData.slips || []).length})</button>
             <button type="button" data-ptab="fisc">🏛️ Déclarations fiscales (${(fiscData.declarations || []).length})</button>
           </div>
+        ` : isInvestor ? `
+          <div style="font:800 14px/1.3 var(--s-font-head);color:var(--s-ink)">📈 Relevés personnels de ${esc(p.investor?.name || 'Investisseur')}</div>
         ` : `
           <div style="font:800 14px/1.3 var(--s-font-head);color:var(--s-ink)">
             🧾 Bulletins de salaire de ${esc(p.employee?.name || 'Collaborateur')} (${(payrollData.slips || []).length} période${(payrollData.slips || []).length > 1 ? 's' : ''})
@@ -5456,6 +5517,7 @@ function renderPortalUI() {
 
   function buildActiveItems() {
     const wk = weekSel ? weekSel.value : 'ALL';
+    if (curTab === 'investor') return buildInvestorReceiptItems(p.investor, {week:wk});
     if (curTab === 'ledger') {
       const q = searchInp ? searchInp.value : '';
       const rows = buildLedgerReceiptRows(ledgerData, wk, q);
@@ -5621,6 +5683,13 @@ function renderDocsDialog() {
       `).join('')
       : `<p style="font-size:12.5px;color:var(--s-muted);padding:12px 0">Aucun employé enregistré. Ajoutez vos agents dans l’onglet <strong>Équipe &amp; paie</strong> pour générer automatiquement leurs codes personnels.</p>`;
 
+    const invCards = (investors || []).length
+      ? investors.map(inv => {
+          const code = codes.investors[inv.id] || '';
+          return `<div class="d8-emp-item"><div><strong style="font-size:14px;color:var(--s-ink)">${esc(inv.name || 'Investisseur')}</strong><div style="font-size:11.5px;color:var(--s-muted)">Part ${Number(inv.pct || 0).toLocaleString('fr-FR')} % · Capital ${fmt(inv.amount || 0)} · accès limité à ses relevés et dividendes</div></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><input type="text" data-investor-code-input="${esc(inv.id)}" value="${esc(code)}" style="flex:1 1 150px;padding:7px 10px;font:800 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase"><button type="button" class="d8p-btn d8p-btn-primary" data-copy-code="${esc(code)}" data-copy-name="Code investisseur ${esc(inv.name || '')}">📋 Copier</button><button type="button" class="d8p-btn" data-regen-investor="${esc(inv.id)}" title="Créer un nouveau code et révoquer l’ancien">🔄</button></div></div>`;
+        }).join('')
+      : `<p style="font-size:12.5px;color:var(--s-muted);padding:12px 0">Aucun investisseur enregistré. Ajoutez-les dans l’onglet Investisseurs.</p>`;
+
     bodyHtml = `
       <div class="d8-code-card">
         <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px">
@@ -5657,6 +5726,10 @@ function renderDocsDialog() {
           <button type="button" class="d8p-btn" id="d8SaveAllEmpCodesBtn">💾 Enregistrer les codes modifiés</button>
         </div>
         <div class="d8-emp-grid">${empCards}</div>
+      </div>
+      <div class="d8-code-card" style="margin-bottom:0">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><div><span style="font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--s-primary)">3 · ACCÈS INVESTISSEURS</span><h3 style="margin:4px 0;font:800 17px var(--s-font-head)">📈 Codes personnels investisseurs (${(investors || []).length})</h3><p style="margin:0;font-size:12.5px;color:var(--s-muted)">Chaque investisseur ne voit que son apport et ses propres relevés de dividendes.</p></div><button type="button" class="d8p-btn" id="d8SaveInvestorCodesBtn">💾 Enregistrer les codes investisseurs</button></div>
+        <div class="d8-emp-grid">${invCards}</div>
       </div>
     `;
   } else if (docsState.tab === 'ledger') {
@@ -5846,6 +5919,27 @@ function renderDocsDialog() {
       void saveBrandingAndSync({ ...C.branding, portalCodes: nextCodes }, 'Codes employés enregistrés et synchronisés.');
     };
   }
+  const saveInvestorCodesBtn = document.getElementById('d8SaveInvestorCodesBtn');
+  if (saveInvestorCodesBtn) saveInvestorCodesBtn.onclick = () => {
+    const nextCodes = getPortalCodesConfig();
+    const seen = new Set([normalizePortalCode(nextCodes.fiscCode), ...Object.values(nextCodes.employees).map(normalizePortalCode)]);
+    for (const inp of docsDialog.querySelectorAll('[data-investor-code-input]')) {
+      const val=String(inp.value||'').trim().toUpperCase(), norm=normalizePortalCode(val);
+      if (norm.length<4) { notify('Chaque code investisseur doit comporter au moins 4 caractères.','warn'); return; }
+      if (seen.has(norm)) { notify('Deux codes identiques détectés ('+val+'). Choisissez des codes uniques.','warn'); return; }
+      seen.add(norm); nextCodes.investors[inp.dataset.investorCodeInput]=val;
+    }
+    void saveBrandingAndSync({...C.branding,portalCodes:nextCodes},'Codes investisseurs enregistrés et synchronisés.');
+  };
+  docsDialog.querySelectorAll('[data-regen-investor]').forEach(b => {
+    b.onclick = () => {
+      const id=b.dataset.regenInvestor, inv=(investors||[]).find(x=>x.id===id), nextCodes=getPortalCodesConfig();
+      const used=new Set([normalizePortalCode(nextCodes.fiscCode),...Object.values(nextCodes.employees).map(normalizePortalCode),...Object.values(nextCodes.investors).map(normalizePortalCode)]);
+      nextCodes.investors[id]=makeInvestorCode(inv?.name||'INV',used);
+      void saveBrandingAndSync({...C.branding,portalCodes:nextCodes},'Nouveau code généré pour '+(inv?.name||'l’investisseur')+'.');
+    };
+  });
+
   docsDialog.querySelectorAll('[data-regen-emp]').forEach(b => {
     b.onclick = () => {
       const empId = b.dataset.regenEmp;
@@ -6087,6 +6181,63 @@ render = function () {
   } catch (e) {}
 };
 
+// Portail fermé : deux choix visibles, sans mode public ni lecteur seul.
+const portalGateEl = document.getElementById('cloudGate');
+const gateLogin = portalGateEl.querySelector('.cloud-login');
+const gateForm = document.getElementById('cloudAuthForm');
+const gateLinks = document.getElementById('cloudAuthLinks');
+const gateTabs = document.createElement('div');
+gateTabs.className = 'd8-gate-tabs';
+gateTabs.innerHTML = '<button type="button" data-gate-tab="code">🔐 Code d’accès (Paie / FISC)</button><button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>';
+gateLogin.insertBefore(gateTabs, gateForm);
+const codePane = document.createElement('form');
+codePane.id = 'd8GateCodePane';
+codePane.innerHTML = '<label class="d8-code-input-wrap">Saisissez votre code d’accès<input id="d8PortalCodeInput" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" required minlength="4" placeholder="Ex. D8-XX-1234"></label><button type="submit" id="d8PortalCodeSubmit">Accéder à mon espace</button><p id="d8PortalCodeMessage" role="status" aria-live="polite"></p><div class="d8-gate-profiles"><div class="d8-gate-prof-card"><strong>🏛️ Contrôleur Fiscal</strong>Accès aux trois dossiers officiels.</div><div class="d8-gate-prof-card"><strong>🧾 Employé</strong>Accès à ses propres fiches de paie.</div></div>';
+gateLogin.insertBefore(codePane, gateForm);
+let activeGateTab = 'code';
+function switchGateTab(tab) {
+  activeGateTab = tab === 'admin' ? 'admin' : 'code';
+  const isCode = activeGateTab === 'code';
+  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === activeGateTab));
+  codePane.hidden = !isCode;
+  gateForm.hidden = isCode;
+  gateLinks.hidden = isCode;
+  document.getElementById('cloudAgencyOnboarding').hidden = true;
+  document.getElementById('cloudGateTitle').textContent = isCode ? 'Accédez à votre espace.' : 'Connectez-vous à votre agence.';
+  document.getElementById('cloudGateIntro').textContent = isCode ? 'Entrez le code remis par la direction Dynasty 8.' : 'Espace réservé à l’administrateur. Connectez-vous avec le compte administrateur de l’agence.';
+  gateMessage('');
+}
+gateTabs.addEventListener('click', ev => { const b=ev.target.closest('[data-gate-tab]'); if(b) switchGateTab(b.dataset.gateTab); });
+async function verifyAccessCodeOnSupabase(rawCode) {
+  const result = await client.rpc('access_portal_by_code', { p_code: String(rawCode || '').trim() });
+  const data = result && result.data;
+  if (result && result.error) throw new Error(result.error.message || 'Vérification du code impossible.');
+  if (!data || data.ok !== true) throw new Error((data && data.error) || 'Code invalide ou révoqué.');
+  return data;
+}
+async function verifyAndOpenPortalCode(rawCode, opts = {}) {
+  const msg = document.getElementById('d8PortalCodeMessage');
+  if (msg) msg.textContent = 'Vérification du code…';
+  const button = document.getElementById('d8PortalCodeSubmit');
+  if (button) button.disabled = true;
+  try {
+    const data = await verifyAccessCodeOnSupabase(rawCode);
+    const payload = { ...data, company_name:data.agencyName || 'Dynasty 8 Immo', updated_at:data.updatedAt || null };
+    if (data.role === 'employee' && data.employee) payload.employee = data.employee;
+    try { sessionStorage.setItem('d8_portal_code', String(rawCode).trim()); } catch (_) {}
+    openPortalWithPayload(payload, rawCode);
+    if (!opts.silentToast && typeof toast === 'function') toast('Code accepté. Bienvenue dans votre espace.', 'ok');
+    return true;
+  } catch (err) {
+    if (msg) msg.textContent = err.message || 'Code invalide. Vérifiez puis réessayez.';
+    return false;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+window.verifyAccessCodeOnSupabase = verifyAccessCodeOnSupabase;
+codePane.addEventListener('submit', ev => { ev.preventDefault(); void verifyAndOpenPortalCode(document.getElementById('d8PortalCodeInput').value); });
+
 showPublic = async function () {
   document.body.classList.remove('d8-public', 'd8-public-auth', 'cloud-preview', 'd8-portal-open');
   publicRoot.hidden = true;
@@ -6118,9 +6269,7 @@ showPublic = async function () {
   switchGateTab('code');
 };
 
-if (!C.ready && !C.user && currentAuthMode !== 'password') {
-  switchGateTab('code');
-}
+if (!C.ready && !C.user && currentAuthMode !== 'password') switchGateTab('code');
 
 C.openDocsDialog = openDocsDialog;
 C.syncPortalSnapshot = syncPortalSnapshot;
@@ -7605,6 +7754,6 @@ html.dark .w-8.h-8.rounded-xl.bg-amber-400{filter:drop-shadow(0 2px 12px rgba(25
 
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac2addfeca142f',t:'MTc5NzQwODE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac2addfeca142f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac5d47fb3b4ebd',t:'MTc5NzQxMDIyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac5d47fb3b4ebd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
