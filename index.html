@@ -3489,7 +3489,7 @@ function syncReadOnlyControls(){
     }
   });
 }
-function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
+function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');const publicActions=document.querySelector('.d8-actions');if(publicActions)publicActions.style.display=C.role==='public'?'none':'';window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
 async function allRecords(){const output=[];for(let offset=0;offset<100000;offset+=500){const data=assert(await client.from('records').select('*').eq('agency_id',C.agency).is('deleted_at',null).order('created_at').order('id').range(offset,offset+499));output.push(...data);if(data.length<500)return output;}throw Error('Volume supérieur à 100 000 enregistrements : une pagination serveur dédiée est nécessaire.');}
 async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}if(membership.role!=='admin')throw Error('Accès réservé à l’administrateur de l’agence.');const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={},locks=[];[rows,settings,locks]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data),client.from('week_locks').select('*').eq('agency_id',aid).then(r=>assert(r))]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));
 if(generation!==C.generation||aid!==C.agency)return;
@@ -3655,7 +3655,16 @@ const manage=document.createElement('dialog');manage.id='cloudManage';manage.cla
 function showManage(section){if(!C.ready||C.role!=='admin')return;document.getElementById('cloudIdentity').textContent=(C.user?.email||'')+' · Administrateur';document.getElementById('cloudAdminPanel').hidden=false;const b=C.branding,f=document.getElementById('cloudBrandForm');const values={headline:b.headline||document.querySelector('.d8-intro h2')?.innerText||'',description:b.description||document.querySelector('.d8-intro p')?.textContent||'',photoLabel:b.photoLabel||originalCaption.label,photoSlogan:b.photoSlogan||originalCaption.slogan,imageTitle:b.imageTitle||originalCaption.title,imageSubtitle:b.imageSubtitle||originalCaption.subtitle,zoom:b.zoom||1,x:b.x??50,y:b.y??50};f.reset();for(const [k,v]of Object.entries(values))f.elements[k].value=v;d8RenderTabVisibilityControls();void listMembers();if(section==='brand')document.getElementById('cloudBrandDetails').open=true;manage.showModal();}
 document.getElementById('d8ShowAllAppTabs').onclick=()=>void d8SaveSharedAppTabVisibility(new Set());
 document.getElementById('cloudManageClose').onclick=()=>manage.close();document.getElementById('cloudLogout').onclick=()=>void logout();document.getElementById('cloudRefreshNow').onclick=()=>void load().catch(()=>{});
-document.getElementById('cloudBrandForm').onsubmit=async e=>{e.preventDefault();try{admin();const f=new FormData(e.target),branding={...C.branding};for(const k of ['headline','description','photoLabel','photoSlogan','imageTitle','imageSubtitle'])branding[k]=String(f.get(k)||'');for(const k of ['zoom','x','y'])branding[k]=+f.get(k);await C.run(async()=>{const image=f.get('image');if(f.get('resetImage'))branding.imagePath='';else if(image?.size){if(image.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(image.type))throw Error('Image JPG, PNG ou WebP de 5 Mo maximum.');const path=C.agency+'/'+UUID()+'.'+image.type.split('/')[1];assert(await client.storage.from('agency-media').upload(path,image,{upsert:false}));branding.imagePath=path;}await writeSettings(C.settings,branding);},'Image et textes partagés mis à jour.');manage.close();}catch(error){notify(failure(error),'error');}};
+async function compressPublicBrandImage(file){
+  const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Lecture de l’image impossible.'));r.readAsDataURL(file);});
+  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Image non reconnue.'));i.src=source;});
+  const scale=Math.min(1,1400/img.naturalWidth,1000/img.naturalHeight),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));if(!blob)throw Error('Compression de l’image publique impossible.');
+  if(blob.size>500000){canvas.width=Math.max(1,Math.round(canvas.width*.82));canvas.height=Math.max(1,Math.round(canvas.height*.82));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.58));}
+  if(!blob||blob.size>500000)throw Error('Cette image est trop lourde pour la publication. Choisissez une image plus légère.');
+  return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Préparation de l’image publique impossible.'));r.readAsDataURL(blob);});
+}
+document.getElementById('cloudBrandForm').onsubmit=async e=>{e.preventDefault();try{admin();const f=new FormData(e.target),branding={...C.branding};for(const k of ['headline','description','photoLabel','photoSlogan','imageTitle','imageSubtitle'])branding[k]=String(f.get(k)||'');for(const k of ['zoom','x','y'])branding[k]=+f.get(k);await C.run(async()=>{const image=f.get('image');if(f.get('resetImage')){branding.imagePath='';delete branding.imagePublicData;}else if(image?.size){if(image.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(image.type))throw Error('Image JPG, PNG ou WebP de 5 Mo maximum.');const path=C.agency+'/'+UUID()+'.'+image.type.split('/')[1];assert(await client.storage.from('agency-media').upload(path,image,{upsert:false}));branding.imagePath=path;branding.imagePublicData=await compressPublicBrandImage(image);}await writeSettings(C.settings,branding);},'Image et textes partagés mis à jour.');manage.close();}catch(error){notify(failure(error),'error');}};
 async function listMembers(){try{admin();const data=assert(await client.rpc('list_members',{p_agency:C.agency}));document.getElementById('cloudMembers').innerHTML=data.map(m=>'<div class="cloud-list-row"><span>'+esc(m.email)+'</span><span class="cloud-badge">'+esc(m.role)+'</span></div>').join('');}catch(error){notify(failure(error),'error');}}
 document.getElementById('cloudMemberForm').onsubmit=async e=>{e.preventDefault();try{admin();const f=new FormData(e.target);await C.run(()=>client.rpc('set_member',{p_agency:C.agency,p_email:String(f.get('email')),p_role:String(f.get('role'))}).then(assert),'Accès utilisateur mis à jour.');await listMembers();}catch(error){notify(failure(error),'error');}};
 document.getElementById('cloudLoadArchives').onclick=async()=>{try{admin();const data=assert(await client.from('records').select('id,kind,payload,deleted_at').eq('agency_id',C.agency).not('deleted_at','is',null).order('deleted_at',{ascending:false}).limit(40));document.getElementById('cloudArchives').innerHTML=data.length?data.map(r=>'<div class="cloud-list-row"><span>'+esc(r.payload.name||r.payload.label||r.kind)+'</span><button type="button" data-cloud-restore="'+esc(r.id)+'">Restaurer</button></div>').join(''):'<p class="cloud-help">Aucune archive.</p>';}catch(error){notify(failure(error),'error');}};
@@ -3670,6 +3679,27 @@ function showAdminLogin(message='',error=false){
   if(back)back.hidden=false;
   locked(true);
   if(message)gateMessage(message,error);
+}
+function applyPublicDashboardPresentation(){
+  if(C.role!=='public')return;
+  const actions=document.querySelector('.d8-actions');if(actions)actions.style.display='none';
+  const heading=document.querySelector('.d8-dashboard-recent h2');if(heading)heading.textContent='Résumé des semaines publiées';
+  const desc=document.querySelector('.d8-dashboard-recent h2 + p');if(desc)desc.textContent='Montants agrégés · aucun détail d’opération';
+  const weeks=new Map();let income=0,cost=0,out=0;
+  entries.forEach(e=>{if(e.type==='out')out+=+e.amount||0;else{income+=+e.amount||0;cost+=+e.cost||0;}if(e.date){const key=monday(e.date),item=weeks.get(key)||{income:0,cost:0,out:0};if(e.type==='out')item.out+=+e.amount||0;else{item.income+=+e.amount||0;item.cost+=+e.cost||0;}weeks.set(key,item);}});
+  const result=income-cost-out, rows=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
+  const recent=document.getElementById('dashRecentList');
+  if(recent)recent.innerHTML=rows.length?rows.map(([wk,x])=>'<div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950/80 border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2.5"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200">Semaine du '+esc(fr(wk))+'</p><p class="text-[11px] text-slate-500 dark:text-slate-400">Entrées '+fmt(x.income)+' · coûts et dépenses '+fmt(x.cost+x.out)+'</p></div><span class="font-mono font-bold text-xs tabular-nums shrink-0">'+fmt(x.income-x.cost-x.out)+'</span></div>').join(''):'<div class="py-8 text-center text-xs text-slate-400">Aucun résumé financier publié pour le moment.</div>';
+  const cards=[...document.querySelectorAll('#kpisPrimary>div')];
+  const values=[[income,'Entrées agrégées','Total des encaissements publiés'],[cost+out,'Coûts et dépenses','Achats et charges regroupés · aucun détail publié'],[result,'Résultat public','Résultat hebdomadaire agrégé après FISC']];
+  cards.forEach((card,i)=>{if(!values[i])return;const ps=card.querySelectorAll('p');if(ps[0])ps[0].textContent=values[i][1];if(ps[1])ps[1].textContent=fmt(values[i][0]);if(ps[2])ps[2].textContent=values[i][2];});
+  const secondary=document.getElementById('kpisSecondary');
+  if(secondary){const items=[['Semaines publiées',String(weeks.size)],['Entrées agrégées',fmt(income)],['Coûts et dépenses',fmt(cost+out)],['Résultat agrégé',fmt(result)]];secondary.className='grid grid-cols-2 lg:grid-cols-4 gap-3';secondary.innerHTML=items.map(([label,value])=>'<div class="glass-card rounded-xl p-3.5"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">'+label+'</p><p class="font-mono font-bold text-sm sm:text-base tabular-nums mt-1">'+value+'</p></div>').join('');}
+  const controls=document.querySelector('.d8-dashboard-recent>button:last-child');if(controls)controls.hidden=true;
+  const link=document.querySelector('.d8-dashboard-recent>div button');if(link)link.hidden=true;
+  const live=document.querySelector('.curve-live');if(live)live.textContent='●  RÉSUMÉ AGRÉGÉ';
+  const caption=document.getElementById('curveCaption');if(caption)caption.textContent='Tendance financière agrégée publiée';
+  const kpi=document.querySelector('#kpisPrimary');if(kpi)kpi.setAttribute('aria-label','Indicateurs financiers agrégés publiés');
 }
 async function showPublicView(){
   if(publicViewLoading)return;
@@ -3697,12 +3727,14 @@ async function showPublicView(){
     const agencyInvestors=Array.isArray(agency.investors)?agency.investors:[];
     const agencyProperties=Array.isArray(agency.properties)?agency.properties:[];
     C.settings={...(agency.rates||{}),gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},bankInitial:+agency.bankInitial||0,hiddenAppTabs:Array.isArray(snapshot.hiddenTabs)?snapshot.hiddenTabs:undefined};
-    C.branding={};C.properties=agencyProperties;C.records=new Map();
+    // Only a whitelisted marketing bundle is returned by the public RPC. It never contains imagePath or private agency settings.
+    C.branding=snapshot.publicBranding&&typeof snapshot.publicBranding==='object'?snapshot.publicBranding:{};C.properties=agencyProperties;C.records=new Map();
     for(const [kind,rows]of [['entry',agency.entries],['agent',agencyAgents],['investor',agencyInvestors],['property',agencyProperties]]){
       for(const item of rows||[])C.records.set(String(item.id),{id:String(item.id),kind,payload:{...item}});
     }
     applyData({entries:agency.entries,agents:agencyAgents,investors:agencyInvestors,gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},rates:agency.rates||{},bankInitial:agency.bankInitial||0});
     C.ready=true;C.role='public';C.user=null;C.agency=null;readOnly=true;setRO(true);syncReadOnlyControls();render();drawProperties();
+    try{await applyBranding();const publicImage=C.branding.imagePublicData;if(typeof publicImage==='string'&&/^data:image\/(?:webp|png|jpeg);base64,/i.test(publicImage)&&publicImage.length<700000)document.querySelector('.d8-photo img').src=publicImage;}catch(e){}
 
     // Begin with the public-tab allowlist, then apply the agency-wide visibility preferences from Supabase.
     const publicTabs=['dash','ops','equipe','compta','synthese','banque','properties','docs'];
@@ -3710,7 +3742,7 @@ async function showPublicView(){
     document.querySelectorAll('#desktopNav [data-t],#mobileNav [data-t]').forEach(button=>{
       button.hidden=!allowed.has(button.dataset.t)||button.dataset.adminAccess==='1';
     });
-    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());
+    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());applyPublicDashboardPresentation();
     status('Lecture publique · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);
   }catch(error){
     if(C.user||C.role==='admin')return;
@@ -6678,6 +6710,5 @@ body:not(.cloud-admin) #d8StudioRoot,body:not(.cloud-admin) #d8PvBar{display:non
 #d8TabVisibilityStatus{font-size:11px;color:var(--ui-muted,#64748b)}
 </style>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
