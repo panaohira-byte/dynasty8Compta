@@ -6087,63 +6087,6 @@ render = function () {
   } catch (e) {}
 };
 
-// Portail fermé : deux choix visibles, sans mode public ni lecteur seul.
-const portalGateEl = document.getElementById('cloudGate');
-const gateLogin = portalGateEl.querySelector('.cloud-login');
-const gateForm = document.getElementById('cloudAuthForm');
-const gateLinks = document.getElementById('cloudAuthLinks');
-const gateTabs = document.createElement('div');
-gateTabs.className = 'd8-gate-tabs';
-gateTabs.innerHTML = '<button type="button" data-gate-tab="code">🔐 Code d’accès (Paie / FISC)</button><button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>';
-gateLogin.insertBefore(gateTabs, gateForm);
-const codePane = document.createElement('form');
-codePane.id = 'd8GateCodePane';
-codePane.innerHTML = '<label class="d8-code-input-wrap">Saisissez votre code d’accès<input id="d8PortalCodeInput" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" required minlength="4" placeholder="Ex. D8-XX-1234"></label><button type="submit" id="d8PortalCodeSubmit">Accéder à mon espace</button><p id="d8PortalCodeMessage" role="status" aria-live="polite"></p><div class="d8-gate-profiles"><div class="d8-gate-prof-card"><strong>🏛️ Contrôleur Fiscal</strong>Accès aux trois dossiers officiels.</div><div class="d8-gate-prof-card"><strong>🧾 Employé</strong>Accès à ses propres fiches de paie.</div></div>';
-gateLogin.insertBefore(codePane, gateForm);
-let activeGateTab = 'code';
-function switchGateTab(tab) {
-  activeGateTab = tab === 'admin' ? 'admin' : 'code';
-  const isCode = activeGateTab === 'code';
-  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === activeGateTab));
-  codePane.hidden = !isCode;
-  gateForm.hidden = isCode;
-  gateLinks.hidden = isCode;
-  document.getElementById('cloudAgencyOnboarding').hidden = true;
-  document.getElementById('cloudGateTitle').textContent = isCode ? 'Accédez à votre espace.' : 'Connectez-vous à votre agence.';
-  document.getElementById('cloudGateIntro').textContent = isCode ? 'Entrez le code remis par la direction Dynasty 8.' : 'Espace réservé à l’administrateur. Connectez-vous avec le compte administrateur de l’agence.';
-  gateMessage('');
-}
-gateTabs.addEventListener('click', ev => { const b=ev.target.closest('[data-gate-tab]'); if(b) switchGateTab(b.dataset.gateTab); });
-async function verifyAccessCodeOnSupabase(rawCode) {
-  const result = await client.rpc('access_portal_by_code', { p_code: String(rawCode || '').trim() });
-  const data = result && result.data;
-  if (result && result.error) throw new Error(result.error.message || 'Vérification du code impossible.');
-  if (!data || data.ok !== true) throw new Error((data && data.error) || 'Code invalide ou révoqué.');
-  return data;
-}
-async function verifyAndOpenPortalCode(rawCode, opts = {}) {
-  const msg = document.getElementById('d8PortalCodeMessage');
-  if (msg) msg.textContent = 'Vérification du code…';
-  const button = document.getElementById('d8PortalCodeSubmit');
-  if (button) button.disabled = true;
-  try {
-    const data = await verifyAccessCodeOnSupabase(rawCode);
-    const payload = { ...data, company_name:data.agencyName || 'Dynasty 8 Immo', updated_at:data.updatedAt || null };
-    if (data.role === 'employee' && data.employee) payload.employee = data.employee;
-    try { sessionStorage.setItem('d8_portal_code', String(rawCode).trim()); } catch (_) {}
-    openPortalWithPayload(payload, rawCode);
-    if (!opts.silentToast && typeof toast === 'function') toast('Code accepté. Bienvenue dans votre espace.', 'ok');
-    return true;
-  } catch (err) {
-    if (msg) msg.textContent = err.message || 'Code invalide. Vérifiez puis réessayez.';
-    return false;
-  } finally {
-    if (button) button.disabled = false;
-  }
-}
-window.verifyAccessCodeOnSupabase = verifyAccessCodeOnSupabase;
-codePane.addEventListener('submit', ev => { ev.preventDefault(); void verifyAndOpenPortalCode(document.getElementById('d8PortalCodeInput').value); });
-
 showPublic = async function () {
   document.body.classList.remove('d8-public', 'd8-public-auth', 'cloud-preview', 'd8-portal-open');
   publicRoot.hidden = true;
@@ -6175,7 +6118,9 @@ showPublic = async function () {
   switchGateTab('code');
 };
 
-if (!C.ready && !C.user && currentAuthMode !== 'password') switchGateTab('code');
+if (!C.ready && !C.user && currentAuthMode !== 'password') {
+  switchGateTab('code');
+}
 
 C.openDocsDialog = openDocsDialog;
 C.syncPortalSnapshot = syncPortalSnapshot;
@@ -7660,6 +7605,6 @@ html.dark .w-8.h-8.rounded-xl.bg-amber-400{filter:drop-shadow(0 2px 12px rgba(25
 
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac38e02ec0142f',t:'MTc5NzQwODczNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac38e02ec0142f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac2addfeca142f',t:'MTc5NzQwODE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac2addfeca142f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
