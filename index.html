@@ -534,8 +534,8 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
           </button>
 
-          <!-- Centre d'impression A4 & Codes d'accès (Cahier de compte / Paie / FISC) -->
-          <button id="d8DocsCenterBtn" type="button" title="Documents imprimables A4 (Cahier de compte, Fiches de paie, Déclarations FISC) & Codes d'accès"
+          <!-- Centre d'impression reçu & Codes d'accès (Cahier de compte / Paie / FISC) -->
+          <button id="d8DocsCenterBtn" type="button" title="Reçus image directe (Cahier de compte, Fiches de paie, Déclarations FISC) & Codes d'accès"
                   style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;font:700 11px Inter,system-ui;cursor:pointer;white-space:nowrap;border:1px solid color-mix(in srgb,var(--s-primary) 45%,var(--border-subtle));background:color-mix(in srgb,var(--s-primary) 14%,transparent);color:var(--s-ink)">
             <span aria-hidden="true" style="font-size:13px;line-height:1">🖨️</span>
             <span class="wr-long">Documents &amp; Codes</span>
@@ -3247,12 +3247,12 @@ details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);
 if(bank.length){add('BANQUE · HORS RÉSULTAT','heading');details(bank);line();}
 add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats de maison et la tenue de compte affectent le solde bancaire, mais pas le bénéfice opérationnel : le prix d’achat de la maison est déduit au moment de la revente.','muted');add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
 return renderRows(rows);}
-function renderRows(rows){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
+function renderRows(rows,updatePageRule=true){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
 function wrap(value,width,size){measure.font=`${size}px "Courier New",monospace`;let result=[],line='';for(let word of String(value).replace(/\s+/g,' ').split(' ')){while(measure.measureText(word).width>width){if(line){result.push(line);line='';}let n=1;while(n<word.length&&measure.measureText(word.slice(0,n+1)).width<=width)n++;result.push(word.slice(0,n));word=word.slice(n);}if(measure.measureText(line+' '+word).width>width&&line){result.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)result.push(line);return result;}
-for(const r of rows){if(r.kind==='gap'){y+=13;continue;}if(r.kind==='rule'){layout.push({...r,y:y+10});y+=36;continue;}if(r.kind==='pair'||r.kind==='boldpair'){const bold=r.kind==='boldpair',size=bold?22:20;const valueLines=wrap(r.value,235,size),labels=wrap(r.label,300,size);layout.push({...r,y,size,labels,valueLines});y+=Math.max(labels.length,valueLines.length)*(size+8)+9;continue;}const size=r.kind==='brand'?48:r.kind==='heading'?23:r.kind==='muted'?18:20;const lines=wrap(r.text,548,size);if(r.kind==='heading')y+=17;layout.push({...r,y,size,lines});y+=lines.length*(size+9)+9;}
-canvas.height=Math.ceil(y+65);const c=canvas.getContext('2d');c.fillStyle='#fffdf6';c.fillRect(0,0,640,canvas.height);c.fillStyle='#26231e';for(const r of layout){if(r.kind==='rule'){c.strokeStyle='#8a8478';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(42,r.y);c.lineTo(598,r.y);c.stroke();c.setLineDash([]);continue;}c.textBaseline='top';if(r.labels){c.font=`${r.kind==='boldpair'?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign='left';r.labels.forEach((v,i)=>c.fillText(v,44,r.y+i*(r.size+8)));c.textAlign='right';r.valueLines.forEach((v,i)=>c.fillText(v,596,r.y+i*(r.size+8)));c.textAlign='left';continue;}const center=['center','brand','heading'].includes(r.kind);c.fillStyle=r.kind==='muted'?'#686259':'#26231e';c.font=`${['brand','heading'].includes(r.kind)?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign=center?'center':'left';r.lines.forEach((v,i)=>c.fillText(v,center?320:44,r.y+i*(r.size+9)));c.textAlign='left';c.fillStyle='#26231e';}
+for(const r of rows){if(r.kind==='stamp'||r.kind==='stamp_warn'){const title=wrap(r.title,500,18),sub=wrap(r.sub||'',500,15);const h=22+title.length*23+sub.length*20;layout.push({...r,y,h,titleLines:title,subLines:sub});y+=h+18;continue;}if(r.kind==='gap'){y+=13;continue;}if(r.kind==='rule'){layout.push({...r,y:y+10});y+=36;continue;}if(r.kind==='pair'||r.kind==='boldpair'){const bold=r.kind==='boldpair',size=bold?22:20;const valueLines=wrap(r.value,235,size),labels=wrap(r.label,300,size);layout.push({...r,y,size,labels,valueLines});y+=Math.max(labels.length,valueLines.length)*(size+8)+9;continue;}const size=r.kind==='brand'?48:r.kind==='heading'?23:r.kind==='muted'?18:20;const lines=wrap(r.text,548,size);if(r.kind==='heading')y+=17;layout.push({...r,y,size,lines});y+=lines.length*(size+9)+9;}
+canvas.height=Math.ceil(y+65);const c=canvas.getContext('2d');c.fillStyle='#fffdf6';c.fillRect(0,0,640,canvas.height);c.fillStyle='#26231e';for(const r of layout){if(r.kind==='rule'){c.strokeStyle='#8a8478';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(42,r.y);c.lineTo(598,r.y);c.stroke();c.setLineDash([]);continue;}if(r.kind==='stamp'||r.kind==='stamp_warn'){const ok=r.kind==='stamp';c.fillStyle=ok?'#ecfdf5':'#fffbeb';c.strokeStyle=ok?'#059669':'#d97706';c.lineWidth=3;c.beginPath();c.roundRect(38,r.y,564,r.h,8);c.fill();c.stroke();c.fillStyle=ok?'#065f46':'#92400e';c.font='bold 18px "Courier New",monospace';c.textAlign='center';let sy=r.y+12;r.titleLines.forEach(v=>{c.fillText(v,320,sy);sy+=23;});c.font='15px "Courier New",monospace';r.subLines.forEach(v=>{c.fillText(v,320,sy);sy+=20;});c.textAlign='left';c.fillStyle='#26231e';continue;}c.textBaseline='top';if(r.labels){c.font=`${r.kind==='boldpair'?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign='left';r.labels.forEach((v,i)=>c.fillText(v,44,r.y+i*(r.size+8)));c.textAlign='right';r.valueLines.forEach((v,i)=>c.fillText(v,596,r.y+i*(r.size+8)));c.textAlign='left';continue;}const center=['center','brand','heading'].includes(r.kind);c.fillStyle=r.kind==='muted'?'#686259':'#26231e';c.font=`${['brand','heading'].includes(r.kind)?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign=center?'center':'left';r.lines.forEach((v,i)=>c.fillText(v,center?320:44,r.y+i*(r.size+9)));c.textAlign='left';c.fillStyle='#26231e';}
 // The physical print size matches an 80 mm receipt roll.
-let st=document.getElementById('receiptPrintSize');if(!st){st=document.createElement('style');st.id='receiptPrintSize';document.head.append(st);}const mm=(canvas.height/640*80).toFixed(2);st.textContent=`@page{size:80mm ${mm}mm;margin:0}@media print{body.wr-printing .receipt-reveal,body.wr-printing .receipt-paper,body.wr-printing .receipt-paper canvas{width:80mm!important;height:${mm}mm!important;max-height:none!important;overflow:visible!important}body.wr-printing #wrPages{max-height:none!important;overflow:visible!important}}`;return canvas;}
+if(updatePageRule){let st=document.getElementById('receiptPrintSize');if(!st){st=document.createElement('style');st.id='receiptPrintSize';document.head.append(st);}const mm=(canvas.height/640*80).toFixed(2);st.textContent=`@page{size:80mm ${mm}mm;margin:0}@media print{body.wr-printing .receipt-reveal,body.wr-printing .receipt-paper,body.wr-printing .receipt-paper canvas{width:80mm!important;height:${mm}mm!important;max-height:none!important;overflow:visible!important}body.wr-printing #wrPages{max-height:none!important;overflow:visible!important}}`;}return canvas;}
 /* --- Relevé pour les visiteurs : construit à partir du document publié --- */
 function publicDocSafe(){try{return window.Cloud&&window.Cloud.publicDocument||null;}catch(e){return null;}}
 function publicWeekIsoSafe(){try{return (window.Cloud&&window.Cloud.publicWeek)||'';}catch(e){return '';}}
@@ -3346,10 +3346,10 @@ function generatePublic(){
   return renderRows(rows);
 }
 function isPublicViewer(){return document.body.classList.contains('d8-public')||document.body.classList.contains('cloud-preview')||document.body.classList.contains('d8-public-auth');}
-function open(){focus=document.activeElement;cancelAnimationFrame(raf);ticket=isPublicViewer()?generatePublic():generateAdmin();pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);printBtn.hidden=true;exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
+function open(rowsArg,filename){focus=document.activeElement;cancelAnimationFrame(raf);ticket=Array.isArray(rowsArg)?renderRows(rowsArg):isPublicViewer()?generatePublic():generateAdmin();if(Array.isArray(rowsArg))snap={week:(filename||'Dynasty8_Recu').replace(/\.png$/i,'')};pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);printBtn.hidden=true;exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
 let done=false;finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);reveal.style.height=paper.getBoundingClientRect().height+'px';printer.classList.remove('is-printing');reveal.classList.add('receipt-ready');printBtn.hidden=false;exportBtn.hidden=false;skip.remove();if(isPublicViewer()){try{reveal.scrollTop=0;pages.scrollTop=0;}catch(e){}}status.textContent='Reçu prêt · Choisissez Imprimer / PDF ou Exporter en PNG.';};skip.onclick=finish;
 printer.classList.add('is-printing');let start=performance.now(),duration=reduced()?0:Math.min(9500,Math.max(3500,ticket.height*1.25));function step(now){let fraction=duration?Math.min(1,(now-start)/duration):1;const fed=paper.getBoundingClientRect().height*fraction;reveal.style.height=fed+'px';reveal.scrollTop=Math.max(0,fed-reveal.clientHeight);if(fraction<1)raf=requestAnimationFrame(step);else finish();}raf=requestAnimationFrame(step);}
-document.getElementById('wrOpen').onclick=open;window.d8OpenReceipt=open;window.d8GeneratePublic=generatePublic;document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});printBtn.onclick=()=>{document.body.classList.add('wr-printing');try{window.print();}catch(e){status.textContent='Ouvrez le HTML dans votre navigateur pour imprimer.';}finally{document.body.classList.remove('wr-printing');}};exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image. Essayez l’impression PDF.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu exporté en image PNG.';},'image/png');};
+document.getElementById('wrOpen').onclick=open;window.d8OpenReceipt=open;window.d8GeneratePublic=generatePublic;window.d8RenderReceiptRows=renderRows;window.d8OpenReceiptRows=(rows,filename)=>open(rows,filename);window.d8ExportReceiptPng=(rows,filename)=>{const c=renderRows(rows,false);c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(filename||'Dynasty8_Recu.png').replace(/\.png$/i,'')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');};document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});printBtn.onclick=()=>{document.body.classList.add('wr-printing');try{window.print();}catch(e){status.textContent='Ouvrez le HTML dans votre navigateur pour imprimer.';}finally{document.body.classList.remove('wr-printing');}};exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image. Essayez l’impression PDF.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu exporté en image PNG.';},'image/png');};
 })();
 </script><script>(()=>{
 const modal=document.getElementById('weeklyReport');let tearing=false,replay=false,timer;
@@ -4467,7 +4467,7 @@ function decorateEyes(){document.querySelectorAll('.d8-eye').forEach(e=>e.remove
 const renderWithEyes=render;render=function(){renderWithEyes();try{decorateEyes();}catch{}};
 try{decorateEyes();}catch{}
 /* ============================================================================
-   DYNASTY 8 IMMO — PORTAIL SÉCURISÉ PAR CODES (FISC / EMPLOYÉS) & IMPRESSION A4
+   DYNASTY 8 IMMO — PORTAIL SÉCURISÉ PAR CODES (FISC / EMPLOYÉS) & IMPRESSION DIRECTE PNG / REÇU 80 MM
    ============================================================================ */
 const portalStyle = document.createElement('style');
 portalStyle.id = 'd8-portal-print-css';
@@ -4500,7 +4500,15 @@ html body #cloudGate #d8PortalCodeSubmit,html body #cloudGate #cloudAuthSubmit{w
 
 /* --- Portail externe dédié (Contrôle Fiscal & Salarié) --- */
 body.d8-portal-open{overflow-x:hidden}
-body.d8-portal-open > :not(#d8PortalRoot):not(#d8PrintStage):not(#toastContainer):not(#d8SeasonDecor):not(style):not(script){display:none!important}
+body.d8-portal-open:not(.wr-printing) > :not(#d8PortalRoot):not(#weeklyReport):not(#toastContainer):not(#d8SeasonDecor):not(style):not(script){display:none!important}
+body.d8-portal-open > #weeklyReport[open]{display:block!important;visibility:visible!important}
+html body.ro #weeklyReport button:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;pointer-events:auto!important;opacity:1!important}
+.d8-sheets-wrap{display:flex;flex-direction:column;gap:24px;align-items:center;width:100%}
+.d8-receipt-card{width:100%;max-width:680px;border-radius:16px;background:var(--s-surface);border:1px solid var(--s-border);padding:16px;box-shadow:var(--s-shadow)}
+.d8-receipt-card-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;margin-bottom:14px;border-bottom:1px solid var(--s-border)}
+.d8-receipt-card-bar strong{font:800 14px/1.3 var(--s-font-head);color:var(--s-ink)}
+.d8-receipt-img-wrap{display:flex;justify-content:center;background:radial-gradient(ellipse at top,#323634,#1f2221);padding:22px 14px;border-radius:12px}
+.d8-direct-receipt-img{display:block;width:100%;max-width:520px;height:auto;border-radius:3px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 #d8PortalRoot{min-height:100vh;width:100%;position:relative;z-index:10;color:var(--s-ink);font-family:var(--s-font-body)}
 #d8PortalRoot[hidden]{display:none!important}
 .d8p-header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--s-surface) 90%,transparent);border-bottom:1px solid var(--s-border);padding:14px 24px}
@@ -4521,7 +4529,7 @@ body.d8-portal-open > :not(#d8PortalRoot):not(#d8PrintStage):not(#toastContainer
 .d8p-controls-group{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 .d8p-controls select,.d8p-controls input[type="search"],.d8p-controls input[type="text"],.d8p-controls input[type="date"]{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:600}
 
-/* --- Modale Admin : Centre d'Impression A4 & Codes d'accès --- */
+/* --- Modale Admin : Centre d'impression reçu & Codes d'accès --- */
 #d8DocsDialog{width:min(1180px,96vw);max-height:93vh;padding:0!important;border-radius:20px!important;border:1px solid var(--s-border)!important;background:var(--s-bg)!important;color:var(--s-ink)!important;box-shadow:0 30px 90px rgba(0,0,0,.55)!important;overflow:hidden}
 #d8DocsDialog::backdrop{background:rgba(6,10,9,.62);backdrop-filter:blur(6px)}
 .d8d-shell{display:flex;flex-direction:column;max-height:93vh}
@@ -4540,109 +4548,13 @@ html.dark .d8-badge-ok{color:#6ee7b7}
 .d8-badge-wait{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);color:#b45309;font:700 11px/1.2 Inter,system-ui,sans-serif}
 html.dark .d8-badge-wait{color:#fcd34d}
 
-/* --- Feuille A4 officielle (aperçu écran fidèle + impression papier blanche) --- */
-.d8-sheets-wrap{display:flex;flex-direction:column;gap:24px;align-items:center}
-.d8-a4-sheet{width:100%;max-width:860px;background:#ffffff!important;color:#0f172a!important;border:1px solid #cbd5e1;border-radius:12px;padding:34px 38px;box-shadow:0 16px 42px rgba(15,23,42,.12);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.45;box-sizing:border-box}
-.d8-a4-sheet *{color:inherit;box-sizing:border-box}
-.d8-a4-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:18px;border-bottom:2.5px solid #0f172a;margin-bottom:20px}
-.d8-a4-brand{display:flex;align-items:flex-start;gap:13px}
-.d8-a4-mark{width:44px;height:44px;border-radius:10px;background:#0f4c42!important;color:#ffffff!important;display:grid;place-items:center;font:900 16px Inter,sans-serif;letter-spacing:.05em;flex-shrink:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-brand h2{margin:0;font:900 19px/1.18 Georgia,serif!important;color:#0f172a!important;letter-spacing:-.01em}
-.d8-a4-brand .d8-a4-sub{margin:3px 0 0;font:700 10.5px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#0f6154!important}
-.d8-a4-brand .d8-a4-desc{margin:4px 0 0;font-size:11.5px;color:#475569!important}
-.d8-a4-meta{text-align:right;font-size:11.5px;color:#334155!important;flex-shrink:0}
-.d8-a4-meta strong{display:block;font-size:13px;color:#0f172a!important;margin-bottom:2px}
-.d8-a4-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.d8-a4-kpi{padding:11px 13px;border-radius:8px;background:#f8fafc!important;border:1px solid #cbd5e1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-kpi span{display:block;font:700 9.5px/1.25 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#64748b!important}
-.d8-a4-kpi strong{display:block;margin-top:4px;font:800 15.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#0f172a!important;font-variant-numeric:tabular-nums}
-.d8-a4-kpi small{display:block;margin-top:3px;font-size:10px;color:#64748b!important}
-.d8-a4-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-.d8-a4-box{padding:13px 15px;border-radius:8px;border:1px solid #cbd5e1!important;background:#f8fafc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-box h4{margin:0 0 7px;font:800 10px/1.2 Inter,sans-serif!important;text-transform:uppercase;letter-spacing:.11em;color:#475569!important}
-.d8-a4-box p{margin:3px 0;font-size:12px;color:#1e293b!important}
-.d8-a4-section-title{margin:18px 0 8px;font:800 11.5px/1.3 Inter,sans-serif!important;text-transform:uppercase;letter-spacing:.09em;color:#0f4c42!important;border-bottom:1px solid #e2e8f0;padding-bottom:5px}
-.d8-a4-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px}
-.d8-a4-table th{background:#f1f5f9!important;color:#334155!important;font:800 9.5px/1.25 Inter,sans-serif!important;text-transform:uppercase;letter-spacing:.07em;padding:8px 9px;border-top:1px solid #cbd5e1!important;border-bottom:1.5px solid #94a3b8!important;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-table td{padding:7.5px 9px;border-bottom:1px solid #e2e8f0!important;color:#1e293b!important;vertical-align:top}
-.d8-a4-table tfoot td{background:#f8fafc!important;font-weight:800!important;border-top:2px solid #0f172a!important;border-bottom:2px solid #0f172a!important;padding:9px!important;color:#0f172a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-num{text-align:right!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-variant-numeric:tabular-nums;white-space:nowrap}
-.d8-a4-pos{color:#047857!important;font-weight:700}
-.d8-a4-neg{color:#b91c1c!important;font-weight:700}
-.d8-a4-subrow td{background:#fcfcfd!important;color:#475569!important;font-size:10.5px;padding-top:5px;padding-bottom:5px}
-.d8-a4-netbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border-radius:10px;background:#0f4c42!important;color:#ffffff!important;margin:16px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-netbar *{color:#ffffff!important}
-.d8-a4-netbar .d8-net-lbl{font:800 11px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;opacity:.9}
-.d8-a4-netbar .d8-net-val{font:900 24px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
-.d8-a4-stamp-row{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:space-between;gap:14px;margin-top:18px;padding-top:14px;border-top:1px dashed #cbd5e1}
-.d8-a4-stamp{padding:10px 15px;border-radius:8px;border:2px solid #059669!important;background:#ecfdf5!important;color:#065f46!important;display:inline-flex;flex-direction:column;gap:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d8-a4-stamp.pending{border-color:#d97706!important;background:#fffbeb!important;color:#92400e!important}
-.d8-a4-stamp strong{font:900 11.5px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:inherit!important}
-.d8-a4-stamp span{font-size:10.5px;color:inherit!important}
-.d8-a4-sign{font-size:10.5px;color:#475569!important;text-align:right;min-width:200px}
-.d8-a4-sign strong{display:block;color:#0f172a!important;margin-bottom:22px}
-@media(max-width:720px){
-  .d8-a4-sheet{padding:18px 14px}
-  .d8-a4-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .d8-a4-2col{grid-template-columns:1fr}
-  .d8-a4-head{flex-direction:column}
-  .d8-a4-meta{text-align:left}
-}
-
-/* --- Scène d'impression dédiée A4 --- */
-#d8PrintStage{display:none}
-@media print{
-  html:has(body.d8-doc-printing),body.d8-doc-printing{background:#ffffff!important;background-image:none!important;color:#0f172a!important;margin:0!important;padding:0!important;overflow:visible!important}
-  body.d8-doc-printing > :not(#d8PrintStage){display:none!important}
-  body.d8-doc-printing > #d8PrintStage{display:block!important;visibility:visible!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:#ffffff!important}
-  body.d8-doc-printing > #d8PrintStage *{visibility:visible!important}
-  body.d8-doc-printing .d8-a4-sheet{max-width:none!important;width:100%!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;page-break-after:always;break-after:page}
-  body.d8-doc-printing .d8-a4-sheet:last-child{page-break-after:auto;break-after:auto}
-  body.d8-doc-printing .d8-a4-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-  body.d8-doc-printing .d8-a4-2col{grid-template-columns:1fr 1fr!important}
-  body.d8-doc-printing .d8-a4-head{flex-direction:row!important}
-  body.d8-doc-printing .d8-a4-meta{text-align:right!important}
-  body.d8-doc-printing tr,body.d8-doc-printing .d8-a4-netbar,body.d8-doc-printing .d8-a4-stamp-row,body.d8-doc-printing .d8-a4-2col{page-break-inside:avoid;break-inside:avoid}
-}
 `;
 document.head.append(portalStyle);
-
-const printStage = document.createElement('div');
-printStage.id = 'd8PrintStage';
-document.body.append(printStage);
 
 const portalRoot = document.createElement('div');
 portalRoot.id = 'd8PortalRoot';
 portalRoot.hidden = true;
 document.body.append(portalRoot);
-
-/* --- Impression A4 propre (admin comme portail externe) --- */
-function triggerA4Print(sheetsHtml, docTitle) {
-  if (!sheetsHtml) return;
-  let pageRule = document.getElementById('d8DynamicPageRule');
-  if (!pageRule) {
-    pageRule = document.createElement('style');
-    pageRule.id = 'd8DynamicPageRule';
-    document.head.append(pageRule);
-  }
-  pageRule.textContent = '@page { size: A4 portrait; margin: 11mm 12mm; }';
-  printStage.innerHTML = sheetsHtml;
-  const oldTitle = document.title;
-  if (docTitle) document.title = docTitle;
-  document.body.classList.add('d8-doc-printing');
-  const cleanup = () => {
-    document.body.classList.remove('d8-doc-printing');
-    printStage.innerHTML = '';
-    if (pageRule) pageRule.textContent = '';
-    document.title = oldTitle;
-    window.removeEventListener('afterprint', cleanup);
-  };
-  window.addEventListener('afterprint', cleanup);
-  setTimeout(() => {
-    window.print();
-    setTimeout(cleanup, 1200);
-  }, 60);
-}
 
 /* --- Gestion des codes d'accès (1 code FISC + 1 code par employé) --- */
 function normalizePortalCode(raw) {
@@ -5059,7 +4971,6 @@ function schedulePortalSync(delay = 700) {
   portalSyncTimer = setTimeout(() => { void syncPortalSnapshot({ quiet: true }); }, delay);
 }
 
-/* --- MOTEUR DE RENDU DES FEUILLES A4 OFFICIELLES (commun Admin & Portail) --- */
 function fmtDateTimeFr(isoStr) {
   if (!isoStr) return fr(iso(new Date()));
   try {
@@ -5069,7 +4980,24 @@ function fmtDateTimeFr(isoStr) {
   } catch (e) { return String(isoStr); }
 }
 
-function renderLedgerSheetHTML(ledger, opts = {}) {
+/* ============================================================================
+   GÉNÉRATEURS DE REÇUS EN IMAGE DIRECTE (MÊME MOTEUR QUE L'ANCIEN #weeklyReport)
+   ============================================================================ */
+function makeRowsBuilder() {
+  const rows = [];
+  return {
+    rows,
+    add: (text = '', kind = 'text') => rows.push({ text: String(text), kind }),
+    line: () => rows.push({ text: '', kind: 'rule' }),
+    gap: () => rows.push({ text: '', kind: 'gap' }),
+    pair: (label, value, bold = false) => rows.push({ label: String(label), value: String(value), kind: bold ? 'boldpair' : 'pair' }),
+    stamp: (title, sub, ok = true) => rows.push({ title: String(title), sub: String(sub || ''), kind: ok ? 'stamp' : 'stamp_warn' })
+  };
+}
+
+/* 1) CAHIER DE COMPTE DE L'ENTREPRISE -> rows image directe */
+function buildLedgerReceiptRows(ledger, opts = {}) {
+  const b = makeRowsBuilder();
   const wkFilter = opts.week || 'all';
   const typeFilter = opts.type || 'all';
   const q = String(opts.search || '').trim().toLowerCase();
@@ -5098,808 +5026,508 @@ function renderLedgerSheetHTML(ledger, opts = {}) {
 
   const periodLabel = wkFilter === 'all'
     ? (ledger.weeks && ledger.weeks.length
-        ? `Exercice complet · du ${fr(ledger.weeks[0])} au ${fr(addDays(ledger.weeks[ledger.weeks.length - 1], 6))}`
-        : 'Intégralité des écritures')
-    : `Semaine du ${fr(wkFilter)} au ${fr(addDays(wkFilter, 6))}`;
+        ? `DU ${fr(ledger.weeks[0])} AU ${fr(addDays(ledger.weeks[ledger.weeks.length - 1], 6))}`
+        : 'INTÉGRALITÉ DES ÉCRITURES')
+    : `DU ${fr(wkFilter)} AU ${fr(addDays(wkFilter, 6))}`;
 
-  let rowsHtml = '';
+  b.add('DYNASTY 8', 'brand');
+  b.add('I M M O B I L I E R', 'center');
+  b.add('CAHIER DE COMPTE ENTREPRISE', 'heading');
+  b.add(periodLabel, 'center');
+  b.line();
+
+  b.add('SYNTHÈSE DU COMPTE', 'heading');
+  b.pair('Solde d’ouverture', fmt(opening), true);
+  if (wkFilter === 'all' && (+ledger.investorCapital || 0) > 0) {
+    b.pair('  dont capital initial', fmt(ledger.openingBase || 0));
+    b.pair('  dont apports invest.', fmt(ledger.investorCapital || 0));
+  }
+  b.pair('Total entrées (+)', '+' + fmt(totalIn), true);
+  b.pair('Total sorties (−)', '−' + fmt(totalOut), true);
+  b.line();
+  b.pair('SOLDE DE CLÔTURE', fmt(closing), true);
+  b.line();
+
+  b.add(`ENTRÉES & SORTIES (${periodRows.length})`, 'heading');
   if (!periodRows.length) {
-    rowsHtml = `<tr><td colspan="6" style="text-align:center;padding:22px;color:#64748b">Aucune entrée ou sortie enregistrée sur cette période.</td></tr>`;
+    b.add('Aucune opération enregistrée sur cette période.', 'muted');
   } else {
     periodRows.forEach(r => {
-      rowsHtml += `<tr>
-        <td style="white-space:nowrap;font-family:ui-monospace,monospace;font-size:11px">${esc(fr(r.date))}</td>
-        <td style="white-space:nowrap"><strong style="font-size:11px">${esc(r.cat)}</strong></td>
-        <td>
-          <div style="font-weight:700;color:#0f172a">${esc(r.label)}</div>
-          ${r.detail ? `<div style="font-size:10.5px;color:#64748b">${esc(r.detail)}</div>` : ''}
-        </td>
-        <td class="d8-a4-num ${r.inAmt > 0 ? 'd8-a4-pos' : ''}">${r.inAmt > 0 ? '+' + fmt(r.inAmt) : '—'}</td>
-        <td class="d8-a4-num ${r.outAmt > 0 ? 'd8-a4-neg' : ''}">${r.outAmt > 0 ? '−' + fmt(r.outAmt) : '—'}</td>
-        <td class="d8-a4-num" style="font-weight:800">${fmt(r.balanceAfter)}</td>
-      </tr>`;
+      b.add(`${fr(r.date)} · ${r.cat}`, 'muted');
+      b.add(r.label);
+      if (r.detail) b.add(r.detail, 'muted');
+      if (r.inAmt > 0) {
+        b.pair('Entrée (+)', '+' + fmt(r.inAmt), true);
+      } else {
+        b.pair('Sortie (−)', '−' + fmt(r.outAmt), true);
+      }
+      b.pair('  Solde progressif', fmt(r.balanceAfter));
+      b.gap();
     });
   }
 
-  return `<article class="d8-a4-sheet">
-    <div class="d8-a4-head">
-      <div class="d8-a4-brand">
-        <div class="d8-a4-mark">D8</div>
-        <div>
-          <p class="d8-a4-sub">DYNASTY 8 IMMO · COMPTABILITÉ GÉNÉRALE</p>
-          <h2>📒 Cahier de Compte de l’Entreprise</h2>
-          <p class="d8-a4-desc">Registre chronologique intégral des entrées et sorties d’argent, tenu à jour.</p>
-        </div>
-      </div>
-      <div class="d8-a4-meta">
-        <strong>${esc(periodLabel)}</strong>
-        <div>Réf. : CDC-D8-${esc((wkFilter === 'all' ? 'GLOBAL' : wkFilter.replace(/-/g, '')))}</div>
-        <div>Édité le ${esc(fr(iso(new Date())))}</div>
-      </div>
-    </div>
-
-    <div class="d8-a4-kpis">
-      <div class="d8-a4-kpi">
-        <span>Solde d’ouverture</span>
-        <strong>${fmt(opening)}</strong>
-        <small>${wkFilter === 'all' ? `Base ${fmt(ledger.openingBase || 0)} + Capital ${fmt(ledger.investorCapital || 0)}` : 'Report début de semaine'}</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Total Entrées (+)</span>
-        <strong class="d8-a4-pos">+${fmt(totalIn)}</strong>
-        <small>${periodRows.filter(r => r.inAmt > 0).length} encaissement(s)</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Total Sorties (−)</span>
-        <strong class="d8-a4-neg">−${fmt(totalOut)}</strong>
-        <small>${periodRows.filter(r => r.outAmt > 0).length} décaissement(s)</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Solde de Clôture</span>
-        <strong>${fmt(closing)}</strong>
-        <small>Équilibre certifié</small>
-      </div>
-    </div>
-
-    <h3 class="d8-a4-section-title">Journal détaillé des mouvements (${periodRows.length} écriture${periodRows.length > 1 ? 's' : ''})</h3>
-    <table class="d8-a4-table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Catégorie</th>
-          <th>Libellé &amp; Justification</th>
-          <th style="text-align:right">Entrée (+)</th>
-          <th style="text-align:right">Sortie (−)</th>
-          <th style="text-align:right">Solde progressif</th>
-        </tr>
-      </thead>
-      <tbody>${rowsHtml}</tbody>
-      <tfoot>
-        <tr>
-          <td colspan="3">TOTAUX DE LA PÉRIODE (${esc(periodLabel)})</td>
-          <td class="d8-a4-num d8-a4-pos">+${fmt(totalIn)}</td>
-          <td class="d8-a4-num d8-a4-neg">−${fmt(totalOut)}</td>
-          <td class="d8-a4-num">${fmt(closing)}</td>
-        </tr>
-      </tfoot>
-    </table>
-
-    <div class="d8-a4-stamp-row">
-      <div class="d8-a4-stamp">
-        <strong>✓ CAHIER DE COMPTE TENU À JOUR &amp; CONFORME</strong>
-        <span>Toutes les entrées et sorties enregistrées · Solde vérifié : ${fmt(closing)}</span>
-      </div>
-      <div class="d8-a4-sign">
-        <strong>Visa de la Direction — Dynasty 8 Immo</strong>
-        <span>Document comptable officiel certifié sincère</span>
-      </div>
-    </div>
-  </article>`;
+  b.line();
+  b.stamp(
+    '✓ CAHIER DE COMPTE TENU À JOUR',
+    `Toutes les entrées/sorties à jour · Solde : ${fmt(closing)}`,
+    true
+  );
+  b.line();
+  b.add('Édité le ' + new Date().toLocaleString('fr-FR'), 'center');
+  b.add('Document comptable officiel · Dynasty 8 Immo', 'center');
+  return b.rows;
 }
 
-function renderSinglePayslipSheetHTML(emp, slip, agencyName = 'DYNASTY 8 IMMO') {
-  const salesRows = (slip.sales && slip.sales.length)
-    ? slip.sales.map(s => `<tr class="d8-a4-subrow">
-        <td style="padding-left:22px">↳ ${esc(fr(s.date))} · Vente : <strong>${esc(s.label)}</strong> (Prix ${fmt(s.salePrice)} − Coût ${fmt(s.costPrice)})</td>
-        <td class="d8-a4-num">Marge ${fmt(s.margin)}</td>
-        <td class="d8-a4-num">${esc(String(s.pct))} %</td>
-        <td class="d8-a4-num">${fmt(s.comm)}</td>
-      </tr>`).join('')
-    : `<tr class="d8-a4-subrow">
-        <td colspan="3" style="padding-left:22px">↳ Aucune vente commissionnée sur cette période</td>
-        <td class="d8-a4-num">0 $</td>
-      </tr>`;
+/* 2) FICHE DE PAIE INDIVIDUELLE -> rows image directe */
+function appendSinglePayslipRows(b, emp, slip) {
+  b.add('DYNASTY 8', 'brand');
+  b.add('I M M O B I L I E R', 'center');
+  b.add('FICHE DE PAIE EMPLOYÉ', 'heading');
+  b.add(`DU ${fr(slip.week)} AU ${fr(slip.weekEnd)}`, 'center');
+  b.line();
 
-  const refCode = `PAIE-${String(slip.week || '').replace(/-/g, '')}-${String(emp.id || 'EMP').slice(0, 5).toUpperCase()}`;
+  b.add('SALARIÉ BÉNÉFICIAIRE', 'heading');
+  b.pair('Employé', emp.name, true);
+  b.pair('Grade', `Grade ${slip.grade} (${slip.pct}% comm.)`);
+  b.pair('Téléphone', emp.phone || 'Non renseigné');
+  b.pair('RIB / Compte', emp.rib || 'Non renseigné');
+  b.line();
 
-  return `<article class="d8-a4-sheet">
-    <div class="d8-a4-head">
-      <div class="d8-a4-brand">
-        <div class="d8-a4-mark">D8</div>
-        <div>
-          <p class="d8-a4-sub">${esc(agencyName)} · RESSOURCES HUMAINES &amp; PAIE</p>
-          <h2>🧾 Fiche de Paie Individuelle</h2>
-          <p class="d8-a4-desc">Bulletin officiel de rémunération hebdomadaire et état des sommes versées.</p>
-        </div>
-      </div>
-      <div class="d8-a4-meta">
-        <strong>Semaine du ${esc(fr(slip.week))} au ${esc(fr(slip.weekEnd))}</strong>
-        <div>Réf. : ${esc(refCode)}</div>
-        <div>Édité le ${esc(fr(iso(new Date())))}</div>
-      </div>
-    </div>
-
-    <div class="d8-a4-2col">
-      <div class="d8-a4-box">
-        <h4>Employeur</h4>
-        <p><strong>DYNASTY 8 IMMO</strong></p>
-        <p>Agence Immobilière · Ventes &amp; Gestion Locative</p>
-        <p>Périodicité de paie : Hebdomadaire (Lundi → Dimanche)</p>
-      </div>
-      <div class="d8-a4-box">
-        <h4>Salarié(e) bénéficiaire</h4>
-        <p><strong>${esc(emp.name)}</strong> — Grade ${esc(String(slip.grade))} (Taux comm. ${esc(String(slip.pct))}%)</p>
-        <p>Téléphone : <span style="font-family:ui-monospace,monospace">${esc(emp.phone || 'Non renseigné')}</span></p>
-        <p>RIB / Compte : <span style="font-family:ui-monospace,monospace;font-weight:700">${esc(emp.rib || 'Non renseigné')}</span></p>
-      </div>
-    </div>
-
-    <h3 class="d8-a4-section-title">Détail des montants acquis et versés</h3>
-    <table class="d8-a4-table">
-      <thead>
-        <tr>
-          <th>Désignation de la rubrique</th>
-          <th style="text-align:right">Base de calcul</th>
-          <th style="text-align:right">Taux</th>
-          <th style="text-align:right">Montant ($)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>1. Salaire fixe hebdomadaire</strong><div style="font-size:10.5px;color:#64748b">Forfait statutaire Grade ${esc(String(slip.grade))}</div></td>
-          <td class="d8-a4-num">${fmt(slip.fixed)}</td>
-          <td class="d8-a4-num">100 %</td>
-          <td class="d8-a4-num" style="font-weight:700">${fmt(slip.fixed)}</td>
-        </tr>
-        <tr>
-          <td><strong>2. Commissions sur ventes immobilières</strong><div style="font-size:10.5px;color:#64748b">${slip.salesCount} transaction(s) immobilière(s) réalisée(s) sur la semaine</div></td>
-          <td class="d8-a4-num">${slip.salesCount} vente(s)</td>
-          <td class="d8-a4-num">${esc(String(slip.pct))} %</td>
-          <td class="d8-a4-num d8-a4-pos">${fmt(slip.commission)}</td>
-        </tr>
-        ${salesRows}
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="3">TOTAL BRUT &amp; NET À PERCEVOIR (Aucune retenue salariale)</td>
-          <td class="d8-a4-num">${fmt(slip.total)}</td>
-        </tr>
-      </tfoot>
-    </table>
-
-    <div class="d8-a4-netbar">
-      <div>
-        <div class="d8-net-lbl">Montant total net versé à l’employé</div>
-        <div style="font-size:11.5px;opacity:.85;margin-top:3px">Fixe (${fmt(slip.fixed)}) + Commissions (${fmt(slip.commission)}) · Bénéficiaire : ${esc(emp.name)}</div>
-      </div>
-      <div class="d8-net-val">${fmt(slip.total)}</div>
-    </div>
-
-    <div class="d8-a4-stamp-row">
-      ${slip.paid
-        ? `<div class="d8-a4-stamp">
-            <strong>✓ MONTANT VERSÉ — PAIEMENT EFFECTUÉ</strong>
-            <span>Règlement validé le ${esc(fr(slip.paidDate))}${emp.rib ? ' · Virement sur RIB ' + esc(emp.rib) : ''}</span>
-          </div>`
-        : `<div class="d8-a4-stamp pending">
-            <strong>⏳ BULLETIN ÉDITÉ — EN ATTENTE DE VIREMENT</strong>
-            <span>Montant net à régler au salarié : ${fmt(slip.total)}</span>
-          </div>`
-      }
-      <div class="d8-a4-sign">
-        <strong>Cachet de l’Employeur — Dynasty 8 Immo</strong>
-        <span>Conservez ce bulletin de paie sans limitation de durée</span>
-      </div>
-    </div>
-  </article>`;
-}
-
-function renderPayslipsSheetsHTML(payroll, opts = {}) {
-  const emps = (payroll && payroll.employees) || [];
-  if (!emps.length) {
-    return `<article class="d8-a4-sheet"><p style="text-align:center;padding:30px;color:#64748b">Aucun employé enregistré dans l’équipe.</p></article>`;
+  b.add('DÉTAIL RÉMUNÉRATION', 'heading');
+  b.pair('1. Salaire fixe hebdo.', fmt(slip.fixed), true);
+  b.pair(`2. Commissions (${slip.salesCount})`, fmt(slip.commission), true);
+  if (slip.sales && slip.sales.length) {
+    slip.sales.forEach(s => {
+      b.add(`  ${fr(s.date)} · ${s.label}`, 'muted');
+      b.pair(`  Marge ${fmt(s.margin)} × ${s.pct}%`, fmt(s.comm));
+    });
+  } else {
+    b.add('  Aucune vente commissionnée cette semaine.', 'muted');
   }
+  b.line();
+  b.pair('MONTANT NET VERSÉ', fmt(slip.total), true);
+  b.gap();
+
+  if (slip.paid) {
+    b.stamp(
+      '✓ MONTANT VERSÉ · PAYÉ',
+      `Réglé le ${fr(slip.paidDate)}${emp.rib ? ' · RIB ' + emp.rib : ''}`,
+      true
+    );
+  } else {
+    b.stamp(
+      '⏳ EN ATTENTE DE VERSEMENT',
+      `Net à régler au salarié : ${fmt(slip.total)}`,
+      false
+    );
+  }
+  b.line();
+  b.add('Édité le ' + new Date().toLocaleString('fr-FR'), 'center');
+  b.add('Bulletin de paie · Dynasty 8 Immo', 'center');
+}
+
+function buildPayslipItems(payroll, opts = {}) {
+  const emps = (payroll && payroll.employees) || [];
   const empFilter = opts.employeeId || 'all';
-  const wkFilter = opts.week || ((payroll.weeks && payroll.weeks[payroll.weeks.length - 1]) || monday(iso(new Date())));
+  const wkFilter = opts.week || ((payroll && payroll.weeks && payroll.weeks[payroll.weeks.length - 1]) || monday(iso(new Date())));
   const targetEmps = empFilter === 'all' ? emps : emps.filter(e => e.id === empFilter);
-  const sheets = [];
+  const items = [];
 
   for (const emp of targetEmps) {
-    const slips = (emp.payslips || []);
-    const chosenSlips = wkFilter === 'all'
-      ? slips.slice().reverse()
-      : slips.filter(s => s.week === wkFilter);
-    for (const sl of chosenSlips) {
-      sheets.push(renderSinglePayslipSheetHTML(emp, sl, opts.agencyName || 'DYNASTY 8 IMMO'));
+    const slips = emp.payslips || [];
+    const chosen = wkFilter === 'all' ? slips.slice().reverse() : slips.filter(s => s.week === wkFilter);
+    for (const sl of chosen) {
+      const b = makeRowsBuilder();
+      appendSinglePayslipRows(b, emp, sl);
+      const safeName = String(emp.name || 'Employe').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      items.push({
+        title: `${emp.name} — Semaine du ${fr(sl.week)}`,
+        fileTag: `Dynasty8_Fiche_Paie_${safeName}_${sl.week}`,
+        rows: b.rows
+      });
     }
   }
-  return sheets.length
-    ? sheets.join('\n')
-    : `<article class="d8-a4-sheet"><p style="text-align:center;padding:30px;color:#64748b">Aucune fiche de paie disponible pour les critères sélectionnés.</p></article>`;
+  return items;
 }
 
-function renderSingleFiscSheetHTML(fw, agencyName = 'DYNASTY 8 IMMO') {
-  const inRows = (fw.inBreakdown && fw.inBreakdown.length)
-    ? fw.inBreakdown.map(r => `<tr>
-        <td>Recette · <strong>${esc(r.cat)}</strong></td>
-        <td>Encaissement d’exploitation imposable</td>
-        <td class="d8-a4-num d8-a4-pos">+${fmt(r.amount)}</td>
-      </tr>`).join('')
-    : `<tr><td colspan="2" style="color:#64748b">Aucune recette imposable encaissée sur la période</td><td class="d8-a4-num">0 $</td></tr>`;
+function combineReceiptItems(items) {
+  const out = [];
+  items.forEach((it, idx) => {
+    if (idx > 0) {
+      out.push({ text: '', kind: 'gap' });
+      out.push({ text: '', kind: 'rule' });
+      out.push({ text: '✂  —  —  —  —  —  —  —  —  —  —  ✂', kind: 'center' });
+      out.push({ text: '', kind: 'rule' });
+      out.push({ text: '', kind: 'gap' });
+    }
+    out.push(...it.rows);
+  });
+  return out;
+}
 
-  const outRows = (fw.outBreakdown && fw.outBreakdown.length)
-    ? fw.outBreakdown.map(r => `<tr>
-        <td>Charge déductible · <strong>${esc(r.cat)}</strong></td>
-        <td>Dépense d’exploitation justifiée au cahier de compte</td>
-        <td class="d8-a4-num d8-a4-neg">−${fmt(r.amount)}</td>
-      </tr>`).join('')
-    : '';
+/* 3) DÉCLARATION FISCALE (FISC) -> rows image directe */
+function appendSingleFiscRows(b, fw) {
+  b.add('DYNASTY 8', 'brand');
+  b.add('I M M O B I L I E R', 'center');
+  b.add('DÉCLARATION FISCALE (FISC)', 'heading');
+  b.add(`DU ${fr(fw.week)} AU ${fr(fw.weekEnd)}`, 'center');
+  b.add(`ÉCHÉANCE : DIMANCHE ${fr(fw.deadline)}`, 'muted');
+  b.line();
+
+  b.add('1. RECETTES & MARGE BRUTE', 'heading');
+  if (fw.inBreakdown && fw.inBreakdown.length) {
+    fw.inBreakdown.forEach(r => b.pair(r.cat, '+' + fmt(r.amount)));
+  } else {
+    b.add('Aucune recette imposable sur la période.', 'muted');
+  }
+  b.pair('Total Recettes Brutes', fmt(fw.brut), true);
+  if (fw.cost > 0) b.pair('Prix d’achat biens vendus', '−' + fmt(fw.cost));
+  b.pair('Marge brute immobilière', fmt(fw.benef), true);
+  b.line();
+
+  b.add('2. CHARGES DÉDUCTIBLES', 'heading');
+  if (fw.outBreakdown && fw.outBreakdown.length) {
+    fw.outBreakdown.forEach(r => b.pair(r.cat, '−' + fmt(r.amount)));
+  } else {
+    b.add('Aucune charge d’exploitation saisie.', 'muted');
+  }
+  if (fw.comm > 0) b.pair('Commissions agents', '−' + fmt(fw.comm));
+  if (fw.carryIn > 0) b.pair('Report déficitaire', '−' + fmt(fw.carryIn));
+  b.line();
+
+  b.add('3. LIQUIDATION TAXE FISC', 'heading');
+  b.pair('Revenu net comptable', fmt(fw.net));
+  b.pair('Base imposable FISC', fmt(fw.taxableBase), true);
+  b.pair('Taux FISC applicable', `${fw.rate} %`);
+  b.pair('TAXE FISC EXIGIBLE', fmt(fw.imp), true);
+  b.pair('Résultat net après FISC', fmt(fw.profit), true);
+  b.line();
+
+  b.add('4. DÉLAIS & ACQUITTEMENT', 'heading');
+  b.pair('Déclaration', fw.declared ? `✓ Envoyée (${fr(fw.declaredAt)})` : '⏳ Non validée');
+  b.pair('Règlement taxe', fw.exemptZero ? '✓ 0 $ dû (RAS)' : (fw.paid ? `✓ Réglée (${fr(fw.paidAt)})` : '⏳ À régler'));
+  b.gap();
 
   const allOk = fw.declared && fw.paid;
-  const refFisc = `FISC-D8-${String(fw.week || '').replace(/-/g, '')}`;
-
-  return `<article class="d8-a4-sheet">
-    <div class="d8-a4-head">
-      <div class="d8-a4-brand">
-        <div class="d8-a4-mark">D8</div>
-        <div>
-          <p class="d8-a4-sub">ADMINISTRATION FISCALE · DÉCLARATION D’ENTREPRISE</p>
-          <h2>🏛️ Déclaration Fiscale Hebdomadaire (FISC)</h2>
-          <p class="d8-a4-desc">Contribuable : <strong>${esc(agencyName)}</strong> · Liquidation de l’impôt sur le revenu net hebdomadaire.</p>
-        </div>
-      </div>
-      <div class="d8-a4-meta">
-        <strong>Semaine du ${esc(fr(fw.week))} au ${esc(fr(fw.weekEnd))}</strong>
-        <div>Réf. : ${esc(refFisc)} · Taux : ${esc(String(fw.rate))}%</div>
-        <div>Échéance : Dimanche ${esc(fr(fw.deadline))}</div>
-      </div>
-    </div>
-
-    <div class="d8-a4-kpis">
-      <div class="d8-a4-kpi">
-        <span>Chiffre d’Affaires Brut</span>
-        <strong class="d8-a4-pos">${fmt(fw.brut)}</strong>
-        <small>Total des ventes &amp; locations</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Déductions &amp; Coûts</span>
-        <strong class="d8-a4-neg">−${fmt(fw.cost + fw.out + fw.comm)}</strong>
-        <small>Achats, charges &amp; commissions</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Base Imposable FISC</span>
-        <strong>${fmt(fw.taxableBase)}</strong>
-        <small>Revenu net : ${fmt(fw.net)}</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Taxe FISC (${esc(String(fw.rate))}%)</span>
-        <strong class="${fw.imp > 0 ? 'd8-a4-neg' : ''}">${fmt(fw.imp)}</strong>
-        <small>${fw.exemptZero ? 'Aucune taxe due (0 $)' : (fw.paid ? 'Taxe réglée' : 'À régler')}</small>
-      </div>
-    </div>
-
-    <h3 class="d8-a4-section-title">I. Détermination du résultat fiscal de la période</h3>
-    <table class="d8-a4-table">
-      <thead>
-        <tr>
-          <th>Poste fiscal</th>
-          <th>Nature &amp; règle de calcul</th>
-          <th style="text-align:right">Montant ($)</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${inRows}
-        ${fw.cost > 0 ? `<tr>
-          <td>Déduction · <strong>Prix d’achat des biens immobiliers vendus</strong></td>
-          <td>Coût d’acquisition déduit à la revente</td>
-          <td class="d8-a4-num d8-a4-neg">−${fmt(fw.cost)}</td>
-        </tr>` : ''}
-        <tr style="background:#f8fafc;font-weight:700">
-          <td colspan="2">SOUS-TOTAL · MARGE BRUTE IMMOBILIÈRE</td>
-          <td class="d8-a4-num">${fmt(fw.benef)}</td>
-        </tr>
-        ${outRows}
-        ${fw.comm > 0 ? `<tr>
-          <td>Déduction · <strong>Commissions versées aux agents</strong></td>
-          <td>Commissions commerciales sur marges de ventes</td>
-          <td class="d8-a4-num d8-a4-neg">−${fmt(fw.comm)}</td>
-        </tr>` : ''}
-        ${fw.carryIn > 0 ? `<tr>
-          <td>Déduction · <strong>Report déficitaire antérieur</strong></td>
-          <td>Imputation de déficit autorisée</td>
-          <td class="d8-a4-num d8-a4-neg">−${fmt(fw.carryIn)}</td>
-        </tr>` : ''}
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="2">BASE IMPOSABLE NETTE RETENUE POUR LE FISC</td>
-          <td class="d8-a4-num">${fmt(fw.taxableBase)}</td>
-        </tr>
-      </tfoot>
-    </table>
-
-    <h3 class="d8-a4-section-title">II. Liquidation de l’impôt &amp; situation de règlement</h3>
-    <div class="d8-a4-2col">
-      <div class="d8-a4-box">
-        <h4>Calcul de la cotisation fiscale</h4>
-        <p>Assiette nette imposable : <strong>${fmt(fw.taxableBase)}</strong></p>
-        <p>Barème / Tranche FISC applicable : <strong>${esc(String(fw.rate))} %</strong></p>
-        <p>Montant de la taxe FISC exigible : <strong>${fmt(fw.imp)}</strong></p>
-        <p>Résultat net de l’entreprise après FISC : <strong>${fmt(fw.profit)}</strong></p>
-      </div>
-      <div class="d8-a4-box">
-        <h4>Suivi des délais &amp; acquittement</h4>
-        <p>Envoi de la déclaration : <strong>${fw.declared ? `✓ Envoyée dans les délais (le ${esc(fr(fw.declaredAt))})` : '⏳ Non encore validée'}</strong></p>
-        <p>Règlement des taxes : <strong>${fw.exemptZero ? '✓ Aucune taxe exigible (0 $)' : (fw.paid ? `✓ Taxe réglée intégralement (le ${esc(fr(fw.paidAt))})` : '⏳ En attente de règlement')}</strong></p>
-        <p>Statut global : <strong>${allOk ? 'CONFORME & À JOUR' : 'EN COURS DE RÉGULARISATION'}</strong></p>
-      </div>
-    </div>
-
-    <div class="d8-a4-netbar">
-      <div>
-        <div class="d8-net-lbl">Montant de l’impôt FISC déclaré (${esc(String(fw.rate))}%)</div>
-        <div style="font-size:11.5px;opacity:.85;margin-top:3px">Période du ${esc(fr(fw.week))} au ${esc(fr(fw.weekEnd))} · ${fw.exemptZero ? 'Exonération / Résultat nul ou déficitaire' : (fw.paid ? 'Acquitté' : 'À acquitter')}</div>
-      </div>
-      <div class="d8-net-val">${fmt(fw.imp)}</div>
-    </div>
-
-    <div class="d8-a4-stamp-row">
-      ${allOk
-        ? `<div class="d8-a4-stamp">
-            <strong>✓ DÉCLARATION ENVOYÉE DANS LES DÉLAIS · TAXE RÉGLÉE</strong>
-            <span>Déclarée le ${esc(fr(fw.declaredAt))} · ${fw.exemptZero ? '0 $ dû (en règle)' : `Taxe de ${fmt(fw.imp)} réglée le ${esc(fr(fw.paidAt))}`}</span>
-          </div>`
-        : `<div class="d8-a4-stamp pending">
-            <strong>⏳ DÉCLARATION FISCALE EN ATTENTE DE VALIDATION COMPLÈTE</strong>
-            <span>${fw.declared ? 'Déclaration envoyée' : 'Déclaration à envoyer'} · ${fw.paid ? 'Taxe réglée' : `Taxe à régler : ${fmt(fw.imp)}`}</span>
-          </div>`
-      }
-      <div class="d8-a4-sign">
-        <strong>Signature de la Direction — Dynasty 8 Immo</strong>
-        <span>Déclaration certifiée exacte et conforme aux livres</span>
-      </div>
-    </div>
-  </article>`;
+  if (allOk) {
+    b.stamp(
+      '✓ DÉCLARÉE DANS LES DÉLAIS · TAXE RÉGLÉE',
+      `Déclarée le ${fr(fw.declaredAt)} · ${fw.exemptZero ? '0 $ exigible' : ('Taxe ' + fmt(fw.imp) + ' réglée')}`,
+      true
+    );
+  } else {
+    b.stamp(
+      '⏳ DÉCLARATION À RÉGULARISER',
+      `${fw.declared ? 'Envoyée' : 'À déclarer'} · ${fw.paid ? 'Taxe réglée' : ('À payer : ' + fmt(fw.imp))}`,
+      false
+    );
+  }
+  b.line();
+  b.add('Édité le ' + new Date().toLocaleString('fr-FR'), 'center');
+  b.add('Attestation fiscale · Dynasty 8 Immo', 'center');
 }
 
-function renderFiscSheetsHTML(fisc, opts = {}) {
+function buildFiscItems(fisc, opts = {}) {
   const list = (fisc && fisc.weeks) || [];
-  if (!list.length) {
-    return `<article class="d8-a4-sheet"><p style="text-align:center;padding:30px;color:#64748b">Aucune période fiscale enregistrée.</p></article>`;
-  }
+  if (!list.length) return [];
   const wkFilter = opts.week || list[list.length - 1].week;
-  const agencyName = opts.agencyName || 'DYNASTY 8 IMMO';
-
   if (wkFilter !== 'all') {
     const found = list.find(w => w.week === wkFilter) || list[list.length - 1];
-    return renderSingleFiscSheetHTML(found, agencyName);
+    const b = makeRowsBuilder();
+    appendSingleFiscRows(b, found);
+    return [{
+      title: `Déclaration FISC — Semaine du ${fr(found.week)}`,
+      fileTag: `Dynasty8_Declaration_FISC_${found.week}`,
+      rows: b.rows
+    }];
   }
 
+  // Vue toutes les semaines : synthèse globale + chaque semaine
   const T = fisc.totals || {};
-  const summaryRows = list.slice().reverse().map(w => `<tr>
-    <td style="white-space:nowrap;font-family:ui-monospace,monospace">${esc(fr(w.week))} → ${esc(fr(w.weekEnd))}</td>
-    <td class="d8-a4-num">${fmt(w.brut)}</td>
-    <td class="d8-a4-num">−${fmt(w.cost + w.out + w.comm)}</td>
-    <td class="d8-a4-num" style="font-weight:700">${fmt(w.taxableBase)}</td>
-    <td class="d8-a4-num d8-a4-neg" style="font-weight:800">${fmt(w.imp)}</td>
-    <td>${w.declared ? `<span class="d8-a4-pos">✓ Envoyée (${esc(fr(w.declaredAt))})</span>` : '<span class="d8-a4-neg">⏳ À déclarer</span>'}</td>
-    <td>${w.exemptZero ? '<span class="d8-a4-pos">✓ 0 $ (RAS)</span>' : (w.paid ? `<span class="d8-a4-pos">✓ Réglée (${esc(fr(w.paidAt))})</span>` : '<span class="d8-a4-neg">⏳ À régler</span>')}</td>
-  </tr>`).join('');
+  const sb = makeRowsBuilder();
+  sb.add('DYNASTY 8', 'brand');
+  sb.add('I M M O B I L I E R', 'center');
+  sb.add('REGISTRE FISCAL MULTI-SEMAINES', 'heading');
+  sb.add(`${list.length} PÉRIODE(S) FISCALE(S) · TAUX ${fisc.rate || 20}%`, 'center');
+  sb.line();
+  sb.pair('Recettes cumulées', fmt(T.brut || 0), true);
+  sb.pair('Charges & coûts cumulés', '−' + fmt((T.cost || 0) + (T.out || 0) + (T.comm || 0)));
+  sb.pair('Résultat net avant FISC', fmt(T.net || 0), true);
+  sb.pair('TOTAL TAXES FISC', fmt(T.imp || 0), true);
+  sb.pair('Déclarations envoyées', `${T.declaredCount || 0} / ${list.length}`);
+  sb.pair('Taxes réglées', `${T.paidCount || 0} / ${list.length}`);
+  sb.line();
+  sb.add('DÉTAIL PAR SEMAINE', 'heading');
+  list.slice().reverse().forEach(w => {
+    sb.add(`Sem. du ${fr(w.week)} au ${fr(w.weekEnd)}`, 'muted');
+    sb.pair('  Base ' + fmt(w.taxableBase), 'FISC : ' + fmt(w.imp), true);
+    sb.add(`  ${w.declared ? '✓ Déclarée' : '⏳ À déclarer'} · ${w.exemptZero ? '✓ 0 $ dû' : (w.paid ? '✓ Taxe réglée' : '⏳ À régler')}`, 'muted');
+    sb.gap();
+  });
+  const allOk = (T.declaredCount === list.length && T.paidCount === list.length);
+  sb.stamp(
+    allOk ? '✓ TOUTES DÉCLARATIONS & TAXES À JOUR' : 'ÉTAT RÉCAPITULATIF FISCAL',
+    `${T.paidCount || 0}/${list.length} période(s) intégralement réglée(s)`,
+    allOk
+  );
+  sb.line();
+  sb.add('Édité le ' + new Date().toLocaleString('fr-FR'), 'center');
 
-  const summarySheet = `<article class="d8-a4-sheet">
-    <div class="d8-a4-head">
-      <div class="d8-a4-brand">
-        <div class="d8-a4-mark">D8</div>
-        <div>
-          <p class="d8-a4-sub">${esc(agencyName)} · REGISTRE DE CONFORMITÉ FISCALE</p>
-          <h2>🏛️ État Récapitulatif des Déclarations Fiscales</h2>
-          <p class="d8-a4-desc">Synthèse multi-semaines des déclarations envoyées dans les délais et taxes FISC acquittées.</p>
-        </div>
-      </div>
-      <div class="d8-a4-meta">
-        <strong>${list.length} semaine(s) fiscale(s)</strong>
-        <div>Taux en vigueur : ${esc(String(fisc.rate || 20))} %</div>
-        <div>Édité le ${esc(fr(iso(new Date())))}</div>
-      </div>
-    </div>
-
-    <div class="d8-a4-kpis">
-      <div class="d8-a4-kpi">
-        <span>Total Recettes Brutes</span>
-        <strong class="d8-a4-pos">${fmt(T.brut || 0)}</strong>
-        <small>Cumul toutes semaines</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Résultat Net Cumulé</span>
-        <strong>${fmt(T.net || 0)}</strong>
-        <small>Avant impôt FISC</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Total Taxes FISC</span>
-        <strong class="d8-a4-neg">${fmt(T.imp || 0)}</strong>
-        <small>${T.paidCount || 0}/${list.length} période(s) en règle</small>
-      </div>
-      <div class="d8-a4-kpi">
-        <span>Déclarations déposées</span>
-        <strong>${T.declaredCount || 0} / ${list.length}</strong>
-        <small>Suivi des délais</small>
-      </div>
-    </div>
-
-    <table class="d8-a4-table">
-      <thead>
-        <tr>
-          <th>Période fiscale</th>
-          <th style="text-align:right">Recettes</th>
-          <th style="text-align:right">Coûts &amp; Charges</th>
-          <th style="text-align:right">Base FISC</th>
-          <th style="text-align:right">Taxe FISC</th>
-          <th>Déclaration</th>
-          <th>Règlement</th>
-        </tr>
-      </thead>
-      <tbody>${summaryRows}</tbody>
-      <tfoot>
-        <tr>
-          <td>CUMUL GÉNÉRAL</td>
-          <td class="d8-a4-num">${fmt(T.brut || 0)}</td>
-          <td class="d8-a4-num">−${fmt((T.cost || 0) + (T.out || 0) + (T.comm || 0))}</td>
-          <td class="d8-a4-num">${fmt(T.net || 0)}</td>
-          <td class="d8-a4-num">${fmt(T.imp || 0)}</td>
-          <td colspan="2">${(T.declaredCount === list.length && T.paidCount === list.length) ? '✓ 100% À JOUR & RÉGLÉ' : `${T.paidCount || 0}/${list.length} réglée(s)`}</td>
-        </tr>
-      </tfoot>
-    </table>
-  </article>`;
-
-  return [summarySheet, ...list.slice().reverse().map(w => renderSingleFiscSheetHTML(w, agencyName))].join('\n');
+  const items = [{
+    title: ` Synthèse générale FISC (${list.length} semaines)`,
+    fileTag: `Dynasty8_Registre_FISC_Complet`,
+    rows: sb.rows
+  }];
+  list.slice().reverse().forEach(w => {
+    const wb = makeRowsBuilder();
+    appendSingleFiscRows(wb, w);
+    items.push({
+      title: `Déclaration FISC — Semaine du ${fr(w.week)}`,
+      fileTag: `Dynasty8_Declaration_FISC_${w.week}`,
+      rows: wb.rows
+    });
+  });
+  return items;
 }
 
-/* ============================================================================
-   ÉCRAN D'ACCUEIL FERMÉ (#cloudGate) : ONGLET CODE D'ACCÈS + ONGLET ADMIN
-   ============================================================================ */
-let activeGateTab = 'code';
-const loginCard = gate.querySelector('.cloud-login');
-const gateEyebrow = loginCard.querySelector('.cloud-eyebrow');
-if (gateEyebrow) gateEyebrow.textContent = 'DYNASTY 8 IMMO · PORTAIL SÉCURISÉ';
-
-const gateTabs = document.createElement('div');
-gateTabs.className = 'd8-gate-tabs';
-gateTabs.innerHTML = `
-  <button type="button" data-gate-tab="code" class="active">🔐 Code d’accès (Paie / FISC)</button>
-  <button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>
-`;
-
-const codePane = document.createElement('div');
-codePane.id = 'd8GateCodePane';
-codePane.innerHTML = `
-  <form id="d8PortalCodeForm" class="d8-code-input-wrap" autocomplete="off">
-    <label style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:8px;text-align:center">
-      Saisissez votre clé d’accès personnelle ou de contrôle
-    </label>
-    <input id="d8PortalCodeInput" type="text" required minlength="4" maxlength="40"
-           placeholder="Ex. FISC-D8-1234 ou D8-SO-4821" spellcheck="false">
-    <button type="submit" id="d8PortalCodeSubmit" class="cloud-primary" style="width:100%;margin-top:12px;padding:12px 16px;font-weight:800">
-      Ouvrir mes documents imprimables →
-    </button>
-  </form>
-  <div class="d8-gate-profiles">
-    <div class="d8-gate-prof-card">
-      <strong>🧾 Code Employé</strong>
-      Accès personnel et confidentiel à vos fiches de paie (impression A4 / PDF).
-    </div>
-    <div class="d8-gate-prof-card">
-      <strong>🏛️ Code Contrôle Fiscal</strong>
-      Cahier de compte, fiches de paie de l’équipe et déclarations fiscales réglées.
-    </div>
-  </div>
-`;
-
-const titleNode = document.getElementById('cloudGateTitle');
-const introNode = document.getElementById('cloudGateIntro');
-if (introNode) introNode.after(gateTabs, codePane);
-
-function switchGateTab(tab) {
-  activeGateTab = tab === 'admin' ? 'admin' : 'code';
-  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === activeGateTab));
-  const authForm = document.getElementById('cloudAuthForm');
-  const authLinks = document.getElementById('cloudAuthLinks');
-  const onboarding = document.getElementById('cloudAgencyOnboarding');
-  gateMessage('');
-  if (activeGateTab === 'code' && !C.user && currentAuthMode !== 'password') {
-    codePane.hidden = false;
-    authForm.hidden = true;
-    authLinks.hidden = true;
-    onboarding.hidden = true;
-    titleNode.textContent = 'Portail Documents & Conformité';
-    introNode.textContent = 'Accès restreint. Entrez le code remis par la direction Dynasty 8 Immo pour consulter et imprimer vos pièces officielles.';
-    setTimeout(() => document.getElementById('d8PortalCodeInput')?.focus(), 40);
-  } else {
-    codePane.hidden = true;
-    if (!C.user) {
-      authForm.hidden = false;
-      authLinks.hidden = false;
-      onboarding.hidden = true;
-      titleNode.textContent = {
-        login: 'Connexion Direction (Admin)',
-        signup: 'Créer un compte Administrateur',
-        reset: 'Réinitialiser votre mot de passe',
-        password: 'Choisir un nouveau mot de passe'
-      }[currentAuthMode] || 'Connexion Direction (Admin)';
-      introNode.textContent = 'Espace de gestion complète réservé à la direction de l’agence.';
-    }
-  }
-}
-
-gateTabs.addEventListener('click', e => {
-  const b = e.target.closest('[data-gate-tab]');
-  if (!b) return;
-  if (b.dataset.gateTab === 'admin' && currentAuthMode !== 'password' && !C.user) currentAuthMode = 'login';
-  switchGateTab(b.dataset.gateTab);
-});
-
-/* --- État et affichage du Portail Externe (#d8PortalRoot) --- */
-let portalSession = null;
-
-function closePortalView() {
-  const wasPreview = !!(portalSession && portalSession.isAdminPreview);
-  portalSession = null;
-  try { sessionStorage.removeItem('d8_portal_code'); } catch (e) {}
-  document.body.classList.remove('d8-portal-open');
-  portalRoot.hidden = true;
-  portalRoot.innerHTML = '';
-  if (wasPreview && C.ready && C.role === 'admin') {
-    locked(false);
-    render();
+/* Rendu visuel direct en image PNG sur la page + boutons Imprimante D8 / PNG direct */
+function renderReceiptPreviewCards(items, hostEl) {
+  if (!hostEl) return;
+  if (!items || !items.length) {
+    hostEl.innerHTML = `<div style="padding:32px;text-align:center;color:var(--s-muted);background:var(--s-surface);border-radius:14px;border:1px solid var(--s-border)">Aucun reçu à générer pour cette sélection.</div>`;
     return;
   }
-  locked(true);
-  switchGateTab('code');
+  hostEl.innerHTML = '';
+  items.forEach(item => {
+    const canvas = window.d8RenderReceiptRows ? window.d8RenderReceiptRows(item.rows, false) : null;
+    const dataUrl = canvas ? canvas.toDataURL('image/png') : '';
+    const card = document.createElement('div');
+    card.className = 'd8-receipt-card';
+    card.innerHTML = `
+      <div class="d8-receipt-card-bar">
+        <strong>${esc(item.title)}</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <button type="button" class="d8p-btn d8p-btn-primary" data-open-printer="1">
+            ▤ Imprimer / Reçu PNG
+          </button>
+          <button type="button" class="d8p-btn" data-direct-png="1">
+            ↓ Télécharger PNG direct
+          </button>
+        </div>
+      </div>
+      <div class="d8-receipt-img-wrap">
+        <img src="${dataUrl}" alt="${esc(item.title)}" class="d8-direct-receipt-img">
+      </div>
+    `;
+    card.querySelector('[data-open-printer]').onclick = () => {
+      if (window.d8OpenReceiptRows) window.d8OpenReceiptRows(item.rows, item.fileTag);
+    };
+    card.querySelector('[data-direct-png]').onclick = () => {
+      if (window.d8ExportReceiptPng) window.d8ExportReceiptPng(item.rows, item.fileTag);
+    };
+    hostEl.append(card);
+  });
 }
 
-function openPortalWithData(payload, opts = {}) {
-  if (payload.seasonTheme && window.d8SeasonEngine) {
-    try { window.d8SeasonEngine.applyRemote(payload.seasonTheme); } catch (e) {}
-  }
-  const role = payload.role;
-  const weeks = role === 'fisc'
-    ? ((payload.fisc && payload.fisc.weeks && payload.fisc.weeks.map(w => w.week)) || (payload.ledger && payload.ledger.weeks) || [])
-    : (payload.weeks || ((payload.employee && payload.employee.payslips) ? payload.employee.payslips.map(p => p.week) : []));
-  const latestWeek = weeks.length ? weeks[weeks.length - 1] : monday(iso(new Date()));
+/* ==========================================================================
+   PARTIE 3 : PORTAIL FERMÉ (CONTRÔLEUR FISCAL & EMPLOYÉ INDIVIDUEL)
+   Affichage en image directe (canvas reçu Dynasty 8) + imprimante #weeklyReport
+   ========================================================================== */
 
-  portalSession = {
-    role,
-    code: opts.code || '',
-    isAdminPreview: !!opts.isAdminPreview,
-    data: payload,
-    tab: opts.initialTab || (role === 'fisc' ? 'ledger' : 'payroll'),
-    weekFilter: latestWeek,
-    empFilter: role === 'employee' && payload.employee ? payload.employee.id : 'all',
-    ledgerType: 'all',
-    search: ''
-  };
+let activePortalPayload = null;
+let activePortalCode = '';
 
-  document.body.classList.remove('cloud-locked', 'd8-public', 'd8-public-auth');
-  gate.hidden = true;
-  publicRoot.hidden = true;
-  portalRoot.hidden = false;
+function openPortalWithPayload(payload, codeUsed) {
+  activePortalPayload = payload;
+  activePortalCode = normalizeCode(codeUsed || '');
   document.body.classList.add('d8-portal-open');
-  renderPortalView();
+  portalRoot.hidden = false;
+  const gate = document.getElementById('cloudGate');
+  if (gate && gate.open) {
+    gate.dataset.unlocked = '1';
+    gate.close();
+  }
+  renderPortalUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function renderPortalView() {
-  if (!portalSession) return;
-  const s = portalSession;
-  const d = s.data;
-  const agencyName = d.agencyName || 'DYNASTY 8 IMMO';
-  const isFisc = s.role === 'fisc';
+function openPortalWithData(payload, opts = {}) { openPortalWithPayload(payload, activePortalCode || ''); }
 
-  const weeksList = isFisc
-    ? ((d.fisc && d.fisc.weeks && d.fisc.weeks.map(w => w.week)) || (d.ledger && d.ledger.weeks) || [])
-    : (d.weeks || ((d.employee && d.employee.payslips) ? d.employee.payslips.map(p => p.week) : []));
-
-  let activeSheetsHtml = '';
-  let printTitle = 'Dynasty8_Document';
-  if (isFisc) {
-    if (s.tab === 'ledger') {
-      activeSheetsHtml = renderLedgerSheetHTML(d.ledger, { week: s.weekFilter, type: s.ledgerType, search: s.search });
-      printTitle = `Dynasty8_Cahier_de_compte_${s.weekFilter}`;
-    } else if (s.tab === 'payroll') {
-      activeSheetsHtml = renderPayslipsSheetsHTML(d.payroll, { week: s.weekFilter, employeeId: s.empFilter, agencyName });
-      printTitle = `Dynasty8_Fiches_de_paie_${s.weekFilter}`;
-    } else {
-      activeSheetsHtml = renderFiscSheetsHTML(d.fisc, { week: s.weekFilter, agencyName });
-      printTitle = `Dynasty8_Declarations_FISC_${s.weekFilter}`;
-    }
-  } else {
-    const singlePayroll = { weeks: weeksList, employees: d.employee ? [d.employee] : [] };
-    activeSheetsHtml = renderPayslipsSheetsHTML(singlePayroll, { week: s.weekFilter, employeeId: d.employee ? d.employee.id : 'all', agencyName });
-    printTitle = `Dynasty8_Fiche_de_paie_${(d.employee && d.employee.name || 'Employe').replace(/\s+/g, '_')}_${s.weekFilter}`;
+function closePortalAndReturnToGate() {
+  activePortalPayload = null;
+  activePortalCode = '';
+  portalRoot.hidden = true;
+  portalRoot.innerHTML = '';
+  document.body.classList.remove('d8-portal-open');
+  const gate = document.getElementById('cloudGate');
+  if (gate) {
+    delete gate.dataset.unlocked;
+    syncGateAccessPane();
+    if (!gate.open) gate.showModal();
   }
+}
 
-  const weekOptions = [
-    `<option value="all"${s.weekFilter === 'all' ? ' selected' : ''}>📚 Toutes les semaines (${weeksList.length})</option>`,
-    ...weeksList.slice().reverse().map(wk =>
-      `<option value="${esc(wk)}"${s.weekFilter === wk ? ' selected' : ''}>Semaine du ${esc(fr(wk))} au ${esc(fr(addDays(wk, 6)))}</option>`
-    )
-  ].join('');
+function renderPortalUI() {
+  const p = activePortalPayload;
+  if (!p) return;
+  const isFisc = p.role === 'fisc';
+  const updatedStr = p.updated_at ? new Date(p.updated_at).toLocaleString('fr-FR') : 'Récent';
 
-  const emps = isFisc ? ((d.payroll && d.payroll.employees) || []) : [];
-  const empOptions = isFisc && s.tab === 'payroll'
-    ? `<select id="d8pEmpSelect" aria-label="Filtrer par employé">
-        <option value="all"${s.empFilter === 'all' ? ' selected' : ''}>👥 Tous les employés (${emps.length})</option>
-        ${emps.map(e => `<option value="${esc(e.id)}"${s.empFilter === e.id ? ' selected' : ''}>${esc(e.name)} (Grade ${esc(String(e.grade))})</option>`).join('')}
-      </select>`
-    : '';
+  const payrollData = isFisc ? (p.payroll || { weeks: [], employees: [], slips: [] }) : {
+    weeks: p.weeks || (p.employee_payroll && p.employee_payroll.weeks) || [],
+    employees: p.employee ? [{...p.employee, payslips:p.employee.payslips || []}] : [],
+    slips: p.employee?.payslips || (p.employee_payroll && p.employee_payroll.slips) || []
+  };
+  const ledgerData = p.ledger || { weeks: [], rows: [] };
+  const fiscData = p.fisc || { companyName: p.company_name || 'Dynasty 8', taxRate: 10, declarations: [] };
 
-  const ledgerFilters = isFisc && s.tab === 'ledger'
-    ? `<select id="d8pLedgerType" aria-label="Type de mouvement">
-        <option value="all"${s.ledgerType === 'all' ? ' selected' : ''}>Flux : Entrées + Sorties</option>
-        <option value="in"${s.ledgerType === 'in' ? ' selected' : ''}>Entrées (+) uniquement</option>
-        <option value="out"${s.ledgerType === 'out' ? ' selected' : ''}>Sorties (−) uniquement</option>
-      </select>
-      <input id="d8pSearch" type="search" value="${esc(s.search)}" placeholder="Rechercher un libellé, agent…">`
-    : '';
+  const allWeeks = isFisc
+    ? Array.from(new Set([...(ledgerData.weeks || []), ...(payrollData.weeks || []), ...(fiscData.declarations || []).map(d => d.week).filter(Boolean)])).sort()
+    : (payrollData.weeks || []).slice().sort();
+
+  const defaultTab = isFisc ? 'ledger' : 'payroll';
+  const defaultWeek = isFisc ? (allWeeks[allWeeks.length - 1] || 'ALL') : (allWeeks[allWeeks.length - 1] || 'ALL');
 
   portalRoot.innerHTML = `
-    <header class="d8p-header">
-      <div class="d8p-header-inner">
-        <div class="d8p-brand">
-          <div class="d8p-logo">D8</div>
-          <div>
-            <p>${isFisc ? 'PORTAIL OFFICIEL · CONTRÔLE FISCAL & COMPTABILITÉ' : 'ESPACE SALARIÉ INDIVIDUEL · FICHES DE PAIE'}</p>
-            <h1>${esc(agencyName)}${!isFisc && d.employee ? ' — ' + esc(d.employee.name) : ''}</h1>
-          </div>
+    <header class="d8p-top">
+      <div class="d8p-brand">
+        <div class="d8p-badge">${isFisc ? '🏛️' : '🧾'}</div>
+        <div>
+          <h1>${esc(p.company_name || 'Dynasty 8 Real Estate')} — ${isFisc ? 'Portail Officiel Contrôle Fiscal' : 'Espace Personnel Fiches de Paie'}</h1>
+          <p>${isFisc
+            ? 'Accès certifié Contrôleur Fiscal · Cahier de compte, Fiches de paie & Déclarations fiscales'
+            : `Collaborateur : ${esc(p.employee?.name || 'Employé')} · ${esc(p.employee?.role || 'Agent')} (accès strictement individuel)`
+          } · Synchro : ${esc(updatedStr)}</p>
         </div>
-        <div class="d8p-toolbar">
-          ${!s.isAdminPreview && s.code ? `<button type="button" class="d8p-btn" id="d8pRefreshBtn" title="Actualiser depuis la base">↻ Actualiser</button>` : ''}
-          <button type="button" class="d8p-btn" id="d8pThemeBtn" title="Basculer thème clair / sombre">☀ / ☾</button>
-          <button type="button" class="d8p-btn d8p-btn-primary" id="d8pPrintCurrentBtn">
-            🖨️ Imprimer / Enregistrer en PDF
-          </button>
-          ${isFisc ? `<button type="button" class="d8p-btn" id="d8pPrintAll3Btn" title="Imprimer en un seul dossier A4 : Cahier de compte + Fiches de paie + Déclarations fiscales">
-            📑 Imprimer les 3 dossiers
-          </button>` : ''}
-          <button type="button" class="d8p-btn ${s.isAdminPreview ? '' : 'd8p-btn-danger'}" id="d8pExitBtn">
-            ${s.isAdminPreview ? '← Retour au mode Admin' : 'Déconnexion'}
-          </button>
-        </div>
+      </div>
+      <div class="d8p-actions">
+        <button type="button" class="d8-btn ghost" id="d8pThemeBtn" title="Basculer le thème clair / sombre">🌓 Thème</button>
+        <button type="button" class="d8-btn secondary" id="d8pRefreshBtn">↻ Actualiser</button>
+        <button type="button" class="d8-btn secondary" id="d8pExportPngBtn">↓ Image PNG directe</button>
+        <button type="button" class="d8-btn primary" id="d8pPrintBtn">🖨 Machine à reçus / Imprimer</button>
+        <button type="button" class="d8-btn danger" id="d8pLogoutBtn">Déconnexion</button>
       </div>
     </header>
-
-    <div class="d8p-container">
-      ${s.isAdminPreview ? `<div style="margin-bottom:16px;padding:11px 16px;border-radius:12px;background:color-mix(in srgb,var(--s-primary) 14%,var(--s-surface));border:1px solid color-mix(in srgb,var(--s-primary) 40%,var(--s-border));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px">
-        <span><strong>👁 Mode Aperçu Administrateur</strong> — Vous visualisez exactement l’interface vue avec le ${isFisc ? 'code Contrôleur Fiscal' : ('code employé de ' + esc(d.employee?.name || ''))}.</span>
-        <button type="button" class="d8p-btn" id="d8pBackBannerBtn">← Quitter l’aperçu</button>
-      </div>` : ''}
-
-      ${isFisc ? `
-      <nav class="d8p-nav" aria-label="Dossiers officiels">
-        <button type="button" data-ptab="ledger" class="${s.tab === 'ledger' ? 'active' : ''}">
-          📒 Cahier de compte de l’entreprise
-        </button>
-        <button type="button" data-ptab="payroll" class="${s.tab === 'payroll' ? 'active' : ''}">
-          🧾 Fiches de paie des employés (${emps.length})
-        </button>
-        <button type="button" data-ptab="fisc" class="${s.tab === 'fisc' ? 'active' : ''}">
-          🏛️ Déclarations fiscales
-        </button>
-      </nav>` : ''}
-
-      <div class="d8p-controls">
-        <div class="d8p-controls-group">
-          <label style="font-size:12px;font-weight:700;color:var(--s-muted)">Période :</label>
-          <select id="d8pWeekSelect">${weekOptions}</select>
-          ${empOptions}
-          ${ledgerFilters}
-        </div>
-        <div style="font-size:11.5px;color:var(--s-muted)">
-          Dernière synchronisation : <strong>${esc(fmtDateTimeFr(d.updatedAt))}</strong>
+    <main class="d8p-main">
+      <div class="d8p-toolbar">
+        ${isFisc ? `
+          <div class="d8p-tabs" role="tablist">
+            <button type="button" data-ptab="ledger" class="active">📒 Cahier de compte</button>
+            <button type="button" data-ptab="payroll">🧾 Fiches de paie (${(payrollData.slips || []).length})</button>
+            <button type="button" data-ptab="fisc">🏛️ Déclarations fiscales (${(fiscData.declarations || []).length})</button>
+          </div>
+        ` : `
+          <div style="font:800 14px/1.3 var(--s-font-head);color:var(--s-ink)">
+            🧾 Bulletins de salaire de ${esc(p.employee?.name || 'Collaborateur')} (${(payrollData.slips || []).length} période${(payrollData.slips || []).length > 1 ? 's' : ''})
+          </div>
+        `}
+        <div class="d8p-filters">
+          <label>Semaine :
+            <select id="d8pWeekSel">
+              <option value="ALL">Toutes les périodes (${allWeeks.length})</option>
+              ${allWeeks.slice().reverse().map(w => `<option value="${esc(w)}" ${w === defaultWeek ? 'selected' : ''}>${esc(fmtWeekLabel(w))}</option>`).join('')}
+            </select>
+          </label>
+          ${isFisc ? `
+            <label id="d8pEmpWrap" hidden>Employé :
+              <select id="d8pEmpSel">
+                <option value="ALL">Tous les employés (${(payrollData.employees || []).length})</option>
+                ${(payrollData.employees || []).map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.role)})</option>`).join('')}
+              </select>
+            </label>
+            <label id="d8pSearchWrap">Recherche :
+              <input type="search" id="d8pSearchInp" placeholder="Libellé, client, agent…">
+            </label>
+          ` : ''}
         </div>
       </div>
-
-      <div class="d8-sheets-wrap" id="d8pSheetsHost">
-        ${activeSheetsHtml}
-      </div>
-    </div>
+      <div id="d8pSheets" class="d8-sheets-wrap"></div>
+    </main>
   `;
 
+  let curTab = defaultTab;
+  const weekSel = portalRoot.querySelector('#d8pWeekSel');
+  const empSel = portalRoot.querySelector('#d8pEmpSel');
+  const empWrap = portalRoot.querySelector('#d8pEmpWrap');
+  const searchInp = portalRoot.querySelector('#d8pSearchInp');
+  const searchWrap = portalRoot.querySelector('#d8pSearchWrap');
+  const sheetsWrap = portalRoot.querySelector('#d8pSheets');
+  let currentItems = [];
+
+  function buildActiveItems() {
+    const wk = weekSel ? weekSel.value : 'ALL';
+    if (curTab === 'ledger') {
+      const q = searchInp ? searchInp.value : '';
+      const rows = buildLedgerReceiptRows(ledgerData, wk, q);
+      const fname = `cahier-de-compte-${wk === 'ALL' ? 'complet' : wk}.png`;
+      return [{
+        title: `📒 Cahier de compte — ${wk === 'ALL' ? 'Toutes les périodes' : fmtWeekLabel(wk)}`,
+        filename: fname,
+        rows
+      }];
+    } else if (curTab === 'payroll') {
+      const empId = isFisc ? (empSel ? empSel.value : 'ALL') : (p.employee?.id || 'ALL');
+      return buildPayslipItems(payrollData, wk, empId);
+    } else {
+      return buildFiscItems(fiscData, wk);
+    }
+  }
+
+  function refreshView() {
+    if (empWrap) empWrap.hidden = (curTab !== 'payroll');
+    if (searchWrap) searchWrap.hidden = (curTab !== 'ledger');
+    currentItems = buildActiveItems();
+    renderReceiptPreviewCards(currentItems, sheetsWrap);
+  }
+
   portalRoot.querySelectorAll('[data-ptab]').forEach(btn => {
-    btn.onclick = () => { s.tab = btn.dataset.ptab; renderPortalView(); };
+    btn.addEventListener('click', () => {
+      portalRoot.querySelectorAll('[data-ptab]').forEach(b => b.classList.toggle('active', b === btn));
+      curTab = btn.dataset.ptab;
+      refreshView();
+    });
   });
-  const wkSel = document.getElementById('d8pWeekSelect');
-  if (wkSel) wkSel.onchange = () => { s.weekFilter = wkSel.value; renderPortalView(); };
-  const empSel = document.getElementById('d8pEmpSelect');
-  if (empSel) empSel.onchange = () => { s.empFilter = empSel.value; renderPortalView(); };
-  const ltSel = document.getElementById('d8pLedgerType');
-  if (ltSel) ltSel.onchange = () => { s.ledgerType = ltSel.value; renderPortalView(); };
-  const sInp = document.getElementById('d8pSearch');
-  if (sInp) {
-    sInp.oninput = () => {
-      s.search = sInp.value;
-      const host = document.getElementById('d8pSheetsHost');
-      if (host && isFisc && s.tab === 'ledger') {
-        host.innerHTML = renderLedgerSheetHTML(d.ledger, { week: s.weekFilter, type: s.ledgerType, search: s.search });
-      }
-    };
-  }
-  document.getElementById('d8pThemeBtn').onclick = () => { if (window.d8ToggleTheme) window.d8ToggleTheme(); };
-  document.getElementById('d8pPrintCurrentBtn').onclick = () => {
-    const host = document.getElementById('d8pSheetsHost');
-    if (host) triggerA4Print(host.innerHTML, printTitle);
-  };
-  const all3Btn = document.getElementById('d8pPrintAll3Btn');
-  if (all3Btn) {
-    all3Btn.onclick = () => {
-      const combined = [
-        renderLedgerSheetHTML(d.ledger, { week: s.weekFilter }),
-        renderPayslipsSheetsHTML(d.payroll, { week: s.weekFilter === 'all' ? (weeksList[weeksList.length - 1] || 'all') : s.weekFilter, employeeId: 'all', agencyName }),
-        renderFiscSheetsHTML(d.fisc, { week: s.weekFilter, agencyName })
-      ].join('\n');
-      triggerA4Print(combined, `Dynasty8_Dossier_Complet_Controle_${s.weekFilter}`);
-    };
-  }
-  document.getElementById('d8pExitBtn').onclick = closePortalView;
-  const backBanner = document.getElementById('d8pBackBannerBtn');
-  if (backBanner) backBanner.onclick = closePortalView;
-  const refBtn = document.getElementById('d8pRefreshBtn');
-  if (refBtn) {
-    refBtn.onclick = async () => {
-      refBtn.disabled = true;
-      try { await verifyAndOpenPortalCode(s.code, { silentToast: false, keepTab: s.tab, keepWeek: s.weekFilter }); }
-      finally { refBtn.disabled = false; }
-    };
-  }
-}
+  if (weekSel) weekSel.addEventListener('change', refreshView);
+  if (empSel) empSel.addEventListener('change', refreshView);
+  if (searchInp) searchInp.addEventListener('input', refreshView);
 
-async function verifyAndOpenPortalCode(rawCode, opts = {}) {
-  const clean = String(rawCode || '').trim();
-  if (normalizePortalCode(clean).length < 4) {
-    gateMessage('Veuillez entrer un code d’accès valide (au moins 4 caractères).', true);
-    return false;
-  }
-  const res = assert(await client.rpc('access_portal_by_code', { p_code: clean }));
-  if (!res || !res.ok) {
-    gateMessage((res && res.error) || 'Code d’accès invalide.', true);
-    return false;
-  }
-  try { sessionStorage.setItem('d8_portal_code', clean); } catch (e) {}
-  openPortalWithData(res, { code: clean, initialTab: opts.keepTab });
-  if (opts.keepWeek && portalSession) {
-    portalSession.weekFilter = opts.keepWeek;
-    renderPortalView();
-  }
-  if (!opts.silentToast) toast('Accès autorisé · Documents à jour chargés', 'success');
-  return true;
-}
+  portalRoot.querySelector('#d8pPrintBtn').addEventListener('click', () => {
+    const merged = combineReceiptItems(currentItems, `selection-${curTab}.png`);
+    if (merged && typeof window.d8OpenReceiptRows === 'function') {
+      window.d8OpenReceiptRows(merged.rows, merged.filename);
+    }
+  });
+  portalRoot.querySelector('#d8pExportPngBtn').addEventListener('click', () => {
+    const merged = combineReceiptItems(currentItems, `selection-${curTab}.png`);
+    if (merged && typeof window.d8ExportReceiptPng === 'function') {
+      window.d8ExportReceiptPng(merged.rows, merged.filename);
+    }
+  });
+  portalRoot.querySelector('#d8pThemeBtn').addEventListener('click', () => {
+    const d = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('d8_dark', d ? '1' : '0'); } catch (_) {}
+  });
+  portalRoot.querySelector('#d8pRefreshBtn').addEventListener('click', async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try {
+      const fresh = await verifyAccessCodeOnSupabase(activePortalCode);
+      activePortalPayload = fresh;
+      renderPortalUI();
+      if (typeof toast === 'function') toast('Documents actualisés.', 'ok');
+    } catch (err) {
+      if (typeof toast === 'function') toast(err.message || 'Erreur lors de l’actualisation', 'err');
+    } finally {
+      b.disabled = false;
+    }
+  });
+  portalRoot.querySelector('#d8pLogoutBtn').addEventListener('click', closePortalAndReturnToGate);
 
-document.getElementById('d8PortalCodeForm').onsubmit = async e => {
-  e.preventDefault();
-  const input = document.getElementById('d8PortalCodeInput');
-  const btn = document.getElementById('d8PortalCodeSubmit');
-  btn.disabled = true;
-  gateMessage('Vérification du code d’accès…');
-  try {
-    await verifyAndOpenPortalCode(input.value, { silentToast: false });
-  } catch (err) {
-    gateMessage('Erreur de connexion au portail : ' + failure(err), true);
-  } finally {
-    btn.disabled = false;
-  }
-};
+  refreshView();
+}
 
 /* ============================================================================
-   MODALE ADMIN : CENTRE D'IMPRESSION A4 & GESTION DES CODES D'ACCÈS
+   MODALE ADMIN : CENTRE D'IMPRESSION REÇU DIRECT & GESTION DES CODES D'ACCÈS
    ============================================================================ */
 const docsDialog = document.createElement('dialog');
 docsDialog.id = 'd8DocsDialog';
@@ -5976,7 +5604,7 @@ function renderDocsDialog() {
               <div style="font-size:11.5px;color:var(--s-muted)">Grade ${esc(String(emp.grade))} (${esc(String(emp.pct))}%) · Fixe ${fmt(emp.baseSalary)}</div>
             </div>
             <button type="button" class="d8p-btn" style="padding:6px 10px;font-size:11px" data-preview-emp="${esc(emp.id)}" title="Voir exactement l'interface de cet employé">
-              👁 Aperçu
+              ▤ Aperçu reçu
             </button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -6004,7 +5632,7 @@ function renderDocsDialog() {
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-            <button type="button" class="d8p-btn" id="d8PreviewFiscPortalBtn">👁 Voir l’interface Contrôleur</button>
+            <button type="button" class="d8p-btn" id="d8PreviewFiscPortalBtn">▤ Voir le portail Contrôleur</button>
             <button type="button" class="d8p-btn" id="d8ForceSyncPortalBtn">↻ Synchroniser maintenant</button>
           </div>
         </div>
@@ -6155,6 +5783,16 @@ function renderDocsDialog() {
     </div>
   `;
 
+  // Tous les dossiers Admin sont prévisualisés comme image PNG générée par le canvas #weeklyReport.
+  const receiptHost = document.getElementById('d8dSheetsHost');
+  if (receiptHost) {
+    let receiptItems = [];
+    if (docsState.tab === 'ledger') receiptItems = [{title:'📒 Cahier de compte',fileTag:`Dynasty8_Cahier_${docsState.week}`,rows:buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search})}];
+    if (docsState.tab === 'payroll') receiptItems = buildPayslipItems(snap.payroll,{week:docsState.week,employeeId:docsState.empId});
+    if (docsState.tab === 'fisc') receiptItems = buildFiscItems(snap.fisc,{week:docsState.week});
+    renderReceiptPreviewCards(receiptItems, receiptHost);
+  }
+
   updateDocsSyncBadge();
 
   document.getElementById('d8DocsCloseBtn').onclick = () => docsDialog.close();
@@ -6168,7 +5806,7 @@ function renderDocsDialog() {
       renderPayslipsSheetsHTML(snap.payroll, { week: wk === 'all' ? (weeks[weeks.length - 1] || 'all') : wk, employeeId: 'all', agencyName: snap.agencyName }),
       renderFiscSheetsHTML(snap.fisc, { week: wk, agencyName: snap.agencyName })
     ].join('\n');
-    triggerA4Print(all3, `Dynasty8_Dossier_Complet_${wk}`);
+    const bundle=[{title:'Cahier de compte',rows:buildLedgerReceiptRows(snap.ledger,{week:wk})},...buildPayslipItems(snap.payroll,{week:wk==='all'?'all':wk,employeeId:'all'}),...buildFiscItems(snap.fisc,{week:wk})]; const merged=combineReceiptItems(bundle); window.d8OpenReceiptRows(merged,`Dynasty8_Dossier_Complet_${wk}.png`);
   };
 
   docsDialog.querySelectorAll('[data-copy-code]').forEach(b => {
@@ -6263,7 +5901,7 @@ function renderDocsDialog() {
       docsState.search = dSearch.value;
       const host = document.getElementById('d8dSheetsHost');
       if (host && docsState.tab === 'ledger') {
-        host.innerHTML = renderLedgerSheetHTML(snap.ledger, { week: docsState.week, type: docsState.ledgerType, search: docsState.search });
+        renderReceiptPreviewCards([{title:'Cahier de compte',fileTag:'Dynasty8_Cahier.png',rows:buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search})}],host);
       }
     };
   }
@@ -6271,7 +5909,7 @@ function renderDocsDialog() {
   if (printBtn) {
     printBtn.onclick = () => {
       const host = document.getElementById('d8dSheetsHost');
-      if (host) triggerA4Print(host.innerHTML, currentPrintTitle);
+      if (host) { const rows=docsState.tab==='ledger'?buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search}):docsState.tab==='payroll'?combineReceiptItems(buildPayslipItems(snap.payroll,{week:docsState.week,employeeId:docsState.empId})):combineReceiptItems(buildFiscItems(snap.fisc,{week:docsState.week})); window.d8OpenReceiptRows(rows,`${currentPrintTitle}.png`); }
     };
   }
 
@@ -6449,6 +6087,63 @@ render = function () {
   } catch (e) {}
 };
 
+// Portail fermé : deux choix visibles, sans mode public ni lecteur seul.
+const portalGateEl = document.getElementById('cloudGate');
+const gateLogin = portalGateEl.querySelector('.cloud-login');
+const gateForm = document.getElementById('cloudAuthForm');
+const gateLinks = document.getElementById('cloudAuthLinks');
+const gateTabs = document.createElement('div');
+gateTabs.className = 'd8-gate-tabs';
+gateTabs.innerHTML = '<button type="button" data-gate-tab="code">🔐 Code d’accès (Paie / FISC)</button><button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>';
+gateLogin.insertBefore(gateTabs, gateForm);
+const codePane = document.createElement('form');
+codePane.id = 'd8GateCodePane';
+codePane.innerHTML = '<label class="d8-code-input-wrap">Saisissez votre code d’accès<input id="d8PortalCodeInput" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" required minlength="4" placeholder="Ex. D8-XX-1234"></label><button type="submit" id="d8PortalCodeSubmit">Accéder à mon espace</button><p id="d8PortalCodeMessage" role="status" aria-live="polite"></p><div class="d8-gate-profiles"><div class="d8-gate-prof-card"><strong>🏛️ Contrôleur Fiscal</strong>Accès aux trois dossiers officiels.</div><div class="d8-gate-prof-card"><strong>🧾 Employé</strong>Accès à ses propres fiches de paie.</div></div>';
+gateLogin.insertBefore(codePane, gateForm);
+let activeGateTab = 'code';
+function switchGateTab(tab) {
+  activeGateTab = tab === 'admin' ? 'admin' : 'code';
+  const isCode = activeGateTab === 'code';
+  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === activeGateTab));
+  codePane.hidden = !isCode;
+  gateForm.hidden = isCode;
+  gateLinks.hidden = isCode;
+  document.getElementById('cloudAgencyOnboarding').hidden = true;
+  document.getElementById('cloudGateTitle').textContent = isCode ? 'Accédez à votre espace.' : 'Connectez-vous à votre agence.';
+  document.getElementById('cloudGateIntro').textContent = isCode ? 'Entrez le code remis par la direction Dynasty 8.' : 'Espace réservé à l’administrateur. Connectez-vous avec le compte administrateur de l’agence.';
+  gateMessage('');
+}
+gateTabs.addEventListener('click', ev => { const b=ev.target.closest('[data-gate-tab]'); if(b) switchGateTab(b.dataset.gateTab); });
+async function verifyAccessCodeOnSupabase(rawCode) {
+  const result = await client.rpc('access_portal_by_code', { p_code: String(rawCode || '').trim() });
+  const data = result && result.data;
+  if (result && result.error) throw new Error(result.error.message || 'Vérification du code impossible.');
+  if (!data || data.ok !== true) throw new Error((data && data.error) || 'Code invalide ou révoqué.');
+  return data;
+}
+async function verifyAndOpenPortalCode(rawCode, opts = {}) {
+  const msg = document.getElementById('d8PortalCodeMessage');
+  if (msg) msg.textContent = 'Vérification du code…';
+  const button = document.getElementById('d8PortalCodeSubmit');
+  if (button) button.disabled = true;
+  try {
+    const data = await verifyAccessCodeOnSupabase(rawCode);
+    const payload = { ...data, company_name:data.agencyName || 'Dynasty 8 Immo', updated_at:data.updatedAt || null };
+    if (data.role === 'employee' && data.employee) payload.employee = data.employee;
+    try { sessionStorage.setItem('d8_portal_code', String(rawCode).trim()); } catch (_) {}
+    openPortalWithPayload(payload, rawCode);
+    if (!opts.silentToast && typeof toast === 'function') toast('Code accepté. Bienvenue dans votre espace.', 'ok');
+    return true;
+  } catch (err) {
+    if (msg) msg.textContent = err.message || 'Code invalide. Vérifiez puis réessayez.';
+    return false;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+window.verifyAccessCodeOnSupabase = verifyAccessCodeOnSupabase;
+codePane.addEventListener('submit', ev => { ev.preventDefault(); void verifyAndOpenPortalCode(document.getElementById('d8PortalCodeInput').value); });
+
 showPublic = async function () {
   document.body.classList.remove('d8-public', 'd8-public-auth', 'cloud-preview', 'd8-portal-open');
   publicRoot.hidden = true;
@@ -6480,9 +6175,7 @@ showPublic = async function () {
   switchGateTab('code');
 };
 
-if (!C.ready && !C.user && currentAuthMode !== 'password') {
-  switchGateTab('code');
-}
+if (!C.ready && !C.user && currentAuthMode !== 'password') switchGateTab('code');
 
 C.openDocsDialog = openDocsDialog;
 C.syncPortalSnapshot = syncPortalSnapshot;
@@ -7967,6 +7660,6 @@ html.dark .w-8.h-8.rounded-xl.bg-amber-400{filter:drop-shadow(0 2px 12px rgba(25
 
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac1baaced56450',t:'MTc5NzQwNzU0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac1baaced56450',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac38e02ec0142f',t:'MTc5NzQwODczNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac38e02ec0142f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
