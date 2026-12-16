@@ -1357,9 +1357,13 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
   // =========================================================================
   // La TVA est désactivée : les montants saisis sont utilisés tels quels.
   const tvaOf = () => 0;
-  const commOf = e => e.type === "in" && e.agent && +e.pct > 0
-    ? Math.max(0, (+e.amount || 0) - (+e.cost || 0)) * e.pct / 100
-    : 0;
+  const commOf = e => {
+    const snap = e?.date && e?.agent && window.D8_WEEK_LOCK_SNAPSHOTS?.[monday(e.date)]?.[e.agent];
+    const pct = snap ? Number(snap.pct) : Number(e?.pct || 0);
+    return e?.type === "in" && e?.agent && pct > 0
+      ? Math.max(0, (+e.amount || 0) - (+e.cost || 0)) * pct / 100
+      : 0;
+  };
 
   // Report des déficits FISC (option) : une semaine négative réduit la base des semaines suivantes
   function carryFor(wk) {
@@ -1403,7 +1407,10 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     return { brut, tva, recu, cost, benef, achatOut, imp, net, out, comm, profit, inv, final: profit - inv };
   }
 
-  const salOf = a => +gradeSal[a.grade] || 0;
+  const salOf = (a, wk = week) => {
+    const snap = wk && a?.id && window.D8_WEEK_LOCK_SNAPSHOTS?.[wk]?.[a.id];
+    return snap && Number.isFinite(Number(snap.fixed)) ? Number(snap.fixed) : (+gradeSal[a.grade] || 0);
+  };
   const gradeDoc = () => ({
     p1: gradePct[1], p2: gradePct[2], p3: gradePct[3], p4: gradePct[4],
     s1: gradeSal[1], s2: gradeSal[2], s3: gradeSal[3], s4: gradeSal[4]
@@ -1523,7 +1530,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
   function agChange() {
     const a = agents.find(x => x.id === $("#ag").value);
     if (a && $("#ty").value === "out" && $("#ct").value === "Salaires") {
-      $("#am").value = salOf(a) || "";
+      $("#am").value = salOf(a, week) || "";
     }
     updateLivePreviews();
   }
@@ -2392,7 +2399,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     const rows = agents.map(a => {
       const sales = wl.filter(e => e.type !== "out" && e.agent === a.id);
       const commission = sales.reduce((sum, e) => sum + commOf(e), 0);
-      const fixed = salOf(a);
+      const fixed = salOf(a, week);
       return { agent: a, fixed, commission, total: fixed + commission, salesCount: sales.length };
     });
     const fixedTotal = rows.reduce((sum, r) => sum + r.fixed, 0);
@@ -2476,7 +2483,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 
     agents.forEach(a => {
       const cm = wl.filter(e => e.agent === a.id).reduce((s, e) => s + commOf(e), 0);
-      const tot = salOf(a) + cm;
+      const tot = salOf(a, week) + cm;
       h += `
         <tr class="hover:bg-slate-50 dark:hover:bg-white/[0.02]">
           <td class="py-2.5 px-3.5 font-sans">
@@ -2499,7 +2506,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
               ${[1, 2, 3, 4].map(g => `<option value="${g}"${+a.grade === g ? " selected" : ""}>Grade ${g} (${num(gradePct[g], 0)}%)</option>`).join("")}
             </select>
           </td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">${fmt(salOf(a))}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">${fmt(salOf(a, week))}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap text-violet-400">${fmt(cm)}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap font-extrabold text-emerald-500">${fmt(tot)}</td>
           <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
@@ -2510,7 +2517,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 
     h += `</tbody>`;
     if (agents.length) {
-      const ts = agents.reduce((s, a) => s + salOf(a), 0);
+      const ts = agents.reduce((s, a) => s + salOf(a, week), 0);
       const tc = agents.reduce((s, a) => s + wl.filter(e => e.agent === a.id).reduce((q, e) => q + commOf(e), 0), 0);
       h += `
         <tfoot>
@@ -2619,9 +2626,9 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     $("#pay").onclick = () => {
       let count = 0;
       agents.forEach(a => {
-        if (!(salOf(a) > 0)) return;
+        if (!(salOf(a, week) > 0)) return;
         if (entries.some(e => e.cat === "Salaires" && e.agent === a.id && e.date && monday(e.date) === week)) return;
-        const e = { date: week, type: "out", cat: "Salaires", label: "Salaire " + a.name, amount: salOf(a), agent: a.id, agentName: a.name };
+        const e = { date: week, type: "out", cat: "Salaires", label: "Salaire " + a.name, amount: salOf(a, week), agent: a.id, agentName: a.name };
         save(() => db.collection("entries").add(e), () => entries.push({ ...e, id: "l" + (++seq) }));
         count++;
       });
@@ -3435,7 +3442,7 @@ window.Cloud=(()=>{
 const API_URL='https://odygabhzxxdcfepbqlin.supabase.co';
 const PUBLIC_KEY='sb_publishable_wt2z6LLh-YKTx5rBKBWfsg_1P_efi5_';
 const client=window.supabase.createClient(API_URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const C={client,agency:null,role:null,user:null,properties:[],records:new Map(),settings:{},branding:{},pending:0,ready:false,generation:0,pendingProperty:null,memberships:[]};
+const C={client,agency:null,role:null,user:null,properties:[],records:new Map(),weekLocks:[],settings:{},branding:{},pending:0,ready:false,generation:0,pendingProperty:null,memberships:[]};
 let currentAuthMode='login',refreshTimer=null,realtime=null,refreshing=false,chain=Promise.resolve(),signedImageTimer=null,lastLoadAt=0,refreshOnFocusTimer=null,publicViewLoading=false;
 const UUID=()=>crypto.randomUUID();
 const failure=e=>e?.message||String(e||'Erreur inconnue');
@@ -3454,7 +3461,7 @@ gate.addEventListener('click',e=>{const b=e.target.closest('[data-authmode]');if
 document.getElementById('cloudAuthForm').onsubmit=async e=>{e.preventDefault();const button=document.getElementById('cloudAuthSubmit');button.disabled=true;try{const fd=new FormData(e.target),email=String(fd.get('email')),password=String(fd.get('password'));const redirect=location.href.split('#')[0].split('?')[0];if(['signup','reset'].includes(currentAuthMode)&&location.protocol==='file:')throw Error('Publiez d’abord ce fichier sur votre hébergement HTTPS. Les emails de confirmation doivent revenir vers une adresse de site autorisée.');if(currentAuthMode==='password'){assert(await client.auth.updateUser({password}));authMode('login');await bootstrap();return;}if(currentAuthMode==='login'){assert(await client.auth.signInWithPassword({email,password}));await bootstrap();}else if(currentAuthMode==='signup'){assert(await client.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));gateMessage('Compte créé. Consultez votre email, confirmez votre adresse puis connectez-vous. Pour rejoindre une agence, son administrateur peut vous attribuer le rôle Administrateur.');}else{assert(await client.auth.resetPasswordForEmail(email,{redirectTo:redirect}));gateMessage('Si ce compte existe, un lien de réinitialisation sera envoyé.');}}catch(error){gateMessage(failure(error),true);}finally{button.disabled=false;}};
 document.getElementById('cloudCreateAgency').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{assert(await client.rpc('create_agency',{p_name:String(new FormData(e.target).get('agency')).trim()}));await bootstrap();}catch(error){gateMessage(failure(error),true);}finally{button.disabled=false;}};
 document.getElementById('cloudCheckAccess').onclick=()=>void bootstrap();document.getElementById('cloudGateLogout').onclick=()=>void logout();
-function clearData(){entries=[];agents=[];investors=[];C.properties=[];C.records.clear();C.role=null;C.user=null;C.ready=false;C.agency=null;C.settings={};C.branding={};readOnly=true;setRO(true);render();drawProperties();document.querySelector('.d8-photo img').src=originalImage;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('cloudPropertyRows').replaceChildren();status('Connexion requise');}
+function clearData(){entries=[];agents=[];investors=[];C.properties=[];C.records.clear();C.weekLocks=[];window.D8_WEEK_LOCK_SNAPSHOTS={};C.role=null;C.user=null;C.ready=false;C.agency=null;C.settings={};C.branding={};readOnly=true;setRO(true);render();drawProperties();document.querySelector('.d8-photo img').src=originalImage;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.getElementById('cloudPropertyRows').replaceChildren();status('Connexion requise');}
 async function logout(){C.generation++;if(realtime){client.removeChannel(realtime);realtime=null;}clearInterval(refreshTimer);refreshTimer=null;clearInterval(signedImageTimer);signedImageTimer=null;locked(true);clearData();assert(await client.auth.signOut());await showPublicView();}
 function syncReadOnlyControls(){
   document.querySelectorAll('main :is(input,select,textarea),#ri,#rt').forEach(el=>{
@@ -3479,7 +3486,7 @@ function syncReadOnlyControls(){
 }
 function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
 async function allRecords(){const output=[];for(let offset=0;offset<100000;offset+=500){const data=assert(await client.from('records').select('*').eq('agency_id',C.agency).is('deleted_at',null).order('created_at').order('id').range(offset,offset+499));output.push(...data);if(data.length<500)return output;}throw Error('Volume supérieur à 100 000 enregistrements : une pagination serveur dédiée est nécessaire.');}
-async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}if(membership.role!=='admin')throw Error('Accès réservé à l’administrateur de l’agence.');const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={};[rows,settings]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data)]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));
+async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}if(membership.role!=='admin')throw Error('Accès réservé à l’administrateur de l’agence.');const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={},locks=[];[rows,settings,locks]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data),client.from('week_locks').select('*').eq('agency_id',aid).then(r=>assert(r))]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));
 if(generation!==C.generation||aid!==C.agency)return;
 /* Lecture vide alors qu'on avait déjà des données : on conserve l'écran. */
 const emptyRead=!(rows.length)&&C.records.size>0;
@@ -3489,7 +3496,7 @@ if(emptyRead&&!load.warnedEmpty){
   status('Lecture vide : données précédentes conservées.');
   notify('La base a renvoyé une liste vide alors que des données étaient affichées : elles sont conservées telles quelles. Vérifiez la connexion puis rechargez la page (F5).','warn');
 }
-C.role=membership.role;C.branding=brand.data||{};C.settings=settings;
+C.role=membership.role;C.branding=brand.data||{};C.settings=settings;C.weekLocks=locks||[];d8SyncWeekLockSnapshots();
 if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:0,carry:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();await applyBranding();status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
 async function bootstrap(){if(currentAuthMode==='password')return;try{const {session}=assert(await client.auth.getSession());if(!session){clearData();await showPublicView();return;}C.user=session.user;const memberships=assert(await client.from('memberships').select('agency_id,role').eq('user_id',session.user.id));C.memberships=memberships;if(!memberships.length){clearData();C.user=session.user;locked(true);document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;document.getElementById('cloudAgencyOnboarding').hidden=false;document.getElementById('cloudGateTitle').textContent='Bienvenue, votre compte est prêt.';gateMessage('Connecté : '+session.user.email);return;}const selected=memberships.find(m=>m.agency_id===C.agency&&m.role==='admin')||memberships.find(m=>m.role==='admin');if(!selected){clearData();C.user=session.user;document.getElementById('cloudAuthForm').hidden=true;document.getElementById('cloudAuthLinks').hidden=true;const onboarding=document.getElementById('cloudAgencyOnboarding');onboarding.hidden=false;onboarding.querySelector('p').textContent='Ce compte n’a pas le rôle Administrateur. Déconnectez-vous et utilisez un compte administrateur.';document.getElementById('cloudCreateAgency').hidden=true;document.getElementById('cloudCheckAccess').hidden=true;document.getElementById('cloudGateLogout').hidden=false;gateMessage('Accès réservé à l’administrateur.',true);locked(true);return;}if(C.agency!==selected.agency_id){C.generation++;C.agency=selected.agency_id;}C.role='admin';await load();if(!C.ready)return;locked(false);syncRole();if(!refreshTimer)refreshTimer=setInterval(()=>{if(C.ready&&C.pending===0&&!document.hidden&&!userIsEditing())void load().catch(()=>{});},30000);// Cross-device refresh uses polling and focus refresh; no WebSocket dependency.
@@ -3507,7 +3514,7 @@ db={collection(name){const kind=kinds[name];if(!kind)throw Error('Collection non
 save=function(fn){if(readOnly){notify('Lecture seule : modification refusée.','warn');return Promise.resolve(false);}return C.run(fn).then(()=>true).catch(()=>false);};
 persist=function(){};initLocal=function(){throw Error('Stockage local désactivé dans cette version connectée.');};adminToggle=()=>showManage();setupAdmin=function(){};importFile=file=>void importBackup(file);
 const originalShowTab=showTab;showTab=function(t,...rest){const aliases={saisie:'ops',agents:'equipe',salaires:'equipe',tenue:'compta',hist:'compta',invest:'banque',bk:'banque'};return originalShowTab(aliases[t]||t,...rest);};
-const originalRender=render;render=function(){originalRender();if(C.ready){syncRole();}};
+const originalRender=render;render=function(){originalRender();if(C.ready){syncRole();d8ShowWeekLockBanner();}};
 // Prevent false optimistic success messages emitted by legacy handlers before save resolves.
 const originalToast=toast;toast=function(message,type='info'){if(C.pending>0&&type==='success')return;originalToast(message,type);};
 const form=document.getElementById('f');form.addEventListener('submit',e=>{if(readOnly||!C.ready){e.preventDefault();e.stopImmediatePropagation();return;}C.submittingProperty=C.pendingProperty?{...C.pendingProperty}:null;const f=new FormData(form),amount=+document.getElementById('am').value,day=document.getElementById('dt').value,label=document.getElementById('lb').value.trim();if(entries.some(en=>en.id!==editId&&en.date===day&&en.label===label&&+en.amount===amount)&&!confirm('Une opération semblable existe déjà. Continuer ?')){C.submittingProperty=null;e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -3881,8 +3888,11 @@ function buildAdminDocuments() {
     const payslips = weeks.map(wk => {
       const wl = byWk[wk] || [];
       const sales = wl.filter(e => !e.bank && e.type === 'in' && e.agent === a.id);
+      const lockedTerms=(C.weekLocks||[]).find(r=>String(r.week).slice(0,10)===wk)?.payroll_snapshot?.[a.id]||null;
       const commission = sales.reduce((s, e) => s + commOf(e), 0);
-      const fixed = salOf(a);
+
+      const fixed = lockedTerms&&Number.isFinite(+lockedTerms.fixed)?+lockedTerms.fixed:(+gradeSal[a.grade]||0);
+
       const total = fixed + commission;
       const autoSalEntry = wl.find(e => e.type === 'out' && e.cat === 'Salaires' && (
         e.agent === a.id || (a.name && String(e.label || '').toLowerCase().includes(String(a.name).toLowerCase()))
@@ -3905,8 +3915,8 @@ function buildAdminDocuments() {
       return {
         week: wk,
         weekEnd: addDays(wk, 6),
-        grade: +a.grade || 1,
-        pct: num(gradePct[a.grade], 0),
+        grade: lockedTerms?.grade!=null?+lockedTerms.grade:(+a.grade||1),
+        pct: lockedTerms?.pct!=null?+lockedTerms.pct:num(gradePct[a.grade], 0),
         fixed,
         commission,
         total,
@@ -3929,7 +3939,7 @@ function buildAdminDocuments() {
     return {
       id: a.id,
       name: a.name || 'Employé',
-      grade: +a.grade || 1,
+      grade: (+C.weekLocks?.slice?.().sort((x,y)=>String(y.week).localeCompare(String(x.week))).find(r=>r.payroll_snapshot?.[a.id])?.payroll_snapshot?.[a.id]?.grade)||(+a.grade||1),
       pct: num(gradePct[a.grade], 0),
       baseSalary: salOf(a),
       phone: a.phone || '',
@@ -4404,55 +4414,90 @@ function d8WeekKeyFromDate(value) {
   const isoValue = String(value).slice(0,10);
   return /^\d{4}-\d{2}-\d{2}$/.test(isoValue) ? monday(isoValue) : '';
 }
+function d8SyncWeekLockSnapshots(){
+  const mapped={};
+  for(const row of (C.weekLocks||[])){
+    const wk=String(row.week||'').slice(0,10);if(!wk)continue;
+    let data=row.payroll_snapshot||{};if(typeof data==='string'){try{data=JSON.parse(data);}catch(e){data={};}}
+    mapped[wk]=data&&typeof data==='object'?data:{};
+  }
+  window.D8_WEEK_LOCK_SNAPSHOTS=mapped;
+}
+function d8FindWeekLock(wk){return (C.weekLocks||[]).find(r=>String(r.week||'').slice(0,10)===String(wk).slice(0,10))||null;}
 function d8IsWeekClosed(value) {
-  const wk = d8WeekKeyFromDate(value);
+  const wk=d8WeekKeyFromDate(value);if(!wk)return false;
+  if(d8FindWeekLock(wk))return true;
   const reopened=Array.isArray(C.branding?.reopenedWeeks)&&C.branding.reopenedWeeks.includes(wk);
   if(reopened)return false;
   const manual=Array.isArray(C.branding?.manualClosedWeeks)&&C.branding.manualClosedWeeks.includes(wk);
-  return !!wk && (wk < monday(iso(new Date())) || manual);
+  return wk<monday(iso(new Date()))||manual;
 }
 function d8AskWeekCorrection(value, action) {
-  if (!d8IsWeekClosed(value)) return '';
-  if (!C || C.role !== 'admin' || !C.ready) { notify('Cette semaine est clôturée. Seul l’Admin peut la rectifier.','warn'); return null; }
-  const wk=d8WeekKeyFromDate(value);
-  const reason=window.prompt(`Semaine clôturée (${fr(wk)}). Motif obligatoire pour ${action} :`,'');
-  if (!reason || !reason.trim()) { notify('Correction annulée : un motif est obligatoire.','warn'); return null; }
-  return reason.trim();
+  if(!d8IsWeekClosed(value))return '';
+  notify('Cette semaine est fermée. L’Admin doit d’abord la rouvrir dans Opérations.','warn');
+  return null;
 }
-function d8RecordWeekCorrection(value, action, reason, before, after) {
-  if (!reason) return;
-  const wk=d8WeekKeyFromDate(value);
-  const list=Array.isArray(C.branding?.weekCorrections)?C.branding.weekCorrections.slice():[];
-  list.push({week:wk,action:String(action),reason:String(reason),at:new Date().toISOString(),by:C.user?.email||'Admin',before:before||null,after:after||null});
-  C.branding={...(C.branding||{}),weekCorrections:list.slice(-500)};
-  void C.run(async()=>{await writeSettings(C.settings,C.branding);},'Correction de semaine enregistrée dans l’historique.').catch(()=>{});
+let d8CloseWizard=null;
+function d8OpenCloseAllPastWeeks(){
+  if(C.role!=='admin')return;
+  const current=monday(iso(new Date()));
+  const todo=[...new Set((entries||[]).filter(e=>e?.date&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>monday(e.date)))].filter(w=>w<current&&!d8FindWeekLock(w)).sort();
+  if(!todo.length){notify('Toutes les semaines passées contenant des opérations sont déjà clôturées.','info');return;}
+  let index=0;
+  const overlay=document.createElement('div');overlay.id='d8CloseWeeksWizard';overlay.style.cssText='position:fixed;inset:0;z-index:1000000;background:rgba(15,23,42,.68);display:flex;align-items:center;justify-content:center;padding:16px;';
+  document.body.append(overlay);d8CloseWizard=overlay;
+  const finish=()=>{overlay.remove();d8CloseWizard=null;d8ShowWeekLockBanner();render();};
+  const draw=()=>{
+    if(index>=todo.length){finish();notify('Toutes les semaines passées avec des opérations sont clôturées et figées.','success');return;}
+    const wk=todo[index];
+    const staff=(agents||[]).map(a=>{const terms=d8GetAgentTermsForWeek(a,wk);return{agent:a,grade:terms.grade||a.grade||1,pct:Number.isFinite(+terms.pct)?terms.pct:(+gradePct[a.grade]||0),fixed:Number.isFinite(+terms.fixed)?terms.fixed:(+gradeSal[a.grade]||0)};});
+    const rows=staff.length?staff.map(({agent,grade,pct,fixed})=>`<tr><td style="padding:10px 8px;border-bottom:1px solid #e5e7eb"><strong>${esc(agent.name||'Employé')}</strong></td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="1" max="4" step="1" value="${esc(grade)}" data-snap-grade="${esc(agent.id)}" style="width:76px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"></td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="0" max="100" step="0.01" value="${esc(pct)}" data-snap-pct="${esc(agent.id)}" style="width:100px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"> %</td><td style="padding:8px;border-bottom:1px solid #e5e7eb"><input required type="number" min="0" step="1" value="${esc(fixed)}" data-snap-fixed="${esc(agent.id)}" style="width:130px;padding:8px;border:1px solid #cbd5e1;border-radius:8px"></td></tr>`).join(''):'<tr><td colspan="4" style="padding:18px;text-align:center;color:#64748b">Aucun employé à enregistrer pour cette semaine.</td></tr>';
+    overlay.innerHTML=`<div role="dialog" aria-modal="true" style="width:min(920px,100%);max-height:90vh;overflow:auto;background:#fff;color:#172033;border-radius:18px;box-shadow:0 25px 80px rgba(0,0,0,.35);padding:22px;font:14px/1.5 Inter,system-ui,sans-serif"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#b45309">CLÔTURE DES SEMAINES PASSÉES · ${index+1}/${todo.length}</div><h2 style="font:700 22px Georgia,serif;margin:6px 0">Semaine du ${fr(wk)}</h2><p style="margin:0 0 14px;color:#475569">Confirme le grade, le pourcentage de commission et le salaire fixe de chaque employé pour cette semaine. Ces valeurs seront figées.</p></div><button type="button" data-wiz-cancel aria-label="Fermer" style="border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer">✕</button></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#f1f5f9"><th style="padding:9px">Employé</th><th style="padding:9px">Grade</th><th style="padding:9px">Commission</th><th style="padding:9px">Salaire fixe</th></tr></thead><tbody>${rows}</tbody></table></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap"><small style="color:#64748b">Après confirmation, cette semaine ne sera modifiable qu’après réouverture par l’Admin.</small><div style="display:flex;gap:8px"><button type="button" data-wiz-cancel style="padding:9px 13px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;font-weight:700;cursor:pointer">Annuler</button><button type="button" data-wiz-save style="padding:9px 15px;border:0;background:#f59e0b;color:#111827;border-radius:9px;font-weight:800;cursor:pointer">Confirmer et ${index+1<todo.length?'continuer':'terminer'}</button></div></div></div>`;
+    overlay.querySelectorAll('[data-wiz-cancel]').forEach(b=>b.onclick=finish);
+    overlay.querySelector('[data-wiz-save]').onclick=async()=>{
+      const snapshot={};
+      for(const {agent} of staff){
+        const id=String(agent.id),grade=Number(overlay.querySelector(`[data-snap-grade="${CSS.escape(id)}"]`)?.value),pct=Number(overlay.querySelector(`[data-snap-pct="${CSS.escape(id)}"]`)?.value),fixed=Number(overlay.querySelector(`[data-snap-fixed="${CSS.escape(id)}"]`)?.value);
+        if(!Number.isInteger(grade)||grade<1||grade>4||!Number.isFinite(pct)||pct<0||pct>100||!Number.isFinite(fixed)||fixed<0){notify('Vérifie le grade (1 à 4), le taux (0 à 100 %) et le salaire (positif ou nul).','warn');return;}
+        snapshot[id]={name:String(agent.name||'Employé'),grade,pct,fixed};
+      }
+      const btn=overlay.querySelector('[data-wiz-save]');btn.disabled=true;btn.textContent='Enregistrement…';
+      try{
+        const result=await client.rpc('d8_close_week',{p_agency:C.agency,p_week:wk,p_payroll_snapshot:snapshot});if(result.error)throw result.error;if(!result.data?.ok)throw new Error(result.data?.error||'La clôture a échoué.');
+        const saved=await client.from('week_locks').select('*').eq('agency_id',C.agency).eq('week',wk).single();if(saved.error)throw saved.error;
+        C.weekLocks=[...(C.weekLocks||[]).filter(r=>String(r.week).slice(0,10)!==wk),saved.data];
+        const reopened=(C.branding?.reopenedWeeks||[]).filter(x=>x!==wk),manual=(C.branding?.manualClosedWeeks||[]).filter(x=>x!==wk);
+        if(reopened.length!==(C.branding?.reopenedWeeks||[]).length||manual.length!==(C.branding?.manualClosedWeeks||[]).length){C.branding={...(C.branding||{}),reopenedWeeks:reopened,manualClosedWeeks:manual};try{await writeSettings(C.settings,C.branding);}catch(cleanupError){notify('La semaine est bien verrouillée côté serveur; un ancien marqueur de clôture n’a pas pu être nettoyé.','warn');}}
+        d8SyncWeekLockSnapshots();index++;draw();
+      }catch(error){notify('Clôture non enregistrée : '+failure(error),'error');btn.disabled=false;btn.textContent='Réessayer';}
+    };
+  };
+  draw();
 }
 function d8ShowWeekLockBanner() {
-  const host=document.getElementById('saisieCard'); if(!host)return;
-  let banner=document.getElementById('d8WeekLockBanner');
-  if(!banner){banner=document.createElement('div');banner.id='d8WeekLockBanner';banner.style.cssText='margin:0 0 14px;padding:11px 14px;border-radius:11px;font:700 12px/1.5 Inter,system-ui,sans-serif';host.prepend(banner);}
-  const wk=week, closed=d8IsWeekClosed(wk), revised=!!C.branding?.revisedWeeks?.[wk];
-  banner.style.cssText+=closed?';background:#fff7ed;border:1px solid #fdba74;color:#9a3412':';background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46';
+  const host=document.getElementById('saisieCard');if(!host||!C.ready)return;
+  let banner=document.getElementById('d8WeekLockBanner');if(!banner){banner=document.createElement('div');banner.id='d8WeekLockBanner';host.prepend(banner);}
+  const wk=week,lockedWeek=d8FindWeekLock(wk),legacyManual=!lockedWeek&&(C.branding?.manualClosedWeeks||[]).includes(wk)&&!(C.branding?.reopenedWeeks||[]).includes(wk),closed=d8IsWeekClosed(wk),current=monday(iso(new Date()));
+  banner.style.cssText='margin:0 0 14px;padding:11px 14px;border-radius:11px;font:700 12px/1.5 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;'+(closed?'background:#fff7ed;border:1px solid #fdba74;color:#9a3412':'background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46');
   banner.replaceChildren();
   const msg=document.createElement('span');
-  msg.textContent=(closed?'🔒 Semaine clôturée. Les rectifications Admin exigent un motif et sont historisées.':'🟢 Semaine ouverte; clôture automatique au début de la semaine suivante.')+(revised?' ⚠ Cette semaine a été révisée après rectification d’une période antérieure.':'');banner.append(msg);
+  msg.textContent=lockedWeek?'🔒 Semaine clôturée et verrouillée côté serveur. Les opérations et le calcul de paie sont figés.':(closed?'🔒 Semaine passée : lecture seule dans l’application. Clôture serveur et gel de paie à finaliser.':(wk>=current?'🟢 Semaine active.':'🟢 Semaine ouverte.'));
+  banner.append(msg);
   if(C.role==='admin'){
-    const button=document.createElement('button');button.type='button';button.textContent=closed?'🔓 Rouvrir cette semaine':'Clôturer cette semaine';button.style.cssText='margin-left:10px;padding:5px 9px;border-radius:7px;border:1px solid currentColor;font-weight:800;cursor:pointer';
-    button.onclick=async()=>{
-      if(closed){
-        if(!confirm('Rouvrir la semaine '+fr(wk)+' ? Les opérations de cette semaine redeviendront modifiables par l’Admin.'))return;
-        const reopened=[...(C.branding?.reopenedWeeks||[])];if(!reopened.includes(wk))reopened.push(wk);
-        const history=[...(C.branding?.weekCorrections||[]),{week:wk,action:'Réouverture',reason:'Réouverture par bouton Admin',at:new Date().toISOString(),by:C.user?.email||'Admin'}].slice(-500);
-        C.branding={...(C.branding||{}),reopenedWeeks:reopened,weekCorrections:history};
-        try{await writeSettings(C.settings,C.branding);d8ShowWeekLockBanner();notify('Semaine rouverte. Elle reste ouverte jusqu’à sa prochaine clôture manuelle ou selon la règle de clôture.','success');}catch(e){notify(failure(e),'error');}
-      }else{
-        if(!confirm('Clôturer définitivement la semaine '+fr(wk)+' ? Les corrections ultérieures exigeront un motif.'))return;
-        const list=[...(C.branding?.manualClosedWeeks||[])];if(!list.includes(wk))list.push(wk);const reopened=(C.branding?.reopenedWeeks||[]).filter(x=>x!==wk);C.branding={...(C.branding||{}),manualClosedWeeks:list,reopenedWeeks:reopened};
-        try{await writeSettings(C.settings,C.branding);d8ShowWeekLockBanner();notify('Semaine clôturée.','success');}catch(e){notify(failure(e),'error');}
-      }
+    const button=document.createElement('button');button.type='button';button.style.cssText='padding:6px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;font-weight:800;cursor:pointer';
+    if(lockedWeek||legacyManual){button.textContent='🔓 Rouvrir cette semaine';button.onclick=async()=>{
+      if(!confirm('Rouvrir la semaine '+fr(wk)+' ? Les opérations et calculs de paie pourront être modifiés; son instantané de paie sera supprimé et devra être confirmé à la prochaine clôture.'))return;
+      try{
+        C.branding={...(C.branding||{}),reopenedWeeks:[...new Set([...(C.branding?.reopenedWeeks||[]),wk])],manualClosedWeeks:(C.branding?.manualClosedWeeks||[]).filter(x=>x!==wk)};
+        await writeSettings(C.settings,C.branding);
+        const result=await client.rpc('d8_reopen_week',{p_agency:C.agency,p_week:wk});if(result.error)throw result.error;if(!result.data?.ok)throw new Error(result.data?.error||'Réouverture impossible.');
+        C.weekLocks=(C.weekLocks||[]).filter(r=>String(r.week).slice(0,10)!==wk);d8SyncWeekLockSnapshots();d8ShowWeekLockBanner();render();notify('Semaine rouverte.','success');
+      }catch(error){notify('Réouverture impossible : '+failure(error),'error');}
     };banner.append(button);
+    }else if(wk<current||wk===current){button.textContent='🔒 Clôturer les semaines passées';button.onclick=d8OpenCloseAllPastWeeks;banner.append(button);}
   }
 }
+
 function d8GetAgentTermsForWeek(agent, wk) {
   const history=(C.branding?.agentTermsHistory?.[agent.id]||[]).slice().sort((a,b)=>String(a.effectiveWeek).localeCompare(String(b.effectiveWeek)));
   let terms=history.length?{grade:+history[0].oldGrade||+agent.grade||1,pct:+history[0].oldPct||num(gradePct[agent.grade],0),fixed:+history[0].oldFixed||salOf(agent)}:{grade:+agent.grade||1,pct:num(gradePct[agent.grade],0),fixed:salOf(agent)};
@@ -4927,7 +4972,7 @@ addRecord=async function(kind,payload,id){
   const reason=d8AskWeekCorrection(payload?.date,'l’ajout d’une opération');
   if(reason===null)throw Error('Semaine clôturée : opération non enregistrée.');
   const result=await d8BaseAddRecord(kind,payload,id);
-  if(reason)d8RecordWeekCorrection(payload.date,'Ajout',reason,null,payload);
+  
   return result;
 };
 updateRecord=async function(kind,id,patch){
@@ -4938,7 +4983,7 @@ updateRecord=async function(kind,id,patch){
     const r2=reason||d8AskWeekCorrection(patch?.date,'le déplacement d’une opération');
     if(r2===null)throw Error('Semaine clôturée : déplacement refusé.');
     await d8BaseUpdateRecord(kind,id,patch);
-    if(r2)d8RecordWeekCorrection(old.payload.date,'Modification',r2,old.payload,{...old.payload,...patch});
+    
     return;
   }
   if(kind==='agent'&&patch?.grade!=null){
@@ -4955,7 +5000,7 @@ archiveRecord=async function(id){
   const old=C.records.get(id);if(old?.kind!=='entry')return d8BaseArchiveRecord(id);
   const reason=d8AskWeekCorrection(old.payload?.date,'la suppression d’une opération');
   if(reason===null)throw Error('Semaine clôturée : suppression refusée.');
-  await d8BaseArchiveRecord(id);if(reason)d8RecordWeekCorrection(old.payload.date,'Suppression',reason,old.payload,null);
+  await d8BaseArchiveRecord(id);
 };
 const d8ApplyingTerms=new Set();
 function d8ApplyScheduledAgentTerms(){
