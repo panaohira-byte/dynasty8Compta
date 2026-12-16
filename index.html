@@ -3501,7 +3501,7 @@ if(emptyRead&&!load.warnedEmpty){
   status('Lecture vide : données précédentes conservées.');
   notify('La base a renvoyé une liste vide alors que des données étaient affichées : elles sont conservées telles quelles. Vérifiez la connexion puis rechargez la page (F5).','warn');
 }
-C.role=membership.role;C.branding=brand.data||{};
+C.role=membership.role;C.branding=brand.data||{};if(C.branding.publicTheme){if(typeof window.d8ApplySharedTheme==='function')window.d8ApplySharedTheme(C.branding.publicTheme);else window.__D8_PENDING_SHARED_THEME=C.branding.publicTheme;}
 let migrateLocalTabPrefs=false;
 if(!Array.isArray(settings.hiddenAppTabs)&&!C.hiddenTabsMigrationAttempted){try{const localTabs=localStorage.getItem(D8_APP_HIDDEN_TABS_KEY);if(localTabs!==null){const parsed=JSON.parse(localTabs);if(Array.isArray(parsed)){settings={...settings,hiddenAppTabs:Array.from(d8NormalizeHiddenAppTabs(parsed))};migrateLocalTabPrefs=true;}}}catch(e){}}
 C.settings=settings;C.weekLocks=locks||[];d8SyncWeekLockSnapshots();
@@ -3519,6 +3519,7 @@ function validateEntry(e){if(!e.date||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!(+e.
 async function updateRecord(kind,id,patch){writer();if(['agent','investor'].includes(kind))admin();const old=C.records.get(id);if(!old||old.kind!==kind)throw Error('Élément introuvable. Actualisez la page.');const payload={...old.payload,...patch};delete payload.id;if(kind==='entry')validateEntry(payload);if(kind==='agent'&&patch.grade){payload.pct=num(gradePct[payload.grade],0);payload.salary=num(gradeSal[payload.grade],0);}assert(await client.from('records').update({payload}).eq('id',id).eq('agency_id',C.agency).eq('updated_at',old.updated_at).select('id').single());}
 async function archiveRecord(id){admin();const old=C.records.get(id);if(!old)throw Error('Élément introuvable.');assert(await client.from('records').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('agency_id',C.agency).eq('updated_at',old.updated_at).select('id').single());}
 async function writeSettings(data=C.settings,branding=C.branding){admin();assert(await client.rpc('update_agency_settings',{p_agency:C.agency,p_settings:data,p_branding:branding}));}
+window.d8PersistSharedTheme=async function(themeBundle){admin();if(!C.ready||!C.agency)throw Error('Connectez-vous comme administrateur avant de publier un thème.');const nextBranding={...(C.branding||{}),publicTheme:themeBundle};await C.run(()=>writeSettings(C.settings,nextBranding),'Thème publié et synchronisé avec les visiteurs.');return true;};
 db={collection(name){const kind=kinds[name];if(!kind)throw Error('Collection non prise en charge.');return {add:payload=>addRecord(kind,payload),doc:id=>({update:patch=>updateRecord(kind,id,patch),delete:()=>archiveRecord(id)})};},doc(path){return {set:async payload=>{admin();let settings={...C.settings};if(path==='settings/rates')settings={...settings,...payload};else if(path==='settings/bank')settings.bankInitial=payload.initial;else if(path==='settings/grades'){settings.gradePct={1:payload.p1,2:payload.p2,3:payload.p3,4:payload.p4};settings.gradeSal={1:payload.s1,2:payload.s2,3:payload.s3,4:payload.s4};}else throw Error('Paramètre inconnu.');await writeSettings(settings);}};}};
 // Original HTML save() now waits for cloud persistence; there is no local fallback.
 save=function(fn){if(readOnly){notify('Lecture seule : modification refusée.','warn');return Promise.resolve(false);}return C.run(fn).then(()=>true).catch(()=>false);};
@@ -3690,6 +3691,7 @@ async function showPublicView(){
     const snapshot=result?.data;
     const agency=snapshot?.agencyData;
     if(!snapshot?.ok||!agency||!Array.isArray(agency.entries))throw new Error('Le snapshot public est absent ou incomplet. Vérifiez la configuration Supabase.');
+    if(snapshot.publicTheme){if(typeof window.d8ApplySharedTheme==='function')window.d8ApplySharedTheme(snapshot.publicTheme);else window.__D8_PENDING_SHARED_THEME=snapshot.publicTheme;}
 
     const agencyAgents=Array.isArray(agency.agents)?agency.agents:[];
     const agencyInvestors=Array.isArray(agency.investors)?agency.investors:[];
@@ -5734,6 +5736,41 @@ function applyPublished(){
   applyTheme(id,effectiveTokens(id),th?((th.icon+' '+th.name)):id,false);
   return id;
 }
+var lastSharedThemeSig='';
+function normalizeSharedThemeBundle(bundle){
+  if(!bundle||typeof bundle!=='object'||!bundle.publishedCore||typeof bundle.publishedCore!=='object')return null;
+  var core=clone(bundle.publishedCore);
+  if(['auto','manuel','permanent'].indexOf(core.mode)<0)core.mode='auto';
+  if(typeof core.themeId!=='string')core.themeId='principal';
+  if(core.manualId!=null&&typeof core.manualId!=='string')core.manualId=null;
+  if(!core.tokensByTheme||typeof core.tokensByTheme!=='object'||Array.isArray(core.tokensByTheme))core.tokensByTheme={};
+  if(!core.scheduleByTheme||typeof core.scheduleByTheme!=='object'||Array.isArray(core.scheduleByTheme))core.scheduleByTheme={};
+  var customs=Array.isArray(bundle.customThemes)?bundle.customThemes.slice(0,60).filter(function(t){return t&&typeof t==='object'&&typeof t.id==='string'&&t.id.length<100&&t.tokens&&typeof t.tokens==='object';}):[];
+  return{version:1,publishedCore:core,customThemes:customs};
+}
+window.d8ApplySharedTheme=function(bundle){
+  if(typeof pvFrame!=='undefined'&&pvFrame)return false;
+  var clean=normalizeSharedThemeBundle(bundle);if(!clean)return false;
+  var sig=JSON.stringify(clean);if(sig===lastSharedThemeSig)return true;
+  lastSharedThemeSig=sig;publishedCore=clean.publishedCore;customThemes=clean.customThemes;
+  savePublished();saveCustom();
+  if(typeof studio==='undefined'||!studio.pvDirect)applyPublished();
+  if(typeof studio!=='undefined'&&studio.open){studio.selId=publishedCore.manualId||publishedCore.themeId||'principal';renderStudio();}
+  return true;
+};
+async function syncPublishedTheme(){
+  if(typeof window.d8PersistSharedTheme!=='function')throw Error('La synchronisation des thèmes n’est pas disponible. Rechargez le site puis réessayez.');
+  var bundle={version:1,publishedCore:clone(publishedCore),customThemes:clone(customThemes)};
+  await window.d8PersistSharedTheme(bundle);
+  lastSharedThemeSig=JSON.stringify(normalizeSharedThemeBundle(bundle));
+  return true;
+}
+async function refreshPublicTheme(){
+  if((typeof pvFrame!=='undefined'&&pvFrame)||C.role!=='public'||!C.ready||document.hidden)return;
+  try{var result=await client.rpc('public_theme_snapshot');if(!result.error&&result.data&&result.data.ok&&result.data.theme)window.d8ApplySharedTheme(result.data.theme);}catch(e){}
+}
+window.addEventListener('focus',refreshPublicTheme);
+setInterval(refreshPublicTheme,60000);
 /* Ré-applique uniquement si le mode clair/sombre a réellement changé
    (évite toute boucle via la classe transitoire de transition). */
 function handleDarkChange(forcePreview){
@@ -5871,6 +5908,8 @@ if(pvFrame){
    ============================================================ */
 ensureDecorEl();
 applyPublished();
+if(window.__D8_PENDING_SHARED_THEME){var pendingSharedTheme=window.__D8_PENDING_SHARED_THEME;delete window.__D8_PENDING_SHARED_THEME;window.d8ApplySharedTheme(pendingSharedTheme);}
+else if(C.role==='admin'&&C.branding&&C.branding.publicTheme)window.d8ApplySharedTheme(C.branding.publicTheme);
 auditDom();setTimeout(auditDom,900);setTimeout(auditDom,2200);observeAuditDom();
 /* Navigation mobile défilante : centrer l'onglet choisi au toucher/clic */
 document.addEventListener('click',function(e){
@@ -6076,7 +6115,7 @@ function ensurePvBar(){
     var b=e.target.closest('button[data-pv]');if(!b)return;
     var a=b.getAttribute('data-pv');
     if(a==='exit')exitDirectPreview(true);
-    else if(a==='publish'){publishTheme(studio.previewId,studio.previewTokens);exitDirectPreview(false);toast('✅ Thème publié : il est maintenant actif sur le site.');}
+    else if(a==='publish'){void publishTheme(studio.previewId,studio.previewTokens).then(function(ok){if(ok){exitDirectPreview(false);toast('✅ Thème publié pour les visiteurs.');}});}
     else{exitDirectPreview(false);openStudio();switchTab('apercu');}
   });
   document.body.appendChild(bar);return bar;
@@ -6104,33 +6143,28 @@ function exitDirectPreview(restore){
 }
 
 /* ---------- Publication / brouillon / restauration ---------- */
-function publishTheme(id,tokens){
+async function publishTheme(id,tokens){
   var prev=clone(publishedCore);
   publishedCore.tokensByTheme[id]=clone(tokens);
   publishedCore.themeId=id;publishedCore.mode='manuel';publishedCore.manualId=id;
-  savePublished();
-  logHist('Publication',id,prev);
+  savePublished();logHist('Publication',id,prev);
+  try{await syncPublishedTheme();}
+  catch(error){publishedCore=prev;savePublished();historyLog.shift();saveHist();applyPublished();toast('⚠️ Le thème reste local : impossible de le partager avec les visiteurs. Vérifiez la connexion.');return false;}
   studio.previewTokens=clone(tokens);studio.draftTokens=clone(tokens);
-  applyPublished();
-  renderStudioChips();
-  if(studio.tab==='biblio')renderBiblio();
-  if(studio.tab==='histo')renderHisto();
-  updatePvStatus();refreshPvFrame(true);
+  applyPublished();renderStudioChips();if(studio.tab==='biblio')renderBiblio();if(studio.tab==='histo')renderHisto();updatePvStatus();refreshPvFrame(true);
+  return true;
 }
 function saveDraft(id,tokens){
   draftStore={themeId:id,tokens:clone(tokens),ts:new Date().toISOString()};
   lsSet(LS.draft,draftStore);
   toast('💾 Brouillon enregistré — il n’est visible que dans le Studio, pas par les visiteurs.');
 }
-function restoreFromHistory(idx){
-  var entry=historyLog[idx];if(!entry||!entry.prevCore)return;
+async function restoreFromHistory(idx){
+  var entry=historyLog[idx];if(!entry||!entry.prevCore)return false;
   var before=clone(publishedCore);
-  publishedCore=clone(entry.prevCore);savePublished();
-  logHist('Restauration',publishedCore.themeId,before);
-  studio.selId=publishedCore.themeId;studio.draftTokens=null;
-  selectPreviewTheme(publishedCore.themeId||'principal',true);
-  applyPublished();renderStudioChips();renderStudio();
-  toast('⏮ Thème précédent restauré.');
+  publishedCore=clone(entry.prevCore);savePublished();logHist('Restauration',publishedCore.themeId,before);
+  try{await syncPublishedTheme();}catch(error){publishedCore=before;savePublished();historyLog.shift();saveHist();applyPublished();toast('⚠️ Restauration non partagée. Vérifiez la connexion.');return false;}
+  studio.selId=publishedCore.themeId;studio.draftTokens=null;selectPreviewTheme(publishedCore.themeId||'principal',true);applyPublished();renderStudioChips();renderStudio();toast('⏮ Thème précédent restauré et partagé.');return true;
 }
 
 /* ---------- Rendu général du studio ---------- */
@@ -6347,8 +6381,9 @@ function renderProg(){
     r.addEventListener('change',function(){$('#d8ManualRow').style.display=(r.value==='manuel'?'':'none');});
   });
 }
-function saveProg(){
+async function saveProg(){
   var box=$('#d8ProgBox');if(!box)return;
+  var before=clone(publishedCore);
   var prev=clone(publishedCore);
   var modeEl=box.querySelector('input[name="d8mode"]:checked');
   if(modeEl)publishedCore.mode=modeEl.value;
@@ -6363,8 +6398,8 @@ function saveProg(){
     publishedCore.scheduleByTheme[id]=cur;
   });
   savePublished();logHist('Programmation mise à jour',publishedCore.themeId,prev);
-  applyPublished();renderStudioChips();updatePvStatus();
-  toast('🗓 Programmation enregistrée et appliquée selon le mode choisi.');
+  try{await syncPublishedTheme();}catch(error){publishedCore=before;savePublished();historyLog.shift();saveHist();applyPublished();toast('⚠️ Programmation non partagée. Vérifiez la connexion.');return false;}
+  applyPublished();renderStudioChips();updatePvStatus();toast('🗓 Programmation enregistrée et synchronisée pour les visiteurs.');return true;
 }
 
 /* ---------- Historique ---------- */
@@ -6391,7 +6426,7 @@ function renderParams(){
   +'<p style="font-size:11px;color:var(--s-muted);margin:6px 0 0">Raccourci clavier : <b>Alt + T</b> ouvre/ferme le Studio. L’animation respecte « réduire les animations » du système.</p></div>'
   +'<div class="d8card"><span class="d8lbl">Sauvegarde de la configuration des thèmes</span>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="d8btn" data-act="param-export">⬇ Exporter (JSON)</button><label class="d8btn" style="cursor:pointer">⬆ Importer <input type="file" id="d8ParamImport" accept="application/json" style="display:none"></label><button class="d8btn danger" data-act="param-reset">🧹 Réinitialiser tous les thèmes</button></div></div>'
-  +'<div class="d8card" style="font-size:12px;line-height:1.7;color:var(--s-muted)">🔒 <b style="color:var(--s-ink)">Sécurité de la prévisualisation :</b> l’aperçu intégré charge une copie isolée du site avec le thème candidat ; l’aperçu direct n’écrit rien dans la configuration publiée. Rien n’est visible par les visiteurs avant « Publier » (ou une programmation automatique échue).<br>🗄 Stockage local : <span style="font-family:ui-monospace,monospace">d8season_published_v1</span> (publié), <span style="font-family:ui-monospace,monospace">d8season_draft_v1</span> (brouillon), <span style="font-family:ui-monospace,monospace">d8season_custom_v1</span> (thèmes créés), <span style="font-family:ui-monospace,monospace">d8season_history_v1</span> (historique). Vos données comptables existantes (d8compta) ne sont jamais touchées.</div>'
+  +'<div class="d8card" style="font-size:12px;line-height:1.7;color:var(--s-muted)">🔒 <b style="color:var(--s-ink)">Sécurité de la prévisualisation :</b> l’aperçu intégré charge une copie isolée du site avec le thème candidat ; l’aperçu direct n’écrit rien dans la configuration publiée. Rien n’est visible par les visiteurs avant « Publier » (ou une programmation automatique échue).<br>☁️ La configuration publiée et la programmation sont partagées avec les visiteurs via Supabase; les brouillons et l’historique restent propres à cet appareil. Les caches locaux (<span style="font-family:ui-monospace,monospace">d8season_published_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_draft_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_custom_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_history_v1</span>) restent séparés des données comptables (<span style="font-family:ui-monospace,monospace">d8compta</span>).</div>'
   +'</div>';
   var f=$('#d8ParamFab'),d=$('#d8ParamDecor');
   if(f)f.addEventListener('change',function(){uiPrefs.showFab=f.checked;lsSet(LS.ui,uiPrefs);fab.style.display=f.checked?'flex':'none';});
@@ -6402,7 +6437,7 @@ function renderParams(){
     var rd=new FileReader();rd.onload=function(){
       try{var data=JSON.parse(String(rd.result));if(data.publishedCore){publishedCore=data.publishedCore;savePublished();}
         if(data.customThemes){customThemes=data.customThemes;saveCustom();}
-        applyPublished();renderStudio();toast('⬆ Configuration importée.');}
+        applyPublished();renderStudio();void syncPublishedTheme().then(function(){toast('⬆ Configuration importée et synchronisée.');}).catch(function(){toast('⚠️ Import local effectué, mais impossible de le partager.');});}
       catch(e){toast('⚠️ Fichier invalide.');}
     };rd.readAsText(file);
   });
@@ -6437,8 +6472,7 @@ studioRoot.addEventListener('click',function(e){
     if(!studio.previewId){toast('Sélectionnez d’abord un thème à prévisualiser.');return;}
     var th=themeById(studio.previewId);
     askConfirm('🚀 Publier le thème <b>'+esc(studio.previewLabel)+'</b> ?<br><br>Il deviendra <b>immédiatement actif</b> sur le site public (mode manuel temporaire). Vous pourrez réactiver le mode automatique dans « Programmation » et restaurer l’état précédent dans « Historique ».','🚀 Publier',function(){
-      publishTheme(studio.previewId,studio.previewTokens);
-      toast('✅ Thème publié : « '+studio.previewLabel+' » est actif sur le site.');
+      void publishTheme(studio.previewId,studio.previewTokens).then(function(ok){if(ok)toast('✅ Thème publié : « '+studio.previewLabel+' » est actif sur le site.');});
     });
   }
   else if(act==='pv-draft'){if(studio.previewId)saveDraft(studio.previewId,studio.previewTokens);}
@@ -6452,7 +6486,7 @@ studioRoot.addEventListener('click',function(e){
     var idx=-1;for(var i=0;i<historyLog.length;i++){if(historyLog[i].prevCore){idx=i;break;}}
     if(idx<0){toast('Aucun état précédent à restaurer.');return;}
     var en=historyLog[idx];
-    askConfirm('⏮ Restaurer la configuration précédente (avant : <b>'+esc(en.action)+'</b>) ?','⏮ Restaurer',function(){restoreFromHistory(idx);});
+    askConfirm('⏮ Restaurer la configuration précédente (avant : <b>'+esc(en.action)+'</b>) ?','⏮ Restaurer',function(){void restoreFromHistory(idx);});
   }
   else if(act==='bib-filter'){studio.filter=btn.getAttribute('data-f');renderBiblio();}
   else if(act==='bib-create'){
@@ -6467,7 +6501,7 @@ studioRoot.addEventListener('click',function(e){
   else if(act==='card-publish'){
     var idP=btn.getAttribute('data-id');var thP=themeById(idP);
     askConfirm('🚀 Publier <b>'+esc(thP.icon+' '+thP.name)+'</b> ? Il sera immédiatement actif sur le site public (mode manuel).','🚀 Publier',function(){
-      selectPreviewTheme(idP,false);publishTheme(idP,effectiveTokens(idP));toast('✅ « '+thP.name+' » publié.');
+      selectPreviewTheme(idP,false);void publishTheme(idP,effectiveTokens(idP)).then(function(ok){if(ok)toast('✅ « '+thP.name+' » publié pour les visiteurs.');});
     });
   }
   else if(act==='card-duplicate'){var nid2=duplicateTheme(btn.getAttribute('data-id'));if(nid2){studio.selId=nid2;renderBiblio();}}
@@ -6479,7 +6513,8 @@ studioRoot.addEventListener('click',function(e){
       if(publishedCore.scheduleByTheme)delete publishedCore.scheduleByTheme[idD];
       savePublished();
       if(studio.previewId===idD)selectPreviewTheme('principal',true);
-      applyPublished();renderBiblio();toast('🗑 Thème supprimé.');
+      applyPublished();renderBiblio();
+      void syncPublishedTheme().then(function(){toast('🗑 Thème supprimé et synchronisé.');}).catch(function(){toast('⚠️ Suppression locale seulement : la synchronisation a échoué.');});
     });
   }
   else if(act==='editmode'){studio.editMode=btn.getAttribute('data-m');renderEditor();}
@@ -6498,11 +6533,11 @@ studioRoot.addEventListener('click',function(e){
   else if(act==='ed-publish'){
     var thE=themeById(studio.selId);
     askConfirm('🚀 Publier <b>'+esc(thE.icon+' '+thE.name)+'</b> avec vos modifications ? Il sera immédiatement actif sur le site public.','🚀 Publier',function(){
-      publishTheme(studio.selId,editorTokens());toast('✅ Thème publié.');
+      void publishTheme(studio.selId,editorTokens()).then(function(ok){if(ok)toast('✅ Thème publié pour les visiteurs.');});
     });
   }
   else if(act==='ed-banner-remove'){editorTokens().light.banner='';renderEditor();syncEditorToPreview();}
-  else if(act==='prog-save'){saveProg();}
+  else if(act==='prog-save'){void saveProg();}
   else if(act==='prog-sim'){
     var inp=$('#d8SimDate');var out=$('#d8SimOut');if(!inp||!out)return;
     if(!inp.value){out.textContent='Choisissez d’abord une date.';return;}
@@ -6511,7 +6546,7 @@ studioRoot.addEventListener('click',function(e){
     var thA=autoId?themeById(autoId):themeById('principal');
     out.innerHTML='Le <b>'+esc(d.toLocaleDateString('fr-FR'))+'</b>, le mode automatique activerait : <span class="d8chip">'+esc(thA.icon+' '+thA.name)+'</span>'+(autoId?'':' (aucun événement : retour au thème principal)')+' · Mode actuel : <b>'+esc(publishedCore.mode)+'</b>.';
   }
-  else if(act==='hist-restore'){var ix=+btn.getAttribute('data-idx');askConfirm('⏮ Restaurer l’état précédent de la configuration ?','⏮ Restaurer',function(){restoreFromHistory(ix);});}
+  else if(act==='hist-restore'){var ix=+btn.getAttribute('data-idx');askConfirm('⏮ Restaurer l’état précédent de la configuration ?','⏮ Restaurer',function(){void restoreFromHistory(ix);});}
   else if(act==='param-export'){
     var data={publishedCore:publishedCore,customThemes:customThemes,exportedAt:new Date().toISOString(),version:1};
     var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
@@ -6524,7 +6559,7 @@ studioRoot.addEventListener('click',function(e){
       [LS.pub,LS.draft,LS.custom,LS.hist].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
       publishedCore={themeId:'principal',mode:'auto',manualId:null,tokensByTheme:{},scheduleByTheme:{}};
       customThemes=[];draftStore=null;historyLog=[];studio.draftTokens=null;studio.editorFor=null;
-      studio.selId='principal';applyPublished();selectPreviewTheme('principal',true);renderStudio();toast('🧹 Thèmes réinitialisés : retour à Dynasty Signature (auto).');
+      studio.selId='principal';applyPublished();selectPreviewTheme('principal',true);renderStudio();void syncPublishedTheme().then(function(){toast('🧹 Thèmes réinitialisés pour le site public.');}).catch(function(){toast('⚠️ Réinitialisation locale seulement : synchronisation échouée.');});
     });
   }
 });
