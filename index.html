@@ -5936,7 +5936,7 @@ var fab=document.createElement('button');fab.id='d8SeasonFab';fab.type='button';
 fab.setAttribute('aria-label','Ouvrir le Studio Thèmes');
 fab.innerHTML='<span aria-hidden="true">🎨</span><span class="d8fab-label">Studio Thèmes</span><span class="d8fab-badge" id="d8FabBadge"></span>';
 document.body.appendChild(fab);
-function syncThemeStudioFab(){fab.style.display=document.body.classList.contains('cloud-admin')?'flex':'none';}
+function syncThemeStudioFab(){const isAdmin=!!(C.ready&&C.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);fab.style.display=isAdmin?'flex':'none';}
 window.addEventListener('d8-admin-mode-change',syncThemeStudioFab);
 syncThemeStudioFab();
 if(currentApplied)$('#d8FabBadge').textContent=currentApplied.label;
@@ -6035,7 +6035,7 @@ function closeConfirm(){$('#d8Confirm').classList.remove('open');confirmCb=null;
 
 /* ---------- Ouverture / fermeture ---------- */
 function openStudio(){
-  if(!document.body.classList.contains('cloud-admin'))return;
+  if(!C.ready||C.role!=='admin')return;
   studio.open=true;studioRoot.classList.add('open');
   document.body.style.overflow='hidden';
   if(!studio.previewId){
@@ -6662,12 +6662,13 @@ body.ro main #d8DocsDialog .d8-local-gate-form button[type="submit"]{display:inl
 <style id="d8-admin-tabs-and-studio-access">
 /* The desktop nav sets .nav-btn to display:flex!important; this higher-specificity rule must win when hidden. */
 #desktopNav [data-t][hidden],#mobileNav [data-t][hidden]{display:none!important}
-body:not(.cloud-admin) #d8SeasonFab,body:not(.cloud-admin) #d8StudioRoot,body:not(.cloud-admin) #d8PvBar{display:none!important}
+body:not(.cloud-admin) #d8StudioRoot,body:not(.cloud-admin) #d8PvBar{display:none!important}
 .d8-tab-visibility-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:12px 0}
 .d8-tab-visibility-grid .d8-tab-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:0!important;padding:10px 12px;border:1px solid var(--ui-border,rgba(148,163,184,.25));border-radius:10px;background:var(--ui-surface,#f8fafc);cursor:pointer}
 .d8-tab-visibility-grid .d8-tab-toggle input{width:16px!important;min-width:16px!important;margin:0!important;accent-color:var(--ui-accent,#b8945b)}
 #d8TabVisibilityStatus{font-size:11px;color:var(--ui-muted,#64748b)}
 </style>
 
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b0fae20b7a3930',t:'MTc5NzQ1ODYyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b0fae20b7a3930',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
