@@ -153,8 +153,8 @@ tbody tr:hover{background:rgba(255,90,38,.05)}
 .d8-photo-caption span{display:block;margin-top:7px;font:11px Inter,system-ui;letter-spacing:.08em;color:#e4e8e9}
 .d8-estate:after{display:none}
 @media(max-width:720px){.d8-photo{min-height:280px;margin-top:22px}.d8-photo img{object-position:center}.d8-photo .d8-model-label{top:20px}}
-</style><style>#weeklyReport{width:min(1000px,96vw);max-height:94vh;padding:0;border:1px solid #45443d;border-radius:16px;background:#202020;color:#f6f3ea;box-shadow:0 30px 100px #0008}#weeklyReport::backdrop{background:#000b;backdrop-filter:blur(5px)}.wr-top{padding:20px 24px;border-bottom:1px solid #ffffff20;position:sticky;top:0;background:#202020;z-index:3}.wr-title{display:flex;justify-content:space-between;align-items:center;gap:15px}.wr-title h2{font:700 20px system-ui;margin:0}.wr-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}#weeklyReport button,#wrOpen{cursor:pointer;border:1px solid #ffffff30;border-radius:7px;background:#333;color:#fff;padding:10px 15px;font:600 12px system-ui}#weeklyReport button:hover{background:#444}#weeklyReport #wrPrint,#wrOpen{background:#ff6a38;color:#17110e;border-color:#ff6a38}#wrStatus{font:12px/1.6 system-ui;color:#ccc;margin:10px 0 0}.wr-note{font:11px/1.6 system-ui;color:#aaa;margin:6px 0 0}#wrPages{padding:18px;background:#333;display:grid;gap:20px}.wr-page{max-width:750px;width:100%;margin:auto}.wr-page canvas{display:block;width:100%;height:auto;background:white;box-shadow:0 4px 20px #0003}.wr-page-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:12px system-ui}.wr-page-bar button{font-size:11px!important}#wrPrinter{position:fixed;inset:0;z-index:5;background:#1b1b1bf5;text-align:center;padding-top:150px}#wrPrinter[hidden]{display:none}.wr-machine{position:relative;width:170px;height:100px;border:2px solid #999;border-radius:15px;background:#333;margin:70px auto 100px;box-shadow:0 15px 40px #0008}.wr-machine:before{content:'';position:absolute;width:110px;height:55px;background:#eee;left:28px;top:-45px;border-radius:4px}.wr-machine:after{content:'';position:absolute;left:17px;right:17px;top:35px;height:8px;background:#111;border-radius:4px}.wr-led{position:absolute;right:15px;top:15px;width:7px;height:7px;background:#ff6a38;border-radius:50%;box-shadow:0 0 12px #ff6a38}.wr-paper{position:absolute;z-index:2;top:43px;left:29px;width:108px;height:90px;background:repeating-linear-gradient(to bottom,#fff 0px,#fff 13px,#ddd 14px,#fff 15px);border-top:8px solid #ff6a38;transform-origin:top;animation:wrFeed 1.5s ease-in-out both;box-shadow:0 10px 15px #0003}@keyframes wrFeed{from{clip-path:inset(0 0 100% 0);transform:translateY(-2px)}to{clip-path:inset(0);transform:translateY(20px)}}@media(prefers-reduced-motion:reduce){.wr-paper{animation:none}}@page{size:A4;margin:0}@media print{body.wr-printing{background:#fff!important;display:block!important;margin:0!important}body.wr-printing> :not(#weeklyReport){display:none!important}body.wr-printing #weeklyReport{display:block!important;position:static!important;overflow:visible!important;max-height:none!important;width:100%!important;height:auto!important;border:0!important;border-radius:0!important;background:white!important;box-shadow:none!important;margin:0!important;padding:0!important}body.wr-printing #weeklyReport::backdrop{display:none}body.wr-printing .wr-top,body.wr-printing .wr-page-bar,body.wr-printing #wrPrinter{display:none!important}body.wr-printing #wrPages{display:block!important;padding:0!important;background:white!important}body.wr-printing .wr-page{max-width:none!important;width:210mm!important;height:297mm!important;margin:0!important;break-after:page;page-break-after:always}body.wr-printing .wr-page:last-child{break-after:auto;page-break-after:auto}body.wr-printing .wr-page canvas{width:210mm!important;height:297mm!important;box-shadow:none!important}}
-</style><style>#weeklyReport{width:min(640px,96vw)}#wrPages{display:block;max-height:65vh;overflow:auto;padding:28px 18px 40px;background:radial-gradient(ellipse at top,#3a3d3b,#202222);scroll-behavior:auto}.receipt-printer{position:relative;z-index:2;width:min(400px,100%);height:99px;margin:auto;background:linear-gradient(#555953,#2d302c);border:1px solid #686d63;border-radius:17px 17px 8px 8px;box-shadow:0 15px 25px #0005}.receipt-printer-top{padding:22px 25px;font:700 10px monospace;letter-spacing:.2em;color:#c0c2b7}.receipt-slot{position:absolute;bottom:10px;left:18px;right:18px;height:13px;background:#090b09;border-radius:8px;box-shadow:0 1px 1px #ffffff22}.receipt-light{float:right;width:7px;height:7px;border-radius:50%;background:#b3c3a4}.is-printing .receipt-light{background:#ff8752;animation:receiptBlink .5s infinite alternate;box-shadow:0 0 9px #ff8752}.receipt-reveal{position:relative;width:min(350px,calc(100% - 44px));margin:-14px auto 0;overflow:hidden;height:0;box-shadow:0 15px 20px #0003}.receipt-paper{padding:0 0 11px;background:#fffdf6;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),98% 100%,96% calc(100% - 8px),94% 100%,92% calc(100% - 8px),90% 100%,88% calc(100% - 8px),86% 100%,84% calc(100% - 8px),82% 100%,80% calc(100% - 8px),78% 100%,76% calc(100% - 8px),74% 100%,72% calc(100% - 8px),70% 100%,68% calc(100% - 8px),66% 100%,64% calc(100% - 8px),62% 100%,60% calc(100% - 8px),58% 100%,56% calc(100% - 8px),54% 100%,52% calc(100% - 8px),50% 100%,48% calc(100% - 8px),46% 100%,44% calc(100% - 8px),42% 100%,40% calc(100% - 8px),38% 100%,36% calc(100% - 8px),34% 100%,32% calc(100% - 8px),30% 100%,28% calc(100% - 8px),26% 100%,24% calc(100% - 8px),22% 100%,20% calc(100% - 8px),18% 100%,16% calc(100% - 8px),14% 100%,12% calc(100% - 8px),10% 100%,8% calc(100% - 8px),6% 100%,4% calc(100% - 8px),2% 100%,0 calc(100% - 8px))}.receipt-paper canvas{width:100%;height:auto;display:block}.wr-toolbar button[hidden]{display:none!important}.wr-note{max-width:510px}@keyframes receiptBlink{to{opacity:.3}}@media(prefers-reduced-motion:reduce){.is-printing .receipt-light{animation:none}}@media print{body.wr-printing .receipt-printer{display:none!important}body.wr-printing #wrPages{padding:0!important;background:white!important}body.wr-printing .receipt-reveal{margin:0!important;box-shadow:none!important}body.wr-printing .receipt-paper{clip-path:none!important;padding:0!important}body.wr-printing .receipt-paper canvas{box-shadow:none!important}}
+</style><style>#weeklyReport{width:min(1000px,96vw);max-height:94vh;padding:0;border:1px solid #45443d;border-radius:16px;background:#202020;color:#f6f3ea;box-shadow:0 30px 100px #0008}#weeklyReport::backdrop{background:#000b;backdrop-filter:blur(5px)}.wr-top{padding:20px 24px;border-bottom:1px solid #ffffff20;position:sticky;top:0;background:#202020;z-index:3}.wr-title{display:flex;justify-content:space-between;align-items:center;gap:15px}.wr-title h2{font:700 20px system-ui;margin:0}.wr-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}#weeklyReport button,#wrOpen{cursor:pointer;border:1px solid #ffffff30;border-radius:7px;background:#333;color:#fff;padding:10px 15px;font:600 12px system-ui}#weeklyReport button:hover{background:#444}#weeklyReport #wrPrint,#wrOpen{background:#ff6a38;color:#17110e;border-color:#ff6a38}#wrStatus{font:12px/1.6 system-ui;color:#ccc;margin:10px 0 0}.wr-note{font:11px/1.6 system-ui;color:#aaa;margin:6px 0 0}#wrPages{padding:18px;background:#333;display:grid;gap:20px}.wr-page{max-width:750px;width:100%;margin:auto}.wr-page canvas{display:block;width:100%;height:auto;background:white;box-shadow:0 4px 20px #0003}.wr-page-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:12px system-ui}.wr-page-bar button{font-size:11px!important}#wrPrinter{position:fixed;inset:0;z-index:5;background:#1b1b1bf5;text-align:center;padding-top:150px}#wrPrinter[hidden]{display:none}.wr-machine{position:relative;width:170px;height:100px;border:2px solid #999;border-radius:15px;background:#333;margin:70px auto 100px;box-shadow:0 15px 40px #0008}.wr-machine:before{content:'';position:absolute;width:110px;height:55px;background:#eee;left:28px;top:-45px;border-radius:4px}.wr-machine:after{content:'';position:absolute;left:17px;right:17px;top:35px;height:8px;background:#111;border-radius:4px}.wr-led{position:absolute;right:15px;top:15px;width:7px;height:7px;background:#ff6a38;border-radius:50%;box-shadow:0 0 12px #ff6a38}.wr-paper{position:absolute;z-index:2;top:43px;left:29px;width:108px;height:90px;background:repeating-linear-gradient(to bottom,#fff 0px,#fff 13px,#ddd 14px,#fff 15px);border-top:8px solid #ff6a38;transform-origin:top;animation:wrFeed 1.5s ease-in-out both;box-shadow:0 10px 15px #0003}@keyframes wrFeed{from{clip-path:inset(0 0 100% 0);transform:translateY(-2px)}to{clip-path:inset(0);transform:translateY(20px)}}@media(prefers-reduced-motion:reduce){.wr-paper{animation:none}}
+</style><style>#weeklyReport{width:min(640px,96vw)}#wrPages{display:block;max-height:65vh;overflow:auto;padding:28px 18px 40px;background:radial-gradient(ellipse at top,#3a3d3b,#202222);scroll-behavior:auto}.receipt-printer{position:relative;z-index:2;width:min(400px,100%);height:99px;margin:auto;background:linear-gradient(#555953,#2d302c);border:1px solid #686d63;border-radius:17px 17px 8px 8px;box-shadow:0 15px 25px #0005}.receipt-printer-top{padding:22px 25px;font:700 10px monospace;letter-spacing:.2em;color:#c0c2b7}.receipt-slot{position:absolute;bottom:10px;left:18px;right:18px;height:13px;background:#090b09;border-radius:8px;box-shadow:0 1px 1px #ffffff22}.receipt-light{float:right;width:7px;height:7px;border-radius:50%;background:#b3c3a4}.is-printing .receipt-light{background:#ff8752;animation:receiptBlink .5s infinite alternate;box-shadow:0 0 9px #ff8752}.receipt-reveal{position:relative;width:min(760px,calc(100% - 32px));margin:-14px auto 0;overflow:hidden;height:0;box-shadow:0 15px 20px #0003}.receipt-paper{padding:0 0 11px;background:#fffdf6;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),98% 100%,96% calc(100% - 8px),94% 100%,92% calc(100% - 8px),90% 100%,88% calc(100% - 8px),86% 100%,84% calc(100% - 8px),82% 100%,80% calc(100% - 8px),78% 100%,76% calc(100% - 8px),74% 100%,72% calc(100% - 8px),70% 100%,68% calc(100% - 8px),66% 100%,64% calc(100% - 8px),62% 100%,60% calc(100% - 8px),58% 100%,56% calc(100% - 8px),54% 100%,52% calc(100% - 8px),50% 100%,48% calc(100% - 8px),46% 100%,44% calc(100% - 8px),42% 100%,40% calc(100% - 8px),38% 100%,36% calc(100% - 8px),34% 100%,32% calc(100% - 8px),30% 100%,28% calc(100% - 8px),26% 100%,24% calc(100% - 8px),22% 100%,20% calc(100% - 8px),18% 100%,16% calc(100% - 8px),14% 100%,12% calc(100% - 8px),10% 100%,8% calc(100% - 8px),6% 100%,4% calc(100% - 8px),2% 100%,0 calc(100% - 8px))}.receipt-paper canvas{width:100%;height:auto;display:block}.wr-toolbar button[hidden]{display:none!important}.wr-note{max-width:510px}@keyframes receiptBlink{to{opacity:.3}}@media(prefers-reduced-motion:reduce){.is-printing .receipt-light{animation:none}}@media print{body.wr-printing .receipt-printer{display:none!important}body.wr-printing #wrPages{padding:0!important;background:white!important}body.wr-printing .receipt-reveal{margin:0!important;box-shadow:none!important}body.wr-printing .receipt-paper{clip-path:none!important;padding:0!important}body.wr-printing .receipt-paper canvas{box-shadow:none!important}}
 </style><style>
 #weeklyReport{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:min(580px,98vw);max-height:96vh;overflow:hidden;padding:0!important;color:#fff}
 #weeklyReport::backdrop{background:rgba(0,0,0,.38);backdrop-filter:blur(5px)}
@@ -532,23 +532,6 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
           <button id="themeToggleMob" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-          </button>
-
-          <!-- Centre d'impression reçu & Codes d'accès (Cahier de compte / Paie / FISC) -->
-          <button id="d8DocsCenterBtn" type="button" title="Reçus image directe (Cahier de compte, Fiches de paie, Déclarations FISC) & Codes d'accès"
-                  style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;font:700 11px Inter,system-ui;cursor:pointer;white-space:nowrap;border:1px solid color-mix(in srgb,var(--s-primary) 45%,var(--border-subtle));background:color-mix(in srgb,var(--s-primary) 14%,transparent);color:var(--s-ink)">
-            <span aria-hidden="true" style="font-size:13px;line-height:1">🖨️</span>
-            <span class="wr-long">Documents &amp; Codes</span>
-            <span class="wr-short">Docs</span>
-          </button>
-
-          <!-- Reçu de la semaine : hors onglets, ouvre le rapport en pop-up -->
-          <button id="wrOpen" type="button" title="Reçu de la semaine · Imprimer / PDF / PNG"
-                  style="display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;font:700 11px Inter,system-ui;cursor:pointer;white-space:nowrap;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);transition:transform .12s ease"
-                  onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
-            <span aria-hidden="true" style="color:#ff6a38;font-size:13px;line-height:1">▤</span>
-            <span class="wr-long">Reçu · Imprimer / PNG</span>
-            <span class="wr-short">Reçu</span>
           </button>
 
           <!-- CTA Rapide Saisie -->
@@ -1655,6 +1638,12 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
     const a = parseFloat($("#am").value);
     if (!(a > 0)) return;
     const prev = editId ? entries.find(x => x.id === editId) : null;
+    const targetDate = $("#dt").value || iso(new Date());
+    if (typeof window.d8AskWeekCorrection === "function") {
+      const reason = window.d8AskWeekCorrection(prev?.date || targetDate, editId ? "la modification" : "l’ajout");
+      if (reason === null) return;
+      window.__d8EntryCorrection = reason ? {reason, before: prev ? {...prev} : null} : null;
+    }
     const e = {
       date: $("#dt").value || iso(new Date()),
       type: $("#ty").value,
@@ -1686,6 +1675,8 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
         pct: e.pct != null ? e.pct : null, cost: e.cost != null ? e.cost : null,
         tva: e.tva != null ? e.tva : null
       };
+      if (window.__d8EntryCorrection?.reason) window.d8RecordWeekCorrection?.(prev.date,"Modification",window.__d8EntryCorrection.reason,prev,updated);
+      window.__d8EntryCorrection = null;
       resetForm();
       save(() => db.collection("entries").doc(id).update(updated), () => {
         const idx = entries.findIndex(x => x.id === id);
@@ -1760,6 +1751,10 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
       return;
     }
     const id = x.dataset.x;
+    const target = entries.find(e => e.id === id);
+    const reason = window.d8AskWeekCorrection?.(target?.date, "la suppression");
+    if (reason === null) return;
+    if (reason) window.d8RecordWeekCorrection?.(target?.date,"Suppression",reason,target,null);
     if (editId === id) resetForm();
     save(() => db.collection("entries").doc(id).delete(), () => { entries = entries.filter(e => e.id !== id); });
     toast("Mouvement supprimé", "warn");
@@ -1769,6 +1764,10 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
     const d = ev.target.closest("input[data-d]");
     if (!d) return;
     const id = d.dataset.d, v = d.value;
+    const target = entries.find(e => e.id === id);
+    const reason = window.d8AskWeekCorrection?.(target?.date, "le changement de date");
+    if (reason === null) { d.value = target?.date || ''; return; }
+    if (reason) window.d8RecordWeekCorrection?.(target?.date,"Changement de date",reason,target,{...target,date:v});
     save(() => db.collection("entries").doc(id).update({ date: v }), () => {
       const e = entries.find(e => e.id === id);
       if (e) e.date = v;
@@ -3235,8 +3234,8 @@ main section[data-tab="dash"]>.d8-dashboard-pair{display:grid!important;grid-tem
 
   // Auth and shared storage are initialized by the Supabase adapter below.
 </script>
-<dialog id="weeklyReport" aria-label="Reçu hebdomadaire"><div class="wr-top"><div class="wr-title"><h2 id="wrHeading">Votre reçu de la semaine</h2><button id="wrClose" type="button" aria-label="Fermer le rapport">✕</button></div><p id="wrStatus" role="status" aria-live="polite"></p><p class="wr-note">Format reçu 80 mm · Une seule image PNG. Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression. Les données sont figées à l’ouverture.</p></div><div id="wrPages"></div><div class="wr-toolbar"><button type="button" id="wrPrint">🖨 Imprimer / PDF</button><button type="button" id="wrExport">↓ Exporter en PNG</button></div><div id="wrPrinter" hidden role="status"><div class="wr-machine"><span class="wr-led"></span><div class="wr-paper"></div></div><p>Préparation de votre rapport…</p></div></dialog><script>(()=>{
-const modal=document.getElementById('weeklyReport'),pages=document.getElementById('wrPages'),status=document.getElementById('wrStatus'),printBtn=document.getElementById('wrPrint'),exportBtn=document.getElementById('wrExport');let ticket=null,snap=null,focus=null,raf=0,finish=null;
+<dialog id="weeklyReport" aria-label="Reçu hebdomadaire"><div class="wr-top"><div class="wr-title"><h2 id="wrHeading">Votre reçu de la semaine</h2><button id="wrClose" type="button" aria-label="Fermer le rapport">✕</button></div><p id="wrStatus" role="status" aria-live="polite"></p><p class="wr-note">Reçu généré en image PNG directe · Les données sont figées à l’ouverture.</p></div><div id="wrPages"></div><div class="wr-toolbar"><button type="button" id="wrExport">↓ Télécharger le reçu en PNG</button></div><div id="wrPrinter" hidden role="status"><div class="wr-machine"><span class="wr-led"></span><div class="wr-paper"></div></div><p>Préparation de votre rapport…</p></div></dialog><script>(()=>{
+const modal=document.getElementById('weeklyReport'),pages=document.getElementById('wrPages'),status=document.getElementById('wrStatus'),exportBtn=document.getElementById('wrExport');let ticket=null,snap=null,focus=null,raf=0,finish=null;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function generateAdmin(){const rows=[];const add=(text='',kind='text')=>rows.push({text,kind});const line=()=>add('','rule');const pair=(label,value,bold=false)=>rows.push({label,value:fmt(value),kind:bold?'boldpair':'pair'});const list=entries.filter(e=>e.date&&monday(e.date)===week).map(e=>({...e})).sort((a,b)=>a.date.localeCompare(b.date));const a=calc(list);snap={week,stamp:new Date().toLocaleString('fr-FR')};
 add('DYNASTY 8','brand');add('I M M O B I L I E R','center');add('RÉCAPITULATIF HEBDOMADAIRE','heading');add('DU '+fr(week)+' AU '+fr(addDays(week,6)),'center');line();
@@ -3247,12 +3246,77 @@ details(incoming);line();add('SORTIES & DÉPENSES','heading');details(outgoing);
 if(bank.length){add('BANQUE · HORS RÉSULTAT','heading');details(bank);line();}
 add('INFORMATIONS','heading');add('Calculs identiques au site à la date d’édition. Les achats de maison et la tenue de compte affectent le solde bancaire, mais pas le bénéfice opérationnel : le prix d’achat de la maison est déduit au moment de la revente.','muted');add('Les commissions et le FISC calculés ne signifient pas nécessairement qu’un paiement a déjà été effectué.','muted');add(`${list.length} opération(s) dans cette semaine. ${entries.filter(e=>!e.date).length} opération(s) sans date exclue(s).`,'muted');line();add('Édité le '+snap.stamp,'center');add('Document de gestion interne','center');add('Ne constitue pas une facture.','center');add('MERCI & À LA SEMAINE PROCHAINE','heading');
 return renderRows(rows);}
-function renderRows(rows,updatePageRule=true){const canvas=document.createElement('canvas');canvas.width=640;const measure=canvas.getContext('2d');let layout=[],y=60;
-function wrap(value,width,size){measure.font=`${size}px "Courier New",monospace`;let result=[],line='';for(let word of String(value).replace(/\s+/g,' ').split(' ')){while(measure.measureText(word).width>width){if(line){result.push(line);line='';}let n=1;while(n<word.length&&measure.measureText(word.slice(0,n+1)).width<=width)n++;result.push(word.slice(0,n));word=word.slice(n);}if(measure.measureText(line+' '+word).width>width&&line){result.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)result.push(line);return result;}
-for(const r of rows){if(r.kind==='stamp'||r.kind==='stamp_warn'){const title=wrap(r.title,500,18),sub=wrap(r.sub||'',500,15);const h=22+title.length*23+sub.length*20;layout.push({...r,y,h,titleLines:title,subLines:sub});y+=h+18;continue;}if(r.kind==='gap'){y+=13;continue;}if(r.kind==='rule'){layout.push({...r,y:y+10});y+=36;continue;}if(r.kind==='pair'||r.kind==='boldpair'){const bold=r.kind==='boldpair',size=bold?22:20;const valueLines=wrap(r.value,235,size),labels=wrap(r.label,300,size);layout.push({...r,y,size,labels,valueLines});y+=Math.max(labels.length,valueLines.length)*(size+8)+9;continue;}const size=r.kind==='brand'?48:r.kind==='heading'?23:r.kind==='muted'?18:20;const lines=wrap(r.text,548,size);if(r.kind==='heading')y+=17;layout.push({...r,y,size,lines});y+=lines.length*(size+9)+9;}
-canvas.height=Math.ceil(y+65);const c=canvas.getContext('2d');c.fillStyle='#fffdf6';c.fillRect(0,0,640,canvas.height);c.fillStyle='#26231e';for(const r of layout){if(r.kind==='rule'){c.strokeStyle='#8a8478';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(42,r.y);c.lineTo(598,r.y);c.stroke();c.setLineDash([]);continue;}if(r.kind==='stamp'||r.kind==='stamp_warn'){const ok=r.kind==='stamp';c.fillStyle=ok?'#ecfdf5':'#fffbeb';c.strokeStyle=ok?'#059669':'#d97706';c.lineWidth=3;c.beginPath();c.roundRect(38,r.y,564,r.h,8);c.fill();c.stroke();c.fillStyle=ok?'#065f46':'#92400e';c.font='bold 18px "Courier New",monospace';c.textAlign='center';let sy=r.y+12;r.titleLines.forEach(v=>{c.fillText(v,320,sy);sy+=23;});c.font='15px "Courier New",monospace';r.subLines.forEach(v=>{c.fillText(v,320,sy);sy+=20;});c.textAlign='left';c.fillStyle='#26231e';continue;}c.textBaseline='top';if(r.labels){c.font=`${r.kind==='boldpair'?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign='left';r.labels.forEach((v,i)=>c.fillText(v,44,r.y+i*(r.size+8)));c.textAlign='right';r.valueLines.forEach((v,i)=>c.fillText(v,596,r.y+i*(r.size+8)));c.textAlign='left';continue;}const center=['center','brand','heading'].includes(r.kind);c.fillStyle=r.kind==='muted'?'#686259':'#26231e';c.font=`${['brand','heading'].includes(r.kind)?'bold ':''}${r.size}px "Courier New",monospace`;c.textAlign=center?'center':'left';r.lines.forEach((v,i)=>c.fillText(v,center?320:44,r.y+i*(r.size+9)));c.textAlign='left';c.fillStyle='#26231e';}
-// The physical print size matches an 80 mm receipt roll.
-if(updatePageRule){let st=document.getElementById('receiptPrintSize');if(!st){st=document.createElement('style');st.id='receiptPrintSize';document.head.append(st);}const mm=(canvas.height/640*80).toFixed(2);st.textContent=`@page{size:80mm ${mm}mm;margin:0}@media print{body.wr-printing .receipt-reveal,body.wr-printing .receipt-paper,body.wr-printing .receipt-paper canvas{width:80mm!important;height:${mm}mm!important;max-height:none!important;overflow:visible!important}body.wr-printing #wrPages{max-height:none!important;overflow:visible!important}}`;}return canvas;}
+function renderRows(rows,updatePageRule=true){
+  const canvas=document.createElement('canvas'); canvas.width=1000;
+  const m=canvas.getContext('2d');
+  const left=76,right=924,content=right-left;
+  const wrap=(value,max,font)=>{m.font=font;const words=String(value==null?'':value).replace(/\s+/g,' ').trim().split(' ');const lines=[];let line='';for(let word of words){if(!word)continue;if(m.measureText(line?line+' '+word:word).width>max&&line){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);return lines.length?lines:[''];};
+  const plans=[]; let y=252,section='';
+  const arr=Array.isArray(rows)?rows:[];
+  const brand=arr.find(r=>r.kind==='brand')?.text||'DYNASTY 8';
+  const subtitle=arr.filter(r=>r.kind==='center')[0]?.text||'I M M O B I L I E R';
+  const title=arr.find(r=>r.kind==='heading')?.text||'DOCUMENT OFFICIEL';
+  const period=arr.filter(r=>r.kind==='center')[1]?.text||'';
+  let begin=0;
+  while(begin<arr.length&&['brand','center','heading'].includes(arr[begin].kind)) begin++;
+  for(let i=begin;i<arr.length;){
+    const r=arr[i];
+    if(r.kind==='gap'){y+=22;i++;continue;}
+    if(r.kind==='rule'){plans.push({kind:'rule',y:y+5});y+=28;i++;continue;}
+    if(r.kind==='heading'){section=String(r.text||'');plans.push({kind:'section',text:section,y});y+=56;i++;continue;}
+    if((r.kind==='pair'||r.kind==='boldpair')&&/SALARI[EÉ] B[EÉ]N[EÉ]FICIAIRE|INVESTISSEUR/i.test(section)){
+      const group=[];while(i<arr.length&&(arr[i].kind==='pair'||arr[i].kind==='boldpair'))group.push(arr[i++]);
+      const rowsN=Math.ceil(group.length/2);plans.push({kind:'infoGrid',rows:group,y,h:rowsN*78+24});y+=rowsN*78+38;continue;
+    }
+    if(r.kind==='pair'||r.kind==='boldpair'){
+      plans.push({kind:'tableRow',row:r,y});y+=r.kind==='boldpair'?54:48;i++;continue;
+    }
+    if(r.kind==='stamp'||r.kind==='stamp_warn'){
+      const tl=wrap(r.title,content-52,'700 22px Inter,Arial,sans-serif'),sl=wrap(r.sub||'',content-52,'15px Inter,Arial,sans-serif');const h=Math.max(94,30+tl.length*28+sl.length*22);plans.push({kind:'stamp',row:r,y,h,tl,sl});y+=h+20;i++;continue;
+    }
+    if(r.kind==='center'){
+      const lines=wrap(r.text,content,'14px Inter,Arial,sans-serif');plans.push({kind:'note',row:r,y,lines});y+=lines.length*22+14;i++;continue;
+    }
+    const text=String(r.text||'');const font=r.kind==='muted'?'14px Inter,Arial,sans-serif':'16px Inter,Arial,sans-serif';const lines=wrap(text,content-20,font);plans.push({kind:'paragraph',row:r,y,lines});y+=lines.length*24+12;i++;
+  }
+  canvas.height=Math.max(1414,Math.ceil(y+78));
+  const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1000,canvas.height);
+  const rounded=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}};
+  c.fillStyle='#0d5147';rounded(left,48,62,62,13,'#0d5147');c.fillStyle='#fff';c.font='800 22px Inter,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('D8',left+31,79);
+  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#0d6659';c.font='700 14px Inter,Arial,sans-serif';c.letterSpacing='1px';c.fillText(String(brand).toUpperCase()+' · IMMOBILIER · DOCUMENT OFFICIEL',left+82,66);c.letterSpacing='0px';
+  c.fillStyle='#18243a';c.font='800 29px Georgia,serif';c.fillText(title,left+82,100);
+  c.fillStyle='#536174';c.font='14px Inter,Arial,sans-serif';c.fillText(subtitle,left+82,128);
+  c.textAlign='right';c.fillStyle='#18243a';c.font='700 17px Inter,Arial,sans-serif';c.fillText(period,right,67);c.fillStyle='#64748b';c.font='13px Inter,Arial,sans-serif';c.fillText('Édité le '+new Date().toLocaleDateString('fr-FR'),right,92);c.textAlign='left';
+  c.strokeStyle='#16233a';c.lineWidth=2;c.beginPath();c.moveTo(left,158);c.lineTo(right,158);c.stroke();
+  plans.forEach(p=>{
+    if(p.kind==='rule'){c.strokeStyle='#cbd5e1';c.lineWidth=1;c.beginPath();c.moveTo(left,p.y);c.lineTo(right,p.y);c.stroke();return;}
+    if(p.kind==='section'){
+      c.fillStyle='#0d6659';c.font='800 17px Inter,Arial,sans-serif';c.letterSpacing='1px';c.fillText(p.text.toUpperCase(),left,p.y+22);c.letterSpacing='0px';c.strokeStyle='#dbe3eb';c.beginPath();c.moveTo(left,p.y+37);c.lineTo(right,p.y+37);c.stroke();return;
+    }
+    if(p.kind==='infoGrid'){
+      const w=(content-16)/2;
+      p.rows.forEach((r,i)=>{const col=i%2,row=Math.floor(i/2),x=left+col*(w+16),yy=p.y+row*78;rounded(x,yy,w,64,9,'#f8fafc','#cbd5e1');c.fillStyle='#64748b';c.font='800 11px Inter,Arial,sans-serif';c.letterSpacing='.8px';c.fillText(String(r.label||'').toUpperCase(),x+16,yy+20);c.letterSpacing='0px';c.fillStyle='#243247';c.font=(r.kind==='boldpair'?'700 ':'500 ')+'15px Inter,Arial,sans-serif';c.fillText(String(r.value||''),x+16,yy+46);});return;
+    }
+    if(p.kind==='tableRow'){
+      const r=p.row;const emph=r.kind==='boldpair'||/TOTAL|NET|SOLDE DE CL[ÔO]TURE|MONTANT/i.test(String(r.label||''));
+      if(emph){c.fillStyle='#f3f6f9';c.fillRect(left,p.y,right-left,43);}
+      c.fillStyle=emph?'#172338':'#334155';c.font=(emph?'700 ':'500 ')+'15px Inter,Arial,sans-serif';c.textAlign='left';c.fillText(String(r.label||''),left+14,p.y+27);
+      c.fillStyle=emph?'#172338':'#334155';c.font=(emph?'700 ':'500 ')+'15px ui-monospace,Consolas,monospace';c.textAlign='right';c.fillText(String(r.value||''),right-14,p.y+27);c.textAlign='left';
+      c.strokeStyle=emph?'#172338':'#e2e8f0';c.lineWidth=emph?1.6:1;c.beginPath();c.moveTo(left,p.y+43);c.lineTo(right,p.y+43);c.stroke();return;
+    }
+    if(p.kind==='stamp'){
+      const ok=p.row.kind==='stamp';rounded(left,p.y,content,p.h,12,ok?'#ecfdf5':'#fffbeb',ok?'#059669':'#f08a00');c.fillStyle=ok?'#115e50':'#a34708';c.textAlign='left';c.font='800 17px Inter,Arial,sans-serif';let yy=p.y+30;p.tl.forEach(line=>{c.fillText(line,left+20,yy);yy+=25;});c.font='14px Inter,Arial,sans-serif';p.sl.forEach(line=>{c.fillText(line,left+20,yy);yy+=21;});return;
+    }
+    if(p.kind==='paragraph'){
+      c.fillStyle=p.row.kind==='muted'?'#64748b':'#334155';c.font=p.row.kind==='muted'?'14px Inter,Arial,sans-serif':'15px Inter,Arial,sans-serif';p.lines.forEach((line,j)=>c.fillText(line,left+10,p.y+20+j*23));return;
+    }
+    if(p.kind==='note'){
+      c.fillStyle='#64748b';c.font='13px Inter,Arial,sans-serif';c.textAlign='center';p.lines.forEach((line,j)=>c.fillText(line,500,p.y+18+j*21));c.textAlign='left';
+    }
+  });
+  const footY=canvas.height-52;c.strokeStyle='#cbd5e1';c.beginPath();c.moveTo(left,footY-22);c.lineTo(right,footY-22);c.stroke();c.fillStyle='#64748b';c.font='12px Inter,Arial,sans-serif';c.textAlign='center';c.fillText('Dynasty 8 Immo · Document généré depuis les données enregistrées par la Direction',500,footY);c.textAlign='left';
+  return canvas;
+}
 /* --- Relevé pour les visiteurs : construit à partir du document publié --- */
 function publicDocSafe(){try{return window.Cloud&&window.Cloud.publicDocument||null;}catch(e){return null;}}
 function publicWeekIsoSafe(){try{return (window.Cloud&&window.Cloud.publicWeek)||'';}catch(e){return '';}}
@@ -3346,14 +3410,14 @@ function generatePublic(){
   return renderRows(rows);
 }
 function isPublicViewer(){return document.body.classList.contains('d8-public')||document.body.classList.contains('cloud-preview')||document.body.classList.contains('d8-public-auth');}
-function open(rowsArg,filename){focus=document.activeElement;cancelAnimationFrame(raf);ticket=Array.isArray(rowsArg)?renderRows(rowsArg):isPublicViewer()?generatePublic():generateAdmin();if(Array.isArray(rowsArg))snap={week:(filename||'Dynasty8_Recu').replace(/\.png$/i,'')};pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);printBtn.hidden=true;exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
-let done=false;finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);reveal.style.height=paper.getBoundingClientRect().height+'px';printer.classList.remove('is-printing');reveal.classList.add('receipt-ready');printBtn.hidden=false;exportBtn.hidden=false;skip.remove();if(isPublicViewer()){try{reveal.scrollTop=0;pages.scrollTop=0;}catch(e){}}status.textContent='Reçu prêt · Choisissez Imprimer / PDF ou Exporter en PNG.';};skip.onclick=finish;
+function open(rowsArg,filename){focus=document.activeElement;cancelAnimationFrame(raf);ticket=Array.isArray(rowsArg)?renderRows(rowsArg):isPublicViewer()?generatePublic():generateAdmin();if(Array.isArray(rowsArg))snap={week:(filename||'Dynasty8_Recu').replace(/\.png$/i,'')};pages.replaceChildren();const printer=document.createElement('div');printer.className='receipt-printer';printer.innerHTML='<div class="receipt-printer-top">DYNASTY 8 <span class="receipt-light"></span></div><div class="receipt-slot"></div>';const reveal=document.createElement('div');reveal.className='receipt-reveal';const paper=document.createElement('div');paper.className='receipt-paper';paper.append(ticket);reveal.append(paper);pages.append(printer,reveal);exportBtn.hidden=true;let skip=document.createElement('button');skip.type='button';skip.className='receipt-skip';skip.textContent='Afficher le reçu immédiatement';document.querySelector('.wr-toolbar').append(skip);status.textContent='Impression du reçu en cours…';modal.showModal();document.getElementById('wrClose').focus();pages.scrollTop=0;
+let done=false;finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);reveal.style.height=paper.getBoundingClientRect().height+'px';printer.classList.remove('is-printing');reveal.classList.add('receipt-ready');exportBtn.hidden=false;skip.remove();if(isPublicViewer()){try{reveal.scrollTop=0;pages.scrollTop=0;}catch(e){}}status.textContent='Reçu prêt · Téléchargez le fichier PNG.';};skip.onclick=finish;
 printer.classList.add('is-printing');let start=performance.now(),duration=reduced()?0:Math.min(9500,Math.max(3500,ticket.height*1.25));function step(now){let fraction=duration?Math.min(1,(now-start)/duration):1;const fed=paper.getBoundingClientRect().height*fraction;reveal.style.height=fed+'px';reveal.scrollTop=Math.max(0,fed-reveal.clientHeight);if(fraction<1)raf=requestAnimationFrame(step);else finish();}raf=requestAnimationFrame(step);}
-document.getElementById('wrOpen').onclick=open;window.d8OpenReceipt=open;window.d8GeneratePublic=generatePublic;window.d8RenderReceiptRows=renderRows;window.d8OpenReceiptRows=(rows,filename)=>open(rows,filename);window.d8ExportReceiptPng=(rows,filename)=>{const c=renderRows(rows,false);c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(filename||'Dynasty8_Recu.png').replace(/\.png$/i,'')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');};document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});printBtn.onclick=()=>{document.body.classList.add('wr-printing');try{window.print();}catch(e){status.textContent='Ouvrez le HTML dans votre navigateur pour imprimer.';}finally{document.body.classList.remove('wr-printing');}};exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image. Essayez l’impression PDF.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu exporté en image PNG.';},'image/png');};
+const receiptOpenBtn=document.getElementById('wrOpen');if(receiptOpenBtn)receiptOpenBtn.onclick=open;window.d8OpenReceipt=open;window.d8GeneratePublic=generatePublic;window.d8RenderReceiptRows=renderRows;window.d8OpenReceiptRows=(rows,filename)=>open(rows,filename);window.d8ExportReceiptPng=(rows,filename)=>{const c=renderRows(rows,false);c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(filename||'Dynasty8_Recu.png').replace(/\.png$/i,'')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');};document.getElementById('wrClose').onclick=()=>modal.close();modal.addEventListener('close',()=>{cancelAnimationFrame(raf);document.querySelector('.receipt-skip')?.remove();focus?.focus();});exportBtn.onclick=()=>{ticket.toBlob(blob=>{if(!blob){status.textContent='Impossible de créer cette image PNG. Réessayez.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Dynasty8_Recu_${snap.week}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Reçu téléchargé en image PNG.';},'image/png');};
 })();
 </script><script>(()=>{
 const modal=document.getElementById('weeklyReport');let tearing=false,replay=false,timer;
-const buttons=[document.getElementById('wrPrint'),document.getElementById('wrExport')];
+const buttons=[document.getElementById('wrExport')];
 function reset(){clearTimeout(timer);modal.classList.remove('receipt-tearing');buttons.forEach(b=>b.disabled=false);tearing=false;}
 buttons.forEach(button=>button.addEventListener('click',event=>{
  if(replay)return;
@@ -3362,7 +3426,7 @@ buttons.forEach(button=>button.addEventListener('click',event=>{
  timer=setTimeout(()=>{
   modal.classList.remove('receipt-tearing');buttons.forEach(b=>b.disabled=false);
   if(!modal.open){reset();return;}
-  // Restore the intact receipt before printing/exporting; only the preview is animated.
+  // Restore the intact receipt before direct PNG export; only the preview is animated.
   replay=true;try{button.click();}finally{replay=false;tearing=false;modal.close();}
  },matchMedia('(prefers-reduced-motion: reduce)').matches?60:880);
 },true));
@@ -3761,7 +3825,7 @@ function buildPublicHeader(){
   const receiptBtn=header.querySelector('#wrOpen');
   if(receiptBtn){
     receiptBtn.removeAttribute('onmouseover');receiptBtn.removeAttribute('onmouseout');
-    receiptBtn.title='Reçu de la semaine · Imprimer / PDF / PNG';
+    receiptBtn.title='Reçu de la semaine · Export PNG direct';
     receiptBtn.onclick=()=>{ if(window.d8OpenReceipt) window.d8OpenReceipt(); };
   }
   const login=document.createElement('button');
@@ -4507,8 +4571,8 @@ html body.ro #weeklyReport button:not([hidden]){display:inline-flex!important;al
 .d8-receipt-card{width:100%;max-width:680px;border-radius:16px;background:var(--s-surface);border:1px solid var(--s-border);padding:16px;box-shadow:var(--s-shadow)}
 .d8-receipt-card-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;margin-bottom:14px;border-bottom:1px solid var(--s-border)}
 .d8-receipt-card-bar strong{font:800 14px/1.3 var(--s-font-head);color:var(--s-ink)}
-.d8-receipt-img-wrap{display:flex;justify-content:center;background:radial-gradient(ellipse at top,#323634,#1f2221);padding:22px 14px;border-radius:12px}
-.d8-direct-receipt-img{display:block;width:100%;max-width:520px;height:auto;border-radius:3px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.d8-receipt-img-wrap{display:flex;justify-content:center;background:#e9edf1;padding:22px 14px;border-radius:12px}
+.d8-direct-receipt-img{display:block;width:100%;max-width:760px;height:auto;border-radius:3px;box-shadow:0 12px 30px rgba(25,36,50,.16);border:1px solid #d6dde5}
 #d8PortalRoot{min-height:100vh;width:100%;position:relative;z-index:10;color:var(--s-ink);font-family:var(--s-font-body)}
 #d8PortalRoot[hidden]{display:none!important}
 .d8p-header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--s-surface) 90%,transparent);border-bottom:1px solid var(--s-border);padding:14px 24px}
@@ -4529,6 +4593,29 @@ html body.ro #weeklyReport button:not([hidden]){display:inline-flex!important;al
 .d8p-controls-group{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
 .d8p-controls select,.d8p-controls input[type="search"],.d8p-controls input[type="text"],.d8p-controls input[type="date"]{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:600}
 
+/* --- Habillage du portail fermé (markup .d8p-top / .d8p-main) --- */
+.d8p-top{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,3vw,34px);background:color-mix(in srgb,var(--s-surface) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--s-border);box-shadow:0 8px 24px rgba(35,45,39,.07)}
+.d8p-brand{display:flex;align-items:center;gap:14px;min-width:min(100%,360px);flex:1 1 450px}
+.d8p-badge{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--s-primary),var(--s-primary-strong));color:var(--s-btn-ink);font:900 19px/1 Inter,system-ui,sans-serif;box-shadow:0 8px 18px color-mix(in srgb,var(--s-primary) 24%,transparent)}
+.d8p-brand h1{margin:0;font:800 clamp(16px,1.8vw,21px)/1.2 var(--s-font-head);color:var(--s-ink)}
+.d8p-brand p{margin:5px 0 0;font:600 11px/1.5 Inter,system-ui,sans-serif;color:var(--s-muted);letter-spacing:.01em;text-transform:none}
+.d8p-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.d8p-actions .d8-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 13px;border-radius:10px;border:1px solid var(--s-border);background:var(--s-surface);color:var(--s-ink);font:700 11.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(29,41,35,.04);transition:transform .15s ease,box-shadow .15s ease}
+.d8p-actions .d8-btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(29,41,35,.1)}
+.d8p-actions .d8-btn.primary{background:linear-gradient(120deg,var(--s-primary),var(--s-primary-strong));color:var(--s-btn-ink);border-color:transparent}
+.d8p-actions .d8-btn.danger{color:var(--s-negative);border-color:color-mix(in srgb,var(--s-negative) 30%,var(--s-border))}
+.d8p-main{width:min(1320px,100%);margin:0 auto;padding:clamp(16px,2.5vw,30px) clamp(12px,2vw,24px) 56px}
+.d8p-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-bottom:20px;border:1px solid var(--s-border);border-radius:16px;background:var(--s-surface);box-shadow:var(--s-shadow)}
+.d8p-tabs{display:flex;flex-wrap:wrap;gap:7px}
+.d8p-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border-radius:10px;border:1px solid var(--s-border);background:var(--s-raised);color:var(--s-muted);font:700 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:all .15s ease}
+.d8p-tabs button.active{background:linear-gradient(120deg,var(--s-primary),var(--s-primary-strong));border-color:transparent;color:var(--s-btn-ink);box-shadow:0 6px 15px color-mix(in srgb,var(--s-primary) 22%,transparent)}
+.d8p-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}
+.d8p-filters label{display:flex;align-items:center;gap:7px;color:var(--s-muted);font:700 11px/1.3 Inter,system-ui,sans-serif}
+.d8p-filters select,.d8p-filters input{max-width:min(320px,70vw);min-height:37px;padding:8px 11px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-bg);color:var(--s-ink);font:600 12px/1.2 Inter,system-ui,sans-serif}
+.d8p-filters input::placeholder{color:var(--s-muted)}
+.d8-receipt-card{overflow:hidden}
+@media(max-width:760px){.d8p-top{position:relative;align-items:flex-start}.d8p-brand{flex-basis:100%}.d8p-actions{justify-content:flex-start;width:100%}.d8p-actions .d8-btn{flex:1 1 auto}.d8p-toolbar{align-items:stretch}.d8p-tabs,.d8p-filters{width:100%}.d8p-filters{justify-content:flex-start}.d8p-filters label{flex:1 1 100%;justify-content:space-between}.d8p-filters select,.d8p-filters input{flex:1 1 55%;max-width:none}.d8-direct-receipt-img{max-width:100%}}
+
 /* --- Modale Admin : Centre d'impression reçu & Codes d'accès --- */
 #d8DocsDialog{width:min(1180px,96vw);max-height:93vh;padding:0!important;border-radius:20px!important;border:1px solid var(--s-border)!important;background:var(--s-bg)!important;color:var(--s-ink)!important;box-shadow:0 30px 90px rgba(0,0,0,.55)!important;overflow:hidden}
 #d8DocsDialog::backdrop{background:rgba(6,10,9,.62);backdrop-filter:blur(6px)}
@@ -4547,6 +4634,37 @@ html body.ro #weeklyReport button:not([hidden]){display:inline-flex!important;al
 html.dark .d8-badge-ok{color:#6ee7b7}
 .d8-badge-wait{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);color:#b45309;font:700 11px/1.2 Inter,system-ui,sans-serif}
 html.dark .d8-badge-wait{color:#fcd34d}
+
+/* Portail non-admin : gabarit du tableau de bord Admin, limité aux vues Accueil/Impression */
+#d8PortalRoot{min-height:100vh;background:var(--s-bg);color:var(--s-ink)}
+.d8p-sidebar{position:fixed;z-index:60;left:0;top:0;bottom:0;width:220px;padding:16px 12px;background:var(--s-surface);border-right:1px solid var(--s-border);box-shadow:6px 0 20px rgba(35,45,39,.04);display:flex;flex-direction:column;gap:9px}
+.d8p-side-brand{display:flex;align-items:center;gap:10px;padding:7px 7px 18px;border-bottom:1px solid var(--s-border);margin-bottom:8px;color:var(--s-ink)}
+.d8p-side-seal{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--s-primary),var(--s-primary-strong));color:var(--s-btn-ink);font:900 12px Inter,system-ui,sans-serif}
+.d8p-side-brand strong{font:800 12px/1.2 var(--s-font-head)}
+.d8p-sidebar button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:var(--s-muted);text-align:left;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+.d8p-sidebar button.active{background:linear-gradient(120deg,var(--s-primary),var(--s-primary-strong));color:var(--s-btn-ink);box-shadow:0 8px 18px color-mix(in srgb,var(--s-primary) 22%,transparent)}
+.d8p-sidebar-foot{margin-top:auto;padding:12px 10px;border-radius:12px;background:var(--s-raised);color:var(--s-muted);font:600 10px/1.5 Inter,system-ui,sans-serif}
+.d8p-top,.d8p-main,.d8p-main-tabs{margin-left:220px!important}
+.d8p-main{width:auto!important;max-width:none!important;padding:18px clamp(18px,3vw,42px) 56px!important}
+.d8p-main-tabs{display:none!important}
+#d8pHomePanel{max-width:none!important;margin:0!important;padding:0!important}
+body.d8-preauth #desktopNav [data-t]:not([data-t="impression"]),body.d8-preauth #mobileNav [data-t]:not([data-t="impression"]){display:none!important}
+body.d8-code-app #d8AdminLoginLaunch,body.d8-code-app [data-admin-login]{display:none!important}
+body.d8-code-app #quickAddBtn,body.d8-code-app #d8DocsCenterBtn{display:none!important}
+body.d8-code-app .cloud-write-only,body.d8-code-app .d8-intro .d8-primary,body.d8-code-app button[data-ed],body.d8-code-app button[data-x],body.d8-code-app button[data-property-edit],body.d8-code-app button[data-property-archive]{display:none!important}
+#d8pHomePanel .d8-home-hero{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(350px,1fr);overflow:hidden;background:var(--s-surface);border:1px solid var(--s-border);border-radius:20px;box-shadow:var(--s-shadow);min-height:230px}
+#d8pHomePanel .d8-home-copy{padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;justify-content:center}
+#d8pHomePanel .d8-home-image{min-height:220px;background:linear-gradient(0deg,rgba(75,8,22,.62),rgba(75,8,22,.08)),linear-gradient(135deg,#54222b,#c2735e);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:20px;color:white;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.12em}
+#d8pHomeCards{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:18px 0!important}
+#d8pHomeCards>div{min-height:112px!important;box-shadow:var(--s-shadow)}
+.d8-home-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.d8-home-mini>div{padding:14px 16px;border:1px solid var(--s-border);border-radius:13px;background:var(--s-surface);box-shadow:var(--s-shadow)}
+.d8-home-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d8-home-panel{padding:18px;border:1px solid var(--s-border);border-radius:16px;background:var(--s-surface);box-shadow:var(--s-shadow);min-height:185px}
+.d8-home-panel h3{margin:0 0 12px;font:800 14px var(--s-font-head);color:var(--s-ink)}
+.d8-home-panel svg{width:100%;height:110px;display:block}
+@media(max-width:900px){.d8p-sidebar{width:74px;padding:12px 8px}.d8p-side-brand{justify-content:center;padding:5px 0 14px}.d8p-side-brand strong,.d8p-sidebar button span:last-child,.d8p-sidebar-foot{display:none}.d8p-sidebar button{justify-content:center;padding:12px 4px;font-size:0}.d8p-sidebar button span:first-child{font-size:18px}.d8p-top,.d8p-main,.d8p-main-tabs{margin-left:74px!important}#d8pHomePanel .d8-home-hero{grid-template-columns:1fr}#d8pHomePanel .d8-home-image{min-height:150px}#d8pHomeCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.d8-home-mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.d8p-top{padding:12px!important}.d8p-main{padding:14px 10px 40px!important}#d8pHomeCards{grid-template-columns:1fr!important}.d8-home-panels{grid-template-columns:1fr}.d8p-actions .d8-btn{font-size:10px;padding:8px}}
 
 `;
 document.head.append(portalStyle);
@@ -4946,7 +5064,26 @@ function buildPortalPayload() {
     weeks: fiscWeeks,
     totals: { ...totals, totalWeeks: fiscWeeks.length }
   };
+  const currentWk=monday(iso(new Date())), currentCalc=calc(byWk[currentWk]||[]);
+  const dashboardValues={income:+currentCalc.brut||0,expenses:(+currentCalc.cost||0)+(+currentCalc.out||0)+(+currentCalc.comm||0),profit:+currentCalc.final||0,fisc:+currentCalc.imp||0,cash:+ledger.currentBalance||0,capital:+ledger.investorCapital||0};
+  const visibility=C.branding?.portalDashboardBlocks||{};
+  const agencySeries=weeks.slice(-12).map(wk=>{const c=calc(byWk[wk]||[]);return {week:wk,profit:+c.final||0,net:+c.net||0,expenses:+c.cost+(+c.out||0)+(+c.comm||0),income:+c.brut||0};});
+  const recentAgency=(byWk[currentWk]||[]).slice(-5).reverse().map(e=>({date:e.date,week:currentWk,kind:e.type==='out'?'out':'in',label:String(e.label||e.cat||'Opération').slice(0,100),cat:String(e.cat||'Opération').slice(0,60),amount:+e.amount||0}));
+  ledger.publicHome={};
+  for(const role of ['public']){
+    const enabled=Array.isArray(visibility[role])?visibility[role]:['income','expenses','profit','fisc','cash','capital','trajectory','recent'];
+    const shared=Object.fromEntries(enabled.filter(k=>Object.prototype.hasOwnProperty.call(dashboardValues,k)).map(k=>[k,dashboardValues[k]]));
+    if(enabled.includes('trajectory'))shared.trajectory=agencySeries;
+    if(enabled.includes('recent'))shared.recent=recentAgency;
+    shared.week=currentWk;
+    const tabs=['dash','ops','equipe','compta','synthese','banque','properties','docs','print'];
+    const hidden=Array.isArray(C.branding?.portalHiddenTabs?.[role])?C.branding.portalHiddenTabs[role]:['docs'];
+    shared.visibleTabs=tabs.filter(tab=>!hidden.includes(tab));
+    ledger.publicHome[role]=shared;
+  }
 
+  const agencyData={entries:(entries||[]).map(({id,...e})=>({...e,id:String(id||'')})),agents:(agents||[]).map(({id,...a})=>({...a,id:String(id||'')})),investors:(investors||[]).map(({id,...iv})=>({...iv,id:String(id||'')})),gradePct:{...gradePct},gradeSal:{...gradeSal},rates:{...rates},bankInitial:+bankInitial||0,properties:(C.properties||[]).map(({id,...p})=>({...p,id:String(id||'')}))};
+  ledger.agencyData=agencyData;
   return {
     agencyName: (C.branding && C.branding.photoLabel) ? String(C.branding.photoLabel).trim() : 'DYNASTY 8 IMMO',
     fiscCode: codes.fiscCode,
@@ -5333,7 +5470,7 @@ function renderReceiptPreviewCards(items, hostEl) {
         <strong>${esc(item.title)}</strong>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <button type="button" class="d8p-btn d8p-btn-primary" data-open-printer="1">
-            ▤ Imprimer / Reçu PNG
+            🖨 Générer le reçu PNG
           </button>
           <button type="button" class="d8p-btn" data-direct-png="1">
             ↓ Télécharger PNG direct
@@ -5398,6 +5535,7 @@ function openPortalWithPayload(payload, codeUsed) {
   activePortalCode = normalizePortalCode(codeUsed || '');
   document.body.classList.add('d8-portal-open');
   portalRoot.hidden = false;
+  locked(false);
   const gate = document.getElementById('cloudGate');
   if (gate && gate.open) {
     gate.dataset.unlocked = '1';
@@ -5418,8 +5556,8 @@ function closePortalAndReturnToGate() {
   const gate = document.getElementById('cloudGate');
   if (gate) {
     delete gate.dataset.unlocked;
-    syncGateAccessPane();
-    if (!gate.open) gate.showModal();
+    switchGateTab('code');
+    locked(true);
   }
 }
 
@@ -5447,27 +5585,43 @@ function renderPortalUI() {
   const defaultTab = isFisc ? 'ledger' : (isInvestor ? 'investor' : 'payroll');
   const defaultWeek = isFisc ? (allWeeks[allWeeks.length - 1] || 'ALL') : (allWeeks[allWeeks.length - 1] || 'ALL');
 
+  const heroImageSrc=document.querySelector('.d8-photo img')?.src||'';
+  const adminSidebar=document.querySelector('body>aside');
+  let sidebarClone=null;
+  if(adminSidebar){sidebarClone=adminSidebar.cloneNode(true);sidebarClone.className='d8p-sidebar glass-card border-r border-slate-200/80 dark:border-white/[0.07]';const nav=sidebarClone.querySelector('nav');if(nav){nav.replaceChildren();const make=(id,num,label)=>{const b=document.createElement('button');b.className='nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all'+(id==='home'?' active':'');b.dataset.spaceTab=id;b.innerHTML=`<span class="font-mono text-[10px] opacity-60">${num}</span><span>${label}</span>`;return b;};nav.append(make('home','01','Accueil'),make('print','02','Impression'));}sidebarClone.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));const footer=sidebarClone.lastElementChild;if(footer){footer.innerHTML='<div class="flex items-center gap-2 text-xs"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="font-medium text-slate-600 dark:text-slate-300">Accès personnel</span></div><div class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Données limitées au code remis par la Direction.</div>';}}
+  const dashboardSource=document.querySelector('section[data-tab="dash"]');
+  const dashboardClone=dashboardSource?dashboardSource.cloneNode(true):null;
+  if(dashboardClone){
+    dashboardClone.removeAttribute('data-tab');dashboardClone.classList.remove('tab-pane','hidden');
+    dashboardClone.querySelector('#dashUndatedAlert')?.remove();
+    const actions=dashboardClone.querySelector('.d8-actions');if(actions)actions.innerHTML='<button type="button" id="d8pHomePrint" class="d8-primary">▤ Impression</button>';
+    const mainKpis=dashboardClone.querySelector('#kpisPrimary');if(mainKpis)mainKpis.replaceChildren();
+    const secondaryKpis=dashboardClone.querySelector('#kpisSecondary');if(secondaryKpis)secondaryKpis.replaceChildren();
+    const recent=dashboardClone.querySelector('#dashRecentList');if(recent)recent.replaceChildren();
+    dashboardClone.querySelectorAll('.d8-curve-controls').forEach(x=>x.remove());
+    const chart=dashboardClone.querySelector('#ch');if(chart){const host=document.createElement('div');host.id='d8pPersonalChart';host.className='relative flex-1 min-h-[280px] w-full curve-plot';chart.replaceWith(host);}
+    const metric=dashboardClone.querySelector('#curveMetric');if(metric)metric.textContent='';
+    const detail=dashboardClone.querySelector('#curveDetail');if(detail)detail.textContent='Votre historique personnel';
+    dashboardClone.querySelectorAll('button').forEach(b=>{if(b.id!=='d8pHomePrint')b.remove();});
+    dashboardClone.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(/^on/i.test(a.name))el.removeAttribute(a.name);});
+  }
   portalRoot.innerHTML = `
-    <header class="d8p-top">
-      <div class="d8p-brand">
-        <div class="d8p-badge">${isFisc ? '🏛️' : '🧾'}</div>
-        <div>
-          <h1>${esc(p.company_name || 'Dynasty 8 Real Estate')} — ${isFisc ? 'Portail Officiel Contrôle Fiscal' : (isInvestor ? 'Espace Personnel Investisseur' : 'Espace Personnel Fiches de Paie')}</h1>
-          <p>${isFisc
-            ? 'Accès certifié Contrôleur Fiscal · Cahier de compte, Fiches de paie & Déclarations fiscales'
-            : (isInvestor ? `Investisseur : ${esc(p.investor?.name || 'Investisseur')} · accès strictement individuel` : `Collaborateur : ${esc(p.employee?.name || 'Employé')} · ${esc(p.employee?.role || 'Agent')} (accès strictement individuel)`)
-          } · Synchro : ${esc(updatedStr)}</p>
-        </div>
-      </div>
-      <div class="d8p-actions">
-        <button type="button" class="d8-btn ghost" id="d8pThemeBtn" title="Basculer le thème clair / sombre">🌓 Thème</button>
-        <button type="button" class="d8-btn secondary" id="d8pRefreshBtn">↻ Actualiser</button>
-        <button type="button" class="d8-btn secondary" id="d8pExportPngBtn">↓ Image PNG directe</button>
-        <button type="button" class="d8-btn primary" id="d8pPrintBtn">🖨 Machine à reçus / Imprimer</button>
-        <button type="button" class="d8-btn danger" id="d8pLogoutBtn">Déconnexion</button>
+    ${sidebarClone?sidebarClone.outerHTML:''}
+    <header class="d8p-top sticky top-0 z-20 glass-card border-b border-slate-200/80 dark:border-white/[0.07] px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3" style="width:100%">
+        <div class="flex items-center gap-3 flex-wrap"><div class="inline-flex items-center bg-slate-100 dark:bg-obsidian-950/90 border border-slate-200 dark:border-white/10 rounded-xl p-1 shadow-inner"><span class="px-4 py-2 text-center min-w-[220px] font-display font-bold text-xs sm:text-sm tracking-tight text-slate-900 dark:text-white">Semaine du ${fr(p.dashboard?.week||monday(iso(new Date())))} au ${fr(addDays(p.dashboard?.week||monday(iso(new Date())),6))}</span></div><button type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200">Aujourd’hui</button></div>
+        <div class="d8p-actions flex items-center gap-2.5 sm:gap-3 ml-auto"><button type="button" class="d8-btn secondary" id="d8pThemeBtn" title="Basculer le thème clair / sombre">◐ Thème</button><button type="button" class="d8-btn secondary" id="d8pRefreshBtn">↻ Actualiser</button><button type="button" class="d8-btn secondary" id="d8pExportPngBtn">↓ Image PNG directe</button><button type="button" class="d8-btn primary" id="d8pPrintBtn">▤ Reçu · Export PNG</button><button type="button" class="d8-btn danger" id="d8pLogoutBtn">Déconnexion</button></div>
       </div>
     </header>
+    <nav class="d8p-main-tabs" aria-label="Navigation de votre espace" style="display:flex;gap:10px;max-width:1180px;margin:18px auto 0;padding:0 18px">
+      <button type="button" data-space-tab="home" class="d8p-btn primary">⌂ Accueil</button>
+      <button type="button" data-space-tab="print" class="d8p-btn secondary">▤ Impression</button>
+    </nav>
     <main class="d8p-main">
+      <div style="font:800 10px Inter,system-ui,sans-serif;letter-spacing:.16em;color:var(--s-primary);text-transform:uppercase;margin:0 0 5px">01 — VUE PERSONNELLE DE LA SEMAINE</div>
+      <h2 id="d8pPageTitle" style="font:700 clamp(27px,3vw,38px) Georgia,serif;color:var(--s-ink);margin:0 0 18px">Accueil</h2>
+      <section id="d8pHomePanel" style="display:block">${dashboardClone?dashboardClone.outerHTML:''}</section>
+      <div id="d8pPrintPanel" style="display:none">
       <div class="d8p-toolbar">
         ${isFisc ? `
           <div class="d8p-tabs" role="tablist">
@@ -5486,7 +5640,7 @@ function renderPortalUI() {
           <label>Semaine :
             <select id="d8pWeekSel">
               <option value="ALL">Toutes les périodes (${allWeeks.length})</option>
-              ${allWeeks.slice().reverse().map(w => `<option value="${esc(w)}" ${w === defaultWeek ? 'selected' : ''}>${esc(fmtWeekLabel(w))}</option>`).join('')}
+              ${allWeeks.slice().reverse().map(w => `<option value="${esc(w)}" ${w === defaultWeek ? 'selected' : ''}>${esc('Semaine du ' + fr(w) + ' au ' + fr(addDays(w, 6)))}</option>`).join('')}
             </select>
           </label>
           ${isFisc ? `
@@ -5503,6 +5657,7 @@ function renderPortalUI() {
         </div>
       </div>
       <div id="d8pSheets" class="d8-sheets-wrap"></div>
+      </div>
     </main>
   `;
 
@@ -5516,24 +5671,40 @@ function renderPortalUI() {
   let currentItems = [];
 
   function buildActiveItems() {
-    const wk = weekSel ? weekSel.value : 'ALL';
+    const wkValue = weekSel ? weekSel.value : 'ALL';
+    const wk = wkValue === 'ALL' ? 'all' : wkValue;
     if (curTab === 'investor') return buildInvestorReceiptItems(p.investor, {week:wk});
     if (curTab === 'ledger') {
       const q = searchInp ? searchInp.value : '';
-      const rows = buildLedgerReceiptRows(ledgerData, wk, q);
-      const fname = `cahier-de-compte-${wk === 'ALL' ? 'complet' : wk}.png`;
+      const rows = buildLedgerReceiptRows(ledgerData, {week:wk,type:'all',search:q});
+      const fname = `cahier-de-compte-${wk === 'all' ? 'complet' : wk}.png`;
       return [{
-        title: `📒 Cahier de compte — ${wk === 'ALL' ? 'Toutes les périodes' : fmtWeekLabel(wk)}`,
+        title: `📒 Cahier de compte — ${wk === 'ALL' ? 'Toutes les périodes' : ('Semaine du ' + fr(wk) + ' au ' + fr(addDays(wk, 6)))}`,
         filename: fname,
         rows
       }];
     } else if (curTab === 'payroll') {
       const empId = isFisc ? (empSel ? empSel.value : 'ALL') : (p.employee?.id || 'ALL');
-      return buildPayslipItems(payrollData, wk, empId);
+      return buildPayslipItems(payrollData, {week:wk, employeeId:empId});
     } else {
-      return buildFiscItems(fiscData, wk);
+      return buildFiscItems(fiscData, {week:wk});
     }
   }
+
+  function renderPersonalHome(){
+    const host=portalRoot.querySelector('#kpisPrimary');if(!host)return;
+    const globalLabels={income:'Entrées d’argent',expenses:'Achats & Dépenses',profit:'Bénéfice Final Agence',fisc:'Montant FISC',cash:'Trésorerie agence',capital:'Capital investisseurs'};
+    const publicCards=Object.entries(p.dashboard||{}).filter(([k,v])=>globalLabels[k]&&Number.isFinite(+v)).map(([k,v])=>[globalLabels[k],fmt(v)]);
+    const primary=publicCards.slice(0,3),mini=publicCards.slice(3);
+    const drawCard=([label,value],i,small=false)=>small?`<div class="glass-card rounded-xl p-3.5"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">${esc(label)}</p><p class="font-mono font-bold text-sm sm:text-base tabular-nums mt-1 ${i%2?'text-rose-500':'text-teal-400'}">${esc(value)}</p></div>`:`<div class="glass-card rounded-2xl p-5 border-t-2 ${i===0?'border-t-emerald-500':i===1?'border-t-orange-500':'border-t-amber-500'} flex items-start justify-between gap-3"><div><p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(label)}</p><p class="font-display font-extrabold text-2xl sm:text-3xl font-mono tabular-nums mt-1.5 text-slate-900 dark:text-white">${esc(value)}</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Données de l’agence partagées par la Direction</p></div><div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-white/[0.06] flex items-center justify-center text-amber-500 shrink-0">◈</div></div>`;
+    host.innerHTML=primary.map((x,i)=>drawCard(x,i)).join('');
+    const miniHost=portalRoot.querySelector('#kpisSecondary');if(miniHost)miniHost.innerHTML=mini.map((x,i)=>drawCard(x,i,true)).join('');
+    const series=(p.dashboard?.trajectory||[]).map(x=>+x.profit||0);
+    const vals=series.slice(-12),max=Math.max(1,...vals),points=vals.map((v,i)=>`${vals.length<2?50:i*100/(vals.length-1)},${92-v/max*78}`).join(' ');const curveMetric=portalRoot.querySelector('#curveMetric');if(curveMetric)curveMetric.textContent=fmt(series.reduce((n,v)=>n+v,0));
+    const chart=portalRoot.querySelector('#d8pPersonalChart');if(chart)chart.innerHTML=vals.length?`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Trajectoire financière de l’agence"><path d="M0 92 H100" stroke="var(--s-border)" stroke-width="1" fill="none"/><polyline points="${points}" fill="none" stroke="var(--s-primary)" stroke-width="2.5" vector-effect="non-scaling-stroke"/><circle cx="${vals.length<2?50:100}" cy="${92-(vals[vals.length-1]/max*78)}" r="3" fill="var(--s-primary)"/></svg>`:'<p style="color:var(--s-muted);font-size:12px">La Direction n’a pas partagé la trajectoire financière.</p>';
+    const flow=portalRoot.querySelector('#dashRecentList');if(flow){const rows=p.dashboard?.recent||[];flow.innerHTML=rows.length?rows.map(x=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950/80 border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2.5"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">${esc(x.label||x.cat||'Opération')}</p><p class="text-[11px] text-slate-500 dark:text-slate-400">${fr(x.date)} · ${esc(x.cat||'Opération')}</p></div><span class="font-mono font-bold text-xs tabular-nums shrink-0 ${x.kind==='out'?'text-rose-500':'text-emerald-500'}">${x.kind==='out'?'−':'+'}${fmt(x.amount||0)}</span></div>`).join(''):'<div class="py-8 text-center text-xs text-slate-400">La Direction n’a pas partagé le flux récent.</div>'; }
+  }
+  function switchSpaceTab(tab){const home=portalRoot.querySelector('#d8pHomePanel'),print=portalRoot.querySelector('#d8pPrintPanel');if(!home||!print)return;const showHome=tab!=='print';home.style.display=showHome?'block':'none';print.style.display=showHome?'none':'block';const title=portalRoot.querySelector('#d8pPageTitle');if(title)title.textContent=showHome?'Accueil':'Impression';portalRoot.querySelectorAll('[data-space-tab]').forEach(b=>{const active=b.dataset.spaceTab===(showHome?'home':'print');b.classList.toggle('active',active);b.classList.toggle('primary',active);b.classList.toggle('secondary',!active);});}
 
   function refreshView() {
     if (empWrap) empWrap.hidden = (curTab !== 'payroll');
@@ -5542,6 +5713,9 @@ function renderPortalUI() {
     renderReceiptPreviewCards(currentItems, sheetsWrap);
   }
 
+  renderPersonalHome();
+  portalRoot.querySelectorAll('[data-space-tab]').forEach(btn=>btn.addEventListener('click',()=>switchSpaceTab(btn.dataset.spaceTab)));
+  portalRoot.querySelector('#d8pHomePrint').addEventListener('click',()=>switchSpaceTab('print'));
   portalRoot.querySelectorAll('[data-ptab]').forEach(btn => {
     btn.addEventListener('click', () => {
       portalRoot.querySelectorAll('[data-ptab]').forEach(b => b.classList.toggle('active', b === btn));
@@ -5556,13 +5730,13 @@ function renderPortalUI() {
   portalRoot.querySelector('#d8pPrintBtn').addEventListener('click', () => {
     const merged = combineReceiptItems(currentItems, `selection-${curTab}.png`);
     if (merged && typeof window.d8OpenReceiptRows === 'function') {
-      window.d8OpenReceiptRows(merged.rows, merged.filename);
+      window.d8OpenReceiptRows(merged, `Dynasty8_Selection_${curTab}.png`);
     }
   });
   portalRoot.querySelector('#d8pExportPngBtn').addEventListener('click', () => {
     const merged = combineReceiptItems(currentItems, `selection-${curTab}.png`);
     if (merged && typeof window.d8ExportReceiptPng === 'function') {
-      window.d8ExportReceiptPng(merged.rows, merged.filename);
+      window.d8ExportReceiptPng(merged, `Dynasty8_Selection_${curTab}.png`);
     }
   });
   portalRoot.querySelector('#d8pThemeBtn').addEventListener('click', () => {
@@ -5586,19 +5760,98 @@ function renderPortalUI() {
   portalRoot.querySelector('#d8pLogoutBtn').addEventListener('click', closePortalAndReturnToGate);
 
   refreshView();
+  switchSpaceTab('home');
 }
 
 /* ============================================================================
    MODALE ADMIN : CENTRE D'IMPRESSION REÇU DIRECT & GESTION DES CODES D'ACCÈS
    ============================================================================ */
+// Clôture hebdomadaire automatique : toute semaine antérieure au lundi courant est verrouillée.
+let d8PendingCorrectionReason = '';
+function d8WeekKeyFromDate(value) {
+  if (!value) return '';
+  const isoValue = String(value).slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(isoValue) ? monday(isoValue) : '';
+}
+function d8IsWeekClosed(value) {
+  const wk = d8WeekKeyFromDate(value);
+  const reopened=Array.isArray(C.branding?.reopenedWeeks)&&C.branding.reopenedWeeks.includes(wk);
+  if(reopened)return false;
+  const manual=Array.isArray(C.branding?.manualClosedWeeks)&&C.branding.manualClosedWeeks.includes(wk);
+  return !!wk && (wk < monday(iso(new Date())) || manual);
+}
+function d8AskWeekCorrection(value, action) {
+  if (!d8IsWeekClosed(value)) return '';
+  if (!C || C.role !== 'admin' || !C.ready) { notify('Cette semaine est clôturée. Seul l’Admin peut la rectifier.','warn'); return null; }
+  const wk=d8WeekKeyFromDate(value);
+  const reason=window.prompt(`Semaine clôturée (${fr(wk)}). Motif obligatoire pour ${action} :`,'');
+  if (!reason || !reason.trim()) { notify('Correction annulée : un motif est obligatoire.','warn'); return null; }
+  return reason.trim();
+}
+function d8RecordWeekCorrection(value, action, reason, before, after) {
+  if (!reason) return;
+  const wk=d8WeekKeyFromDate(value);
+  const list=Array.isArray(C.branding?.weekCorrections)?C.branding.weekCorrections.slice():[];
+  list.push({week:wk,action:String(action),reason:String(reason),at:new Date().toISOString(),by:C.user?.email||'Admin',before:before||null,after:after||null});
+  C.branding={...(C.branding||{}),weekCorrections:list.slice(-500)};
+  void C.run(async()=>{await writeSettings(C.settings,C.branding);await syncPortalSnapshot({quiet:true});},'Correction de semaine enregistrée dans l’historique.').catch(()=>{});
+}
+function d8ShowWeekLockBanner() {
+  const host=document.getElementById('saisieCard'); if(!host)return;
+  let banner=document.getElementById('d8WeekLockBanner');
+  if(!banner){banner=document.createElement('div');banner.id='d8WeekLockBanner';banner.style.cssText='margin:0 0 14px;padding:11px 14px;border-radius:11px;font:700 12px/1.5 Inter,system-ui,sans-serif';host.prepend(banner);}
+  const wk=week, closed=d8IsWeekClosed(wk), revised=!!C.branding?.revisedWeeks?.[wk];
+  banner.style.cssText+=closed?';background:#fff7ed;border:1px solid #fdba74;color:#9a3412':';background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46';
+  banner.replaceChildren();
+  const msg=document.createElement('span');
+  msg.textContent=(closed?'🔒 Semaine clôturée. Les rectifications Admin exigent un motif et sont historisées.':'🟢 Semaine ouverte; clôture automatique au début de la semaine suivante.')+(revised?' ⚠ Cette semaine a été révisée après rectification d’une période antérieure.':'');banner.append(msg);
+  if(C.role==='admin'){
+    const button=document.createElement('button');button.type='button';button.textContent=closed?'🔓 Rouvrir cette semaine':'Clôturer cette semaine';button.style.cssText='margin-left:10px;padding:5px 9px;border-radius:7px;border:1px solid currentColor;font-weight:800;cursor:pointer';
+    button.onclick=async()=>{
+      if(closed){
+        if(!confirm('Rouvrir la semaine '+fr(wk)+' ? Les opérations de cette semaine redeviendront modifiables par l’Admin.'))return;
+        const reopened=[...(C.branding?.reopenedWeeks||[])];if(!reopened.includes(wk))reopened.push(wk);
+        const history=[...(C.branding?.weekCorrections||[]),{week:wk,action:'Réouverture',reason:'Réouverture par bouton Admin',at:new Date().toISOString(),by:C.user?.email||'Admin'}].slice(-500);
+        C.branding={...(C.branding||{}),reopenedWeeks:reopened,weekCorrections:history};
+        try{await writeSettings(C.settings,C.branding);await syncPortalSnapshot({quiet:true});d8ShowWeekLockBanner();notify('Semaine rouverte. Elle reste ouverte jusqu’à sa prochaine clôture manuelle ou selon la règle de clôture.','success');}catch(e){notify(failure(e),'error');}
+      }else{
+        if(!confirm('Clôturer définitivement la semaine '+fr(wk)+' ? Les corrections ultérieures exigeront un motif.'))return;
+        const list=[...(C.branding?.manualClosedWeeks||[])];if(!list.includes(wk))list.push(wk);const reopened=(C.branding?.reopenedWeeks||[]).filter(x=>x!==wk);C.branding={...(C.branding||{}),manualClosedWeeks:list,reopenedWeeks:reopened};
+        try{await writeSettings(C.settings,C.branding);await syncPortalSnapshot({quiet:true});d8ShowWeekLockBanner();notify('Semaine clôturée.','success');}catch(e){notify(failure(e),'error');}
+      }
+    };banner.append(button);
+  }
+}
+function d8GetAgentTermsForWeek(agent, wk) {
+  const history=(C.branding?.agentTermsHistory?.[agent.id]||[]).slice().sort((a,b)=>String(a.effectiveWeek).localeCompare(String(b.effectiveWeek)));
+  let terms=history.length?{grade:+history[0].oldGrade||+agent.grade||1,pct:+history[0].oldPct||num(gradePct[agent.grade],0),fixed:+history[0].oldFixed||salOf(agent)}:{grade:+agent.grade||1,pct:num(gradePct[agent.grade],0),fixed:salOf(agent)};
+  for(const change of history){if(String(wk)>=String(change.effectiveWeek))terms={grade:+change.newGrade||terms.grade,pct:num(change.newPct,terms.pct),fixed:num(change.newFixed,terms.fixed)};}
+  return terms;
+}
+function d8ScheduleAgentGrade(agent, nextGrade) {
+  const effectiveWeek=addDays(monday(iso(new Date())),7);
+  const map={...(C.branding?.agentTermsHistory||{})};const arr=(map[agent.id]||[]).slice();
+  const existing=arr.find(x=>x.effectiveWeek===effectiveWeek);
+  const base=arr.length?arr.slice().sort((a,b)=>a.effectiveWeek.localeCompare(b.effectiveWeek))[0]:null;
+  const oldGrade=existing?existing.oldGrade:(base?base.oldGrade:agent.grade);
+  const oldPct=existing?existing.oldPct:(base?base.oldPct:num(gradePct[agent.grade],0));
+  const oldFixed=existing?existing.oldFixed:(base?base.oldFixed:salOf(agent));
+  const item={effectiveWeek,oldGrade,oldPct,oldFixed,newGrade:+nextGrade,newPct:num(gradePct[nextGrade],0),newFixed:num(gradeSal[nextGrade],0),changedAt:new Date().toISOString()};
+  const filtered=arr.filter(x=>x.effectiveWeek!==effectiveWeek);filtered.push(item);map[agent.id]=filtered;
+  C.branding={...(C.branding||{}),agentTermsHistory:map};
+  void C.run(async()=>{await writeSettings(C.settings,C.branding);await syncPortalSnapshot({quiet:true});},`Nouveau grade applicable à partir du ${fr(effectiveWeek)}.`).catch(()=>{});
+}
+
 const docsDialog = document.createElement('dialog');
 docsDialog.id = 'd8DocsDialog';
 document.body.append(docsDialog);
 
+let d8AccessInline=false,d8DocumentsInline=false,d8CurrentDashboard=null;
 const docsState = {
   tab: 'codes',
   week: '',
   empId: 'all',
+  investorId: '',
   ledgerType: 'all',
   search: ''
 };
@@ -5622,7 +5875,7 @@ function openDocsDialog(initialTab, opts = {}) {
   else if (!docsState.week) docsState.week = week || monday(iso(new Date()));
   if (opts.empId) docsState.empId = opts.empId;
   renderDocsDialog();
-  if (!docsDialog.open) docsDialog.showModal();
+  if (!d8AccessInline && !d8DocumentsInline && !docsDialog.open) docsDialog.showModal();
 }
 
 async function saveBrandingAndSync(nextBranding, message = 'Enregistré et synchronisé en ligne.') {
@@ -5632,11 +5885,13 @@ async function saveBrandingAndSync(nextBranding, message = 'Enregistré et synch
     await syncPortalSnapshot({ quiet: true });
   }, message);
   render();
-  if (docsDialog.open) renderDocsDialog();
+  if (docsDialog.open || d8AccessInline || d8DocumentsInline) renderDocsDialog();
 }
 
 function renderDocsDialog() {
   if (!C.ready || C.role !== 'admin') return;
+  const docsTarget=d8AccessInline?document.getElementById('d8AccessManagement'):d8DocumentsInline?document.getElementById('d8DocumentsManagement'):docsDialog;
+  if(!docsTarget)return;
   ensureLocalCodes();
   const snap = buildPortalPayload();
   const codes = getPortalCodesConfig();
@@ -5697,7 +5952,7 @@ function renderDocsDialog() {
             <span style="font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--s-primary)">1 · ACCÈS CONTRÔLEUR FISCAL (LES 3 DOSSIERS OFFICIELS)</span>
             <h3 style="margin:4px 0 6px;font:800 17px var(--s-font-head)">🏛️ Code Contrôle Fiscal &amp; Comptabilité</h3>
             <p style="margin:0;font-size:12.5px;color:var(--s-muted);line-height:1.5">
-              Transmettez ce code unique au contrôleur fiscal : il ouvre une interface dédiée contenant uniquement le <strong>Cahier de compte</strong>, les <strong>Fiches de paie</strong> et les <strong>Déclarations fiscales</strong> imprimables en A4 / PDF.
+              Transmettez ce code unique au contrôleur fiscal : il ouvre une interface dédiée contenant uniquement le <strong>Cahier de compte</strong>, les <strong>Fiches de paie</strong> et les <strong>Déclarations fiscales</strong> sous forme de reçus PNG directs.
             </p>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
@@ -5731,13 +5986,18 @@ function renderDocsDialog() {
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><div><span style="font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--s-primary)">3 · ACCÈS INVESTISSEURS</span><h3 style="margin:4px 0;font:800 17px var(--s-font-head)">📈 Codes personnels investisseurs (${(investors || []).length})</h3><p style="margin:0;font-size:12.5px;color:var(--s-muted)">Chaque investisseur ne voit que son apport et ses propres relevés de dividendes.</p></div><button type="button" class="d8p-btn" id="d8SaveInvestorCodesBtn">💾 Enregistrer les codes investisseurs</button></div>
         <div class="d8-emp-grid">${invCards}</div>
       </div>
+      <div class="d8-code-card" style="margin-bottom:0">
+        <div style="margin-bottom:10px"><span style="font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--s-primary)">4 · ACCUEIL DES ESPACES PERSONNELS</span><h3 style="margin:4px 0;font:800 17px var(--s-font-head)">📊 Chiffres globaux visibles par profil</h3><p style="margin:0;font-size:12.5px;color:var(--s-muted)">Cochez les indicateurs de l’agence à afficher sur l’Accueil des personnes ayant un code. Par défaut, aucun chiffre global n’est partagé.</p></div>
+        ${[['employee','Employés'],['investor','Investisseurs'],['fisc','Contrôleur fiscal'],['public','Visiteur sans code']].map(([role,title])=>`<div style="padding:12px 0;border-top:1px solid var(--s-border)"><strong>${title}</strong><div style="display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:8px">${[['income','Entrées de la semaine'],['expenses','Dépenses de la semaine'],['profit','Bénéfice net'],['fisc','FISC estimé'],['cash','Solde de trésorerie'],['capital','Capital investisseurs'],['trajectory','Trajectoire agence'],['recent','Flux récents agence']].map(([key,label])=>`<label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" data-dashboard-role="${role}" data-dashboard-key="${key}" ${(C.branding?.portalDashboardBlocks?.[role]||['income','expenses','profit','fisc','cash','capital','trajectory','recent']).includes(key)?'checked':''}>${label}</label>`).join('')}</div></div>`).join('')}
+        <button type="button" class="d8p-btn d8p-btn-primary" id="d8SaveDashboardBlocks">Enregistrer les blocs d’Accueil</button>
+      </div>
+      <div class="d8-code-card" style="margin-bottom:0"><div style="margin-bottom:10px"><span style="font:800 10.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--s-primary)">5 · ONGLETS DE L’APPLICATION PAR CODE</span><h3 style="margin:4px 0;font:800 17px var(--s-font-head)">🧭 Onglets masqués par profil</h3><p style="margin:0;font-size:12.5px;color:var(--s-muted)">Tous les onglets sont visibles par défaut. Cochez ceux que vous souhaitez masquer. Les utilisateurs sont en lecture seule.</p></div>
+        ${[['employee','Employés · selon leur code'],['fisc','Contrôleur fiscal · selon son code'],['investor','Investisseurs · selon leur code'],['public','Visiteur sans code']].map(([role,title])=>`<div style="padding:12px 0;border-top:1px solid var(--s-border)"><strong>${title}</strong><div style="display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:8px">${[['dash','Accueil'],['ops','Opérations'],['equipe','Équipe & paie'],['compta','Comptabilité'],['synthese','Synthèse'],['banque','Banque & capital'],['properties','Bien immobilier'],['docs','Documents']].map(([key,label])=>`<label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" data-hide-role="${role}" data-hide-tab="${key}" ${(C.branding?.portalHiddenTabs?.[role]??['docs']).includes(key)?'checked':''}>Masquer ${label}</label>`).join('')}</div></div>`).join('')}
+        <button type="button" class="d8p-btn d8p-btn-primary" id="d8SavePortalTabs">Enregistrer les onglets masqués</button>
+      </div>
     `;
   } else if (docsState.tab === 'ledger') {
-    currentSheetsHtml = renderLedgerSheetHTML(snap.ledger, {
-      week: docsState.week,
-      type: docsState.ledgerType,
-      search: docsState.search
-    });
+    currentSheetsHtml = '';
     currentPrintTitle = `Dynasty8_Cahier_de_compte_${docsState.week}`;
     bodyHtml = `
       <div class="d8-stamp-bar">
@@ -5751,17 +6011,13 @@ function renderDocsDialog() {
           </select>
           <input id="d8dSearch" type="search" value="${esc(docsState.search)}" placeholder="Filtrer libellé…">
         </div>
-        <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Imprimer / PDF le Cahier de compte</button>
+        <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Générer reçu PNG le Cahier de compte</button>
       </div>
       <div class="d8-sheets-wrap" id="d8dSheetsHost">${currentSheetsHtml}</div>
     `;
   } else if (docsState.tab === 'payroll') {
     const activeWk = docsState.week === 'all' ? (weeks[weeks.length - 1] || monday(iso(new Date()))) : docsState.week;
-    currentSheetsHtml = renderPayslipsSheetsHTML(snap.payroll, {
-      week: docsState.week,
-      employeeId: docsState.empId,
-      agencyName: snap.agencyName
-    });
+    currentSheetsHtml = '';
     currentPrintTitle = `Dynasty8_Fiches_de_paie_${docsState.week}`;
 
     const empStampRows = snap.payroll.employees.map(emp => {
@@ -5785,7 +6041,7 @@ function renderDocsDialog() {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="d8p-btn" id="d8dMarkAllPaidBtn" title="Tamponner tous les bulletins de la semaine sélectionnée comme versés">✓ Tout marquer versé (${esc(fr(activeWk))})</button>
-          <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Imprimer / PDF (${docsState.empId === 'all' ? 'Liasse équipe' : 'Fiche individuelle'})</button>
+          <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Générer reçu PNG (${docsState.empId === 'all' ? 'Liasse équipe' : 'Fiche individuelle'})</button>
         </div>
       </div>
       ${snap.payroll.employees.length ? `<div style="margin-bottom:16px;padding:12px 15px;border-radius:12px;background:var(--s-surface);border:1px solid var(--s-border)">
@@ -5795,10 +6051,7 @@ function renderDocsDialog() {
       <div class="d8-sheets-wrap" id="d8dSheetsHost">${currentSheetsHtml}</div>
     `;
   } else if (docsState.tab === 'fisc') {
-    currentSheetsHtml = renderFiscSheetsHTML(snap.fisc, {
-      week: docsState.week,
-      agencyName: snap.agencyName
-    });
+    currentSheetsHtml = '';
     currentPrintTitle = `Dynasty8_Declaration_FISC_${docsState.week}`;
     const targetWk = docsState.week === 'all' ? (weeks[weeks.length - 1] || monday(iso(new Date()))) : docsState.week;
     const fw = snap.fisc.weeks.find(x => x.week === targetWk) || snap.fisc.weeks[snap.fisc.weeks.length - 1];
@@ -5811,7 +6064,7 @@ function renderDocsDialog() {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button type="button" class="d8p-btn" id="d8dStampAllPastFiscBtn" title="Valider Déclarée dans les délais + Taxe réglée sur toutes les semaines">✓ Valider toutes les semaines à jour</button>
-          <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Imprimer / PDF la Déclaration FISC</button>
+          <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn">🖨️ Générer reçu PNG la Déclaration FISC</button>
         </div>
       </div>
       ${fw ? `<div style="margin-bottom:16px;padding:13px 16px;border-radius:12px;background:var(--s-surface);border:1px solid var(--s-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
@@ -5831,9 +6084,29 @@ function renderDocsDialog() {
       </div>` : ''}
       <div class="d8-sheets-wrap" id="d8dSheetsHost">${currentSheetsHtml}</div>
     `;
+  } else if (docsState.tab === 'investors') {
+    const investorDocs = snap.ledger.investorAccess || [];
+    if (!docsState.investorId || !investorDocs.some(x => x.id === docsState.investorId)) docsState.investorId = investorDocs[0]?.id || '';
+    const selectedInvestor = investorDocs.find(x => x.id === docsState.investorId) || null;
+    currentSheetsHtml = '';
+    currentPrintTitle = `Dynasty8_Releve_Investisseur_${docsState.investorId || 'aucun'}`;
+    bodyHtml = `
+      <div class="d8-stamp-bar">
+        <div class="d8p-controls-group">
+          <label style="font-size:12px;font-weight:700">Investisseur :</label>
+          <select id="d8dInvestorSel" ${investorDocs.length ? '' : 'disabled'}>
+            ${investorDocs.length ? investorDocs.map(inv => `<option value="${esc(inv.id)}"${inv.id === docsState.investorId ? ' selected' : ''}>${esc(inv.name)} · ${Number(inv.pct || 0).toLocaleString('fr-FR')} %</option>`).join('') : '<option>Aucun investisseur enregistré</option>'}
+          </select>
+          <label style="font-size:12px;font-weight:700">Période :</label>
+          <select id="d8dWeekSel">${weekOpts}</select>
+        </div>
+        <button type="button" class="d8p-btn d8p-btn-primary" id="d8dPrintBtn" ${selectedInvestor ? '' : 'disabled'}>🖨️ Générer le relevé PNG</button>
+      </div>
+      ${selectedInvestor ? `<div style="margin:0 0 16px;padding:13px 16px;border-radius:12px;background:var(--s-surface);border:1px solid var(--s-border);font-size:12px;color:var(--s-muted)">L’Admin peut consulter et exporter le relevé individuel de ${esc(selectedInvestor.name)}. Le document ne contient que son apport et ses propres dividendes.</div>` : ''}
+      <div class="d8-sheets-wrap" id="d8dSheetsHost"></div>
+    `;
   }
-
-  docsDialog.innerHTML = `
+  docsTarget.innerHTML = `
     <div class="d8d-shell">
       <div class="d8d-head">
         <div>
@@ -5842,7 +6115,7 @@ function renderDocsDialog() {
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <div id="d8DocsSyncStatus"></div>
-          <button type="button" class="d8p-btn" id="d8PrintFullBundleAdminBtn" title="Imprimer les 3 dossiers d'un coup">📑 Tout imprimer (3 dossiers)</button>
+          <button type="button" class="d8p-btn" id="d8PrintFullBundleAdminBtn" title="Générer les reçus PNG des trois dossiers">📑 Générer les reçus PNG (3 dossiers)</button>
           <button type="button" class="d8p-btn" id="d8DocsCloseBtn" aria-label="Fermer">✕ Fermer</button>
         </div>
       </div>
@@ -5851,6 +6124,7 @@ function renderDocsDialog() {
         <button type="button" data-dtab="ledger" class="${docsState.tab === 'ledger' ? 'active' : ''}">📒 Cahier de compte</button>
         <button type="button" data-dtab="payroll" class="${docsState.tab === 'payroll' ? 'active' : ''}">🧾 Fiches de paie (${snap.payroll.employees.length})</button>
         <button type="button" data-dtab="fisc" class="${docsState.tab === 'fisc' ? 'active' : ''}">🏛️ Déclarations fiscales</button>
+        <button type="button" data-dtab="investors" class="${docsState.tab === 'investors' ? 'active' : ''}">📈 Investisseurs (${(snap.ledger.investors || []).length})</button>
       </div>
       <div class="d8d-body">${bodyHtml}</div>
     </div>
@@ -5863,26 +6137,22 @@ function renderDocsDialog() {
     if (docsState.tab === 'ledger') receiptItems = [{title:'📒 Cahier de compte',fileTag:`Dynasty8_Cahier_${docsState.week}`,rows:buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search})}];
     if (docsState.tab === 'payroll') receiptItems = buildPayslipItems(snap.payroll,{week:docsState.week,employeeId:docsState.empId});
     if (docsState.tab === 'fisc') receiptItems = buildFiscItems(snap.fisc,{week:docsState.week});
+    if (docsState.tab === 'investors') { const inv=(snap.ledger.investorAccess||[]).find(x=>x.id===docsState.investorId); receiptItems=buildInvestorReceiptItems(inv,{week:docsState.week}); }
     renderReceiptPreviewCards(receiptItems, receiptHost);
   }
 
   updateDocsSyncBadge();
 
-  document.getElementById('d8DocsCloseBtn').onclick = () => docsDialog.close();
-  docsDialog.querySelectorAll('[data-dtab]').forEach(b => {
+  const closeBtn=document.getElementById('d8DocsCloseBtn');if(closeBtn)closeBtn.onclick=()=>{if(d8AccessInline){const host=document.getElementById('d8AccessManagement');if(host)host.innerHTML='';d8AccessInline=false;}else if(d8DocumentsInline){const host=document.getElementById('d8DocumentsManagement');if(host)host.innerHTML='';d8DocumentsInline=false;}else docsDialog.close();};
+  docsTarget.querySelectorAll('[data-dtab]').forEach(b => {
     b.onclick = () => { docsState.tab = b.dataset.dtab; renderDocsDialog(); };
   });
   document.getElementById('d8PrintFullBundleAdminBtn').onclick = () => {
     const wk = docsState.week || week || monday(iso(new Date()));
-    const all3 = [
-      renderLedgerSheetHTML(snap.ledger, { week: wk }),
-      renderPayslipsSheetsHTML(snap.payroll, { week: wk === 'all' ? (weeks[weeks.length - 1] || 'all') : wk, employeeId: 'all', agencyName: snap.agencyName }),
-      renderFiscSheetsHTML(snap.fisc, { week: wk, agencyName: snap.agencyName })
-    ].join('\n');
     const bundle=[{title:'Cahier de compte',rows:buildLedgerReceiptRows(snap.ledger,{week:wk})},...buildPayslipItems(snap.payroll,{week:wk==='all'?'all':wk,employeeId:'all'}),...buildFiscItems(snap.fisc,{week:wk})]; const merged=combineReceiptItems(bundle); window.d8OpenReceiptRows(merged,`Dynasty8_Dossier_Complet_${wk}.png`);
   };
 
-  docsDialog.querySelectorAll('[data-copy-code]').forEach(b => {
+  docsTarget.querySelectorAll('[data-copy-code]').forEach(b => {
     b.onclick = () => copyText(b.dataset.copyCode, b.dataset.copyName || 'Code d’accès');
   });
   const saveFiscBtn = document.getElementById('d8SaveFiscCodeBtn');
@@ -5908,7 +6178,7 @@ function renderDocsDialog() {
     saveEmpCodesBtn.onclick = () => {
       const nextCodes = getPortalCodesConfig();
       const seen = new Set([normalizePortalCode(nextCodes.fiscCode)]);
-      for (const inp of docsDialog.querySelectorAll('[data-emp-code-input]')) {
+      for (const inp of docsTarget.querySelectorAll('[data-emp-code-input]')) {
         const val = String(inp.value || '').trim().toUpperCase();
         const norm = normalizePortalCode(val);
         if (norm.length < 4) { notify('Chaque code employé doit comporter au moins 4 caractères.', 'warn'); return; }
@@ -5919,11 +6189,15 @@ function renderDocsDialog() {
       void saveBrandingAndSync({ ...C.branding, portalCodes: nextCodes }, 'Codes employés enregistrés et synchronisés.');
     };
   }
+  const saveDashboardBlocksBtn=document.getElementById('d8SaveDashboardBlocks');
+  if(saveDashboardBlocksBtn)saveDashboardBlocksBtn.onclick=()=>{const next={employee:[],investor:[],fisc:[],public:[]};docsTarget.querySelectorAll('[data-dashboard-role]:checked').forEach(el=>next[el.dataset.dashboardRole].push(el.dataset.dashboardKey));void saveBrandingAndSync({...C.branding,portalDashboardBlocks:next},'Blocs d’Accueil enregistrés et synchronisés.');};
+  const savePortalTabsBtn=document.getElementById('d8SavePortalTabs');
+  if(savePortalTabsBtn)savePortalTabsBtn.onclick=()=>{const hidden={employee:[],fisc:[],investor:[],public:[]};docsTarget.querySelectorAll('[data-hide-role]:checked').forEach(el=>hidden[el.dataset.hideRole].push(el.dataset.hideTab));void saveBrandingAndSync({...C.branding,portalHiddenTabs:hidden},'Visibilité des onglets enregistrée et synchronisée.');};
   const saveInvestorCodesBtn = document.getElementById('d8SaveInvestorCodesBtn');
   if (saveInvestorCodesBtn) saveInvestorCodesBtn.onclick = () => {
     const nextCodes = getPortalCodesConfig();
     const seen = new Set([normalizePortalCode(nextCodes.fiscCode), ...Object.values(nextCodes.employees).map(normalizePortalCode)]);
-    for (const inp of docsDialog.querySelectorAll('[data-investor-code-input]')) {
+    for (const inp of docsTarget.querySelectorAll('[data-investor-code-input]')) {
       const val=String(inp.value||'').trim().toUpperCase(), norm=normalizePortalCode(val);
       if (norm.length<4) { notify('Chaque code investisseur doit comporter au moins 4 caractères.','warn'); return; }
       if (seen.has(norm)) { notify('Deux codes identiques détectés ('+val+'). Choisissez des codes uniques.','warn'); return; }
@@ -5931,7 +6205,7 @@ function renderDocsDialog() {
     }
     void saveBrandingAndSync({...C.branding,portalCodes:nextCodes},'Codes investisseurs enregistrés et synchronisés.');
   };
-  docsDialog.querySelectorAll('[data-regen-investor]').forEach(b => {
+  docsTarget.querySelectorAll('[data-regen-investor]').forEach(b => {
     b.onclick = () => {
       const id=b.dataset.regenInvestor, inv=(investors||[]).find(x=>x.id===id), nextCodes=getPortalCodesConfig();
       const used=new Set([normalizePortalCode(nextCodes.fiscCode),...Object.values(nextCodes.employees).map(normalizePortalCode),...Object.values(nextCodes.investors).map(normalizePortalCode)]);
@@ -5940,7 +6214,7 @@ function renderDocsDialog() {
     };
   });
 
-  docsDialog.querySelectorAll('[data-regen-emp]').forEach(b => {
+  docsTarget.querySelectorAll('[data-regen-emp]').forEach(b => {
     b.onclick = () => {
       const empId = b.dataset.regenEmp;
       const emp = (agents || []).find(a => a.id === empId);
@@ -5965,7 +6239,7 @@ function renderDocsDialog() {
       }, { isAdminPreview: true });
     };
   }
-  docsDialog.querySelectorAll('[data-preview-emp]').forEach(b => {
+  docsTarget.querySelectorAll('[data-preview-emp]').forEach(b => {
     b.onclick = () => {
       const emp = snap.payroll.employees.find(e => e.id === b.dataset.previewEmp);
       if (!emp) return;
@@ -5985,6 +6259,8 @@ function renderDocsDialog() {
 
   const wkSel = document.getElementById('d8dWeekSel');
   if (wkSel) wkSel.onchange = () => { docsState.week = wkSel.value; renderDocsDialog(); };
+  const investorSel = document.getElementById('d8dInvestorSel');
+  if (investorSel) investorSel.onchange = () => { docsState.investorId=investorSel.value; renderDocsDialog(); };
   const empSel = document.getElementById('d8dEmpSel');
   if (empSel) empSel.onchange = () => { docsState.empId = empSel.value; renderDocsDialog(); };
   const ltSel = document.getElementById('d8dLedgerType');
@@ -6003,11 +6279,11 @@ function renderDocsDialog() {
   if (printBtn) {
     printBtn.onclick = () => {
       const host = document.getElementById('d8dSheetsHost');
-      if (host) { const rows=docsState.tab==='ledger'?buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search}):docsState.tab==='payroll'?combineReceiptItems(buildPayslipItems(snap.payroll,{week:docsState.week,employeeId:docsState.empId})):combineReceiptItems(buildFiscItems(snap.fisc,{week:docsState.week})); window.d8OpenReceiptRows(rows,`${currentPrintTitle}.png`); }
+      if (host) { const inv=(snap.ledger.investorAccess||[]).find(x=>x.id===docsState.investorId); const rows=docsState.tab==='ledger'?buildLedgerReceiptRows(snap.ledger,{week:docsState.week,type:docsState.ledgerType,search:docsState.search}):docsState.tab==='payroll'?combineReceiptItems(buildPayslipItems(snap.payroll,{week:docsState.week,employeeId:docsState.empId})):docsState.tab==='fisc'?combineReceiptItems(buildFiscItems(snap.fisc,{week:docsState.week})):combineReceiptItems(buildInvestorReceiptItems(inv,{week:docsState.week})); window.d8OpenReceiptRows(rows,`${currentPrintTitle}.png`); }
     };
   }
 
-  docsDialog.querySelectorAll('[data-toggle-pay]').forEach(b => {
+  docsTarget.querySelectorAll('[data-toggle-pay]').forEach(b => {
     b.onclick = () => {
       const empId = b.dataset.togglePay, pWk = b.dataset.payWk, curPaid = b.dataset.curPaid === '1';
       const comp = getComplianceConfig();
@@ -6095,89 +6371,12 @@ function renderDocsDialog() {
 const headerDocsBtn = document.getElementById('d8DocsCenterBtn');
 if (headerDocsBtn) headerDocsBtn.onclick = () => openDocsDialog('codes');
 
-const managePortalBox = document.createElement('div');
-managePortalBox.style.cssText = 'padding:14px 16px;margin-bottom:14px;border-radius:12px;background:rgba(23,126,108,.12);border:1px solid rgba(23,126,108,.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px';
-managePortalBox.innerHTML = `
-  <div>
-    <strong style="display:block;font-size:13px">🖨️ Documents imprimables &amp; Codes d’accès (FISC / Employés)</strong>
-    <span style="font-size:11.5px;opacity:.82">Gérez le code Contrôleur Fiscal, les codes paie individuels et imprimez en A4.</span>
-  </div>
-  <button type="button" id="d8ManageOpenDocsBtn" class="cloud-primary" style="padding:8px 13px;font-size:12px">Ouvrir le centre</button>
-`;
-document.getElementById('cloudAdminPanel')?.prepend(managePortalBox);
-document.getElementById('d8ManageOpenDocsBtn').onclick = () => { manage.close(); openDocsDialog('codes'); };
-
-function injectContextualPrintButtons() {
-  const salBtn = document.getElementById('salaryPayBtn');
-  if (salBtn && !document.getElementById('d8PrintSalariesQuick')) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'd8PrintSalariesQuick';
-    b.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-white/15';
-    b.innerHTML = '🧾 Fiches de paie A4 &amp; Codes employés';
-    b.onclick = () => openDocsDialog('payroll', { week });
-    salBtn.parentElement?.insertBefore(b, salBtn);
-  }
-  const fiscBadge = document.getElementById('fiscRateBadge')?.parentElement;
-  if (fiscBadge && !document.getElementById('d8PrintFiscQuick')) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'd8PrintFiscQuick';
-    b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-white/15';
-    b.innerHTML = '🏛️ Imprimer &amp; Valider Déclarations FISC';
-    b.onclick = () => openDocsDialog('fisc', { week });
-    fiscBadge.after(b);
-  }
-  const expBtn = document.getElementById('exp');
-  if (expBtn && !document.getElementById('d8PrintLedgerQuick')) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'd8PrintLedgerQuick';
-    b.className = 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-white/15';
-    b.innerHTML = '📒 Cahier de compte A4';
-    b.onclick = () => openDocsDialog('ledger', { week });
-    expBtn.before(b);
-  }
-}
-injectContextualPrintButtons();
-
-function decorateAgentRowsWithCodes() {
-  if (!C.ready || C.role !== 'admin') return;
-  const table = document.getElementById('agt');
-  if (!table) return;
-  ensureLocalCodes();
-  const codes = getPortalCodesConfig();
-  table.querySelectorAll('tbody tr').forEach(tr => {
-    const nameInp = tr.querySelector('input[data-ag][data-k="name"]');
-    if (!nameInp || tr.querySelector('.d8-ag-code-bar')) return;
-    const agId = nameInp.dataset.ag;
-    const code = codes.employees[agId] || '';
-    const bar = document.createElement('div');
-    bar.className = 'd8-ag-code-bar';
-    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px';
-    bar.innerHTML = `
-      <span style="font:700 10.5px ui-monospace,monospace;padding:2px 7px;border-radius:6px;background:var(--s-raised);border:1px solid var(--s-border)">🔑 ${esc(code)}</span>
-      <button type="button" data-copy="${esc(code)}" data-copy-lbl="Code employé" style="padding:2px 7px;border-radius:6px;font:700 10px Inter,sans-serif;border:1px solid var(--s-border);background:var(--s-surface);cursor:pointer" title="Copier le code à remettre à l'employé">Copier</button>
-      <button type="button" data-open-emp-slip="${esc(agId)}" style="padding:2px 7px;border-radius:6px;font:700 10px Inter,sans-serif;border:1px solid var(--s-border);background:var(--s-surface);cursor:pointer" title="Voir / imprimer sa fiche de paie A4">🖨️ Fiche</button>
-    `;
-    nameInp.parentElement.append(bar);
-  });
-}
-
-document.addEventListener('click', ev => {
-  const slipBtn = ev.target.closest('[data-open-emp-slip]');
-  if (slipBtn) {
-    openDocsDialog('payroll', { week, empId: slipBtn.dataset.openEmpSlip });
-  }
-});
-
 const renderBeforePortal = render;
 render = function () {
   renderBeforePortal();
+  try { if(C.role!=='admin'&&d8CurrentDashboard)d8ApplyDashboardMask(d8CurrentDashboard); } catch(e) {}
   try {
-    injectContextualPrintButtons();
-    decorateAgentRowsWithCodes();
-    if (C.ready && C.role === 'admin' && !C.emptyRead) schedulePortalSync(600);
+    if (C.ready && C.role === 'admin' && !C.emptyRead) { d8ShowWeekLockBanner(); d8ApplyScheduledAgentTerms(); schedulePortalSync(600); }
   } catch (e) {}
 };
 
@@ -6188,23 +6387,22 @@ const gateForm = document.getElementById('cloudAuthForm');
 const gateLinks = document.getElementById('cloudAuthLinks');
 const gateTabs = document.createElement('div');
 gateTabs.className = 'd8-gate-tabs';
-gateTabs.innerHTML = '<button type="button" data-gate-tab="code">🔐 Code d’accès (Paie / FISC)</button><button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>';
-gateLogin.insertBefore(gateTabs, gateForm);
+gateTabs.innerHTML = '<button type="button" data-gate-tab="admin">🔑 Direction (Admin)</button>';
+gateTabs.hidden = true;
 const codePane = document.createElement('form');
 codePane.id = 'd8GateCodePane';
-codePane.innerHTML = '<label class="d8-code-input-wrap">Saisissez votre code d’accès<input id="d8PortalCodeInput" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" required minlength="4" placeholder="Ex. D8-XX-1234"></label><button type="submit" id="d8PortalCodeSubmit">Accéder à mon espace</button><p id="d8PortalCodeMessage" role="status" aria-live="polite"></p><div class="d8-gate-profiles"><div class="d8-gate-prof-card"><strong>🏛️ Contrôleur Fiscal</strong>Accès aux trois dossiers officiels.</div><div class="d8-gate-prof-card"><strong>🧾 Employé</strong>Accès à ses propres fiches de paie.</div></div>';
-gateLogin.insertBefore(codePane, gateForm);
+codePane.innerHTML = '<label class="d8-code-input-wrap">Saisissez votre code d’accès<input id="d8PortalCodeInput" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" required minlength="4" placeholder="Ex. D8-XX-1234"></label><button type="submit" id="d8PortalCodeSubmit">Continuer</button><p id="d8PortalCodeMessage" role="status" aria-live="polite"></p><div class="d8-gate-profiles"><div class="d8-gate-prof-card"><strong>🔒 Accès par profil</strong>Les onglets accessibles sont définis par la Direction. L’application s’ouvre en lecture seule.</div><div class="d8-gate-prof-card"><strong>🖨 Impression</strong>Les documents PNG sont disponibles dans l’onglet Impression.</div></div>';
+
 let activeGateTab = 'code';
-function switchGateTab(tab) {
-  activeGateTab = tab === 'admin' ? 'admin' : 'code';
-  const isCode = activeGateTab === 'code';
-  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === activeGateTab));
-  codePane.hidden = !isCode;
-  gateForm.hidden = isCode;
-  gateLinks.hidden = isCode;
+function switchGateTab() {
+  activeGateTab = 'admin';
+  gateTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.gateTab === 'admin'));
+  codePane.hidden = true;
+  gateForm.hidden = false;
+  gateLinks.hidden = false;
   document.getElementById('cloudAgencyOnboarding').hidden = true;
-  document.getElementById('cloudGateTitle').textContent = isCode ? 'Accédez à votre espace.' : 'Connectez-vous à votre agence.';
-  document.getElementById('cloudGateIntro').textContent = isCode ? 'Entrez le code remis par la direction Dynasty 8.' : 'Espace réservé à l’administrateur. Connectez-vous avec le compte administrateur de l’agence.';
+  document.getElementById('cloudGateTitle').textContent = 'Connectez-vous à votre agence.';
+  document.getElementById('cloudGateIntro').textContent = 'Espace Direction réservé à l’administrateur. Connectez-vous avec votre email et mot de passe.';
   gateMessage('');
 }
 gateTabs.addEventListener('click', ev => { const b=ev.target.closest('[data-gate-tab]'); if(b) switchGateTab(b.dataset.gateTab); });
@@ -6225,6 +6423,7 @@ async function verifyAndOpenPortalCode(rawCode, opts = {}) {
     const payload = { ...data, company_name:data.agencyName || 'Dynasty 8 Immo', updated_at:data.updatedAt || null };
     if (data.role === 'employee' && data.employee) payload.employee = data.employee;
     try { sessionStorage.setItem('d8_portal_code', String(rawCode).trim()); } catch (_) {}
+    d8CodeStartTab=document.querySelector('main section[data-tab]:not(.hidden)')?.dataset.tab||'dash';
     openPortalWithPayload(payload, rawCode);
     if (!opts.silentToast && typeof toast === 'function') toast('Code accepté. Bienvenue dans votre espace.', 'ok');
     return true;
@@ -6269,7 +6468,176 @@ showPublic = async function () {
   switchGateTab('code');
 };
 
-if (!C.ready && !C.user && currentAuthMode !== 'password') switchGateTab('code');
+if (!C.ready && !C.user && currentAuthMode !== 'password') switchGateTab('admin');
+
+// Central guard for all connected write paths.
+const d8BaseAddRecord=addRecord,d8BaseUpdateRecord=updateRecord,d8BaseArchiveRecord=archiveRecord;
+addRecord=async function(kind,payload,id){
+  if(kind!=='entry')return d8BaseAddRecord(kind,payload,id);
+  const reason=d8AskWeekCorrection(payload?.date,'l’ajout d’une opération');
+  if(reason===null)throw Error('Semaine clôturée : opération non enregistrée.');
+  const result=await d8BaseAddRecord(kind,payload,id);
+  if(reason)d8RecordWeekCorrection(payload.date,'Ajout',reason,null,payload);
+  return result;
+};
+updateRecord=async function(kind,id,patch){
+  const old=C.records.get(id);
+  if(kind==='entry'&&old){
+    const reason=d8AskWeekCorrection(old.payload?.date,'la modification d’une opération');
+    if(reason===null)throw Error('Semaine clôturée : modification refusée.');
+    const r2=reason||d8AskWeekCorrection(patch?.date,'le déplacement d’une opération');
+    if(r2===null)throw Error('Semaine clôturée : déplacement refusé.');
+    await d8BaseUpdateRecord(kind,id,patch);
+    if(r2)d8RecordWeekCorrection(old.payload.date,'Modification',r2,old.payload,{...old.payload,...patch});
+    return;
+  }
+  if(kind==='agent'&&patch?.grade!=null){
+    const effectiveWeek=addDays(monday(iso(new Date())),7),scheduled={...(C.branding?.scheduledAgentTerms||{})};
+    scheduled[id]={effectiveWeek,grade:+patch.grade,pct:num(gradePct[patch.grade],0),salary:num(gradeSal[patch.grade],0)};
+    C.branding={...(C.branding||{}),scheduledAgentTerms:scheduled};await writeSettings(C.settings,C.branding);
+    const safe={...patch};delete safe.grade;delete safe.pct;delete safe.salary;
+    if(Object.keys(safe).length)await d8BaseUpdateRecord(kind,id,safe);
+    return;
+  }
+  return d8BaseUpdateRecord(kind,id,patch);
+};
+archiveRecord=async function(id){
+  const old=C.records.get(id);if(old?.kind!=='entry')return d8BaseArchiveRecord(id);
+  const reason=d8AskWeekCorrection(old.payload?.date,'la suppression d’une opération');
+  if(reason===null)throw Error('Semaine clôturée : suppression refusée.');
+  await d8BaseArchiveRecord(id);if(reason)d8RecordWeekCorrection(old.payload.date,'Suppression',reason,old.payload,null);
+};
+const d8ApplyingTerms=new Set();
+function d8ApplyScheduledAgentTerms(){
+  const rs=C.branding?.scheduledGradeRates;
+  if(rs&&monday(iso(new Date()))>=rs.effectiveWeek&&!window.__d8ApplyingGradeRates){window.__d8ApplyingGradeRates=true;const next={...C.settings,gradePct:rs.gradePct,gradeSal:rs.gradeSal},brand={...(C.branding||{})};delete brand.scheduledGradeRates;void writeSettings(next,brand).then(()=>{C.settings=next;C.branding=brand;gradePct=normGrades(next.gradePct,gradePct);gradeSal=normGrades(next.gradeSal,gradeSal);render();}).catch(e=>notify(failure(e),'error')).finally(()=>window.__d8ApplyingGradeRates=false);}
+  for(const [id,t] of Object.entries(C.branding?.scheduledAgentTerms||{})){if(monday(iso(new Date()))<t.effectiveWeek||d8ApplyingTerms.has(id))continue;const a=agents.find(x=>x.id===id);if(!a||+a.grade===+t.grade)continue;d8ApplyingTerms.add(id);void d8BaseUpdateRecord('agent',id,{grade:+t.grade,pct:+t.pct,salary:+t.salary}).then(()=>load()).catch(e=>notify(failure(e),'error')).finally(()=>d8ApplyingTerms.delete(id));}
+}
+const d8BaseSettingsDoc=db.doc.bind(db);
+db.doc=function(path){const ref=d8BaseSettingsDoc(path);if(path!=='settings/grades')return ref;return {set:async proposed=>{const effectiveWeek=addDays(monday(iso(new Date())),7);C.branding={...(C.branding||{}),scheduledGradeRates:{effectiveWeek,gradePct:{1:+proposed.p1,2:+proposed.p2,3:+proposed.p3,4:+proposed.p4},gradeSal:{1:+proposed.s1,2:+proposed.s2,3:+proposed.s3,4:+proposed.s4}}};gradePct=normGrades(C.settings.gradePct||{},gradePct);gradeSal=normGrades(C.settings.gradeSal||{},gradeSal);await writeSettings(C.settings,C.branding);render();notify('Nouveaux barèmes planifiés pour la semaine du '+fr(effectiveWeek)+'.','success');}};};
+
+const d8BaseSyncRole=syncRole;syncRole=function(){d8BaseSyncRole();if(C.role==='admin'){document.body.dataset.accessMode='admin';d8CurrentDashboard=null;document.body.classList.remove('d8-preauth','d8-code-app','d8-public-readonly');d8CodeAppMode=false;if(d8AdminAuthIntent){d8AdminAuthIntent=false;const accessPanel=document.getElementById('d8AccountAccessPanel');if(accessPanel)accessPanel.hidden=true;}}document.querySelectorAll('#desktopNav [data-t="access"],#mobileNav [data-t="access"]').forEach(x=>x.hidden=C.role!=='admin');const adminEntry=document.getElementById('d8AdminLoginLaunch');if(adminEntry)adminEntry.hidden=C.role==='admin'||d8CodeAppMode;document.querySelectorAll('[data-admin-login]').forEach(x=>x.hidden=C.role==='admin'||d8CodeAppMode);};
+function d8EnsureAccessUI(){
+  const main=document.querySelector('body>div.flex-1>main');if(!main)return;
+  let pane=document.querySelector('[data-tab="impression"]');
+  if(!pane){pane=document.createElement('section');pane.dataset.tab='impression';pane.className='tab-pane hidden space-y-6';pane.innerHTML='<div class="glass-card rounded-2xl p-5 sm:p-6 max-w-3xl"><div class="d8-eyebrow">DYNASTY 8 · IMPRESSION SÉCURISÉE</div><h2 class="font-display text-2xl font-bold mt-2">Impression</h2><p class="text-sm text-slate-500 mt-2">Saisissez le code remis par la Direction pour ouvrir les documents autorisés à votre profil.</p><div id="d8PrintCodeMount" class="mt-5"></div></div>';main.append(pane);}
+  const mount=document.getElementById('d8PrintCodeMount');if(mount&&codePane&&codePane.parentElement!==mount){codePane.hidden=false;mount.append(codePane);}
+  if(typeof GROUPS==='object'&&!GROUPS.impression)GROUPS.impression={n:'08',t:'Impression',d:'Accès par code et export PNG'};
+  for(const id of ['desktopNav','mobileNav']){const nav=document.getElementById(id);if(!nav||nav.querySelector('[data-t="impression"]'))continue;const b=document.createElement('button');b.type='button';b.dataset.t='impression';b.className=id==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0';b.innerHTML=id==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">08</span><span>Impression</span>':'<span>▤</span><span>Impression</span>';nav.append(b);}
+  const openAdmin=()=>{document.body.classList.remove('d8-preauth');authMode('login');gate.hidden=false;};
+  if(!document.getElementById('d8AdminLoginLaunch')){const aside=document.querySelector('body>aside');if(aside){const b=document.createElement('button');b.id='d8AdminLoginLaunch';b.type='button';b.className='mx-4 mb-4 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-200';b.textContent='Connexion Direction (Admin)';b.onclick=openAdmin;aside.append(b);}}
+  const mobile=document.getElementById('mobileNav');if(mobile&&!mobile.querySelector('[data-admin-login]')){const b=document.createElement('button');b.type='button';b.dataset.adminLogin='1';b.className='mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium shrink-0';b.innerHTML='<span>🔐</span><span>Admin</span>';b.onclick=openAdmin;mobile.append(b);}
+  if(gate&&!gate.querySelector('#d8GateClose')){const b=document.createElement('button');b.id='d8GateClose';b.type='button';b.textContent='Retour à l’application';b.style.cssText='display:block;margin:12px auto 0;padding:8px 12px;border:1px solid rgba(120,120,120,.25);border-radius:9px;background:transparent;cursor:pointer;font-weight:700';b.onclick=()=>{gate.hidden=true;void showPublic();};gate.querySelector('.cloud-login')?.append(b);}
+}
+let d8AdminAuthIntent=false;
+const d8PublicReadonlyMode=true;
+const d8OriginalLoad=load;load=async function(){if(d8AdminAuthIntent)return d8OriginalLoad();if(d8PublicReadonlyMode){await showPublic();return;}return d8OriginalLoad();};
+function d8RequestDocsAdmin(){d8AdminAuthIntent=true;document.body.classList.remove('d8-code-app','d8-public-readonly');authMode('login');const host=document.getElementById('d8DocsInlineAuth');if(host){host.hidden=false;host.replaceChildren();const title=document.createElement('div');title.innerHTML='<h3 class="font-display text-lg font-bold">Connexion Direction</h3><p class="text-xs text-slate-500 mt-1">Connectez-vous ici pour gérer Documents & Codes.</p>';host.append(title,gateForm,gateLinks);gateForm.hidden=false;gateLinks.hidden=false;locked(false);gate.hidden=true;document.getElementById('d8DocsTabOpenBtn').hidden=true;document.getElementById('d8DocsTabLock').hidden=true;gateForm.style.cssText='display:block;position:static;inset:auto;transform:none;width:100%;max-width:100%;margin:16px 0 0;padding:0;background:transparent;box-shadow:none;border:0';gateLinks.style.cssText='display:flex;position:static;margin-top:10px';}else{gate.hidden=false;}}
+function d8SetupAccountAccess(){
+  if(!document.getElementById('d8-account-access-style')){const st=document.createElement('style');st.id='d8-account-access-style';st.textContent=`#cloudAccountDock #cloudAccount{display:flex!important;align-items:center;gap:10px;text-align:left!important;padding:11px 13px!important;border-radius:14px!important;border:1px solid var(--ui-border)!important;background:linear-gradient(135deg,var(--ui-surface),color-mix(in srgb,var(--ui-accent) 7%,var(--ui-surface)))!important;color:var(--ui-ink)!important;font-weight:700!important;box-shadow:0 5px 18px rgba(41,39,34,.08)!important;transition:transform .16s,box-shadow .16s!important}#cloudAccountDock #cloudAccount::before{content:"";width:19px;height:19px;flex:0 0 19px;background:var(--ui-accent);mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E")}#d8AccountAccessPanel{padding:22px!important;border-radius:20px!important;background:var(--ui-surface)!important;border-color:var(--ui-border)!important;box-shadow:0 24px 70px rgba(20,25,22,.22)!important;animation:d8AccountPop .18s ease-out}@keyframes d8AccountPop{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}.d8-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.d8-account-head h3{margin:4px 0 0;font:700 21px/1.2 Georgia,serif}.d8-account-kicker{font:700 9px/1.5 Inter,system-ui,sans-serif;letter-spacing:.14em;color:var(--ui-accent)}#d8AccountAccessClose{width:34px;height:34px;border:1px solid var(--ui-border);border-radius:50%;background:var(--ui-raised);color:var(--ui-ink);font-size:20px;cursor:pointer}.d8-account-intro{font-size:12px;color:var(--ui-muted);margin:10px 0 17px}.d8-account-admin{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid var(--ui-border);border-radius:14px;background:var(--ui-surface);color:var(--ui-ink);cursor:pointer;text-align:left}.d8-account-admin:hover{border-color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 6%,var(--ui-surface))}.d8-account-admin strong,.d8-account-admin small{display:block}.d8-account-admin small{margin-top:4px;font-size:10px;color:var(--ui-muted)}.d8-account-access-form #cloudAuthForm label{display:flex;flex-direction:column;gap:7px;margin:11px 0;font-size:11px}.d8-account-access-form #cloudAuthForm input{width:100%;padding:11px 12px;border:1px solid var(--ui-border);border-radius:10px;background:var(--ui-bg);color:var(--ui-ink);font-size:13px}.d8-account-access-form #cloudAuthSubmit{width:100%;padding:11px;border:0;border-radius:10px;background:var(--ui-accent);color:var(--ui-accent-ink);font-weight:700;cursor:pointer}.d8-account-access-form #cloudAuthLinks{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.d8-account-access-form #cloudAuthLinks button{border:0;background:transparent;color:var(--ui-accent);font-size:11px;cursor:pointer}#d8AccessManagement .d8-access-card{padding:20px;border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-surface)}#d8AccessManagement .d8-access-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;margin-top:12px}#d8AccessManagement label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ui-ink)}#d8AccessManagement input{accent-color:var(--ui-accent)}#d8DocumentsManagement .d8d-head{display:none!important}#d8DocumentsManagement [data-dtab="codes"]{display:none!important}#d8DocumentsManagement .d8d-shell{width:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}#d8DocumentsManagement .d8d-body{padding:0}@media(max-width:600px){#d8AccountAccessPanel{left:12px!important;right:12px!important;bottom:76px!important;width:auto!important}}`;document.head.append(st);}
+  const accountBtn=document.getElementById('cloudAccount');if(!accountBtn)return;
+  let panel=document.getElementById('d8AccountAccessPanel');
+  if(!panel){panel=document.createElement('div');panel.id='d8AccountAccessPanel';panel.hidden=true;panel.style.cssText='position:fixed;z-index:10000;left:16px;bottom:82px;width:min(340px,calc(100vw - 32px));padding:18px;border:1px solid var(--ui-border,#ddd);border-radius:16px;background:var(--ui-surface,#fff);color:var(--ui-ink,#222);box-shadow:0 18px 55px #0003';panel.innerHTML='<div class="d8-account-head"><div><span class="d8-account-kicker">DYNASTY 8 · ESPACE ADMIN</span><h3>Compte</h3></div><button type="button" id="d8AccountAccessClose" aria-label="Fermer">×</button></div><p class="d8-account-intro">La gestion complète est réservée à l’Administrateur.</p><button type="button" class="d8-account-admin" id="d8AccountAdminChoice"><span class="d8-choice-icon">♙</span><span><strong>Connexion Admin</strong><small>Connexion sécurisée par e-mail et mot de passe</small></span><span>›</span></button><div id="d8AccountAccessForm" class="d8-account-access-form" hidden></div>';document.body.append(panel);panel.querySelector('#d8AccountAccessClose').onclick=()=>panel.hidden=true;panel.querySelector('#d8AccountAdminChoice').onclick=()=>{d8AdminAuthIntent=true;const form=panel.querySelector('#d8AccountAccessForm');form.hidden=false;form.replaceChildren();panel.querySelector('#d8AccountAdminChoice').hidden=true;authMode('login');locked(false);gate.hidden=true;form.append(gateForm,gateLinks);gateForm.hidden=false;gateLinks.hidden=false;gateForm.style.cssText='display:block;position:static;inset:auto;transform:none;width:100%;max-width:100%;margin:12px 0 0;padding:0;background:transparent;box-shadow:none;border:0';gateLinks.style.cssText='display:flex;position:static;margin-top:10px';};}
+  accountBtn.onclick=()=>{if(C.ready&&C.role==='admin'){showManage();return;}panel.hidden=!panel.hidden;if(!panel.hidden){panel.querySelector('#d8AccountAdminChoice').hidden=false;panel.querySelector('#d8AccountAccessForm').hidden=true;}};
+}
+function d8ApplyDashboardMask(dashboard){
+  if(C.role==='admin')return;const keys=['income','expenses','profit','fisc','cash','capital','trajectory','recent'];const hasConfig=dashboard&&keys.some(k=>Object.prototype.hasOwnProperty.call(dashboard,k));const allowed=new Set(hasConfig?keys.filter(k=>Object.prototype.hasOwnProperty.call(dashboard,k)):keys);
+  const primary=document.getElementById('kpisPrimary');if(primary)[...primary.children].forEach((el,i)=>{el.hidden=!allowed.has(['income','expenses','profit'][i]);});
+  const secondary=document.getElementById('kpisSecondary');if(secondary)[...secondary.children].forEach((el,i)=>{el.hidden=!allowed.has(['income','fisc','profit','capital'][i]);});
+  document.querySelectorAll('section[data-tab="dash"] .d8-dashboard-chart,section[data-tab="dash"] .curve-panel').forEach(el=>el.hidden=!allowed.has('trajectory'));
+  document.querySelectorAll('section[data-tab="dash"] .d8-dashboard-recent').forEach(el=>el.hidden=!allowed.has('recent'));
+}
+function d8RenderProfileDocuments(){
+  const host=document.getElementById('d8DocumentsManagement'),intro=document.getElementById('d8DocumentsIntro');if(!host)return;host.replaceChildren();
+  if(C.role==='admin'){d8DocumentsInline=true;d8AccessInline=false;docsState.tab='ledger';openDocsDialog('ledger');if(intro)intro.textContent='Consultez et téléchargez les documents officiels générés.';return;}
+  if(intro)intro.textContent='Aucun document n’est partagé pour le moment. L’Administrateur peut configurer la visibilité des onglets.';
+  host.innerHTML='<div class="glass-card rounded-2xl p-5 text-sm text-slate-500">Aucun document public disponible.</div>';
+}
+function d8RenderAccessControls(){
+  const host=document.getElementById('d8AccessManagement');if(!host||!C.ready||C.role!=='admin')return;
+  const tabs=[['dash','Accueil'],['ops','Opérations'],['equipe','Équipe & paie'],['compta','Comptabilité'],['synthese','Synthèse'],['banque','Banque & capital'],['properties','Bien immobilier'],['docs','Documents']];
+  const blocks=[['income','Entrées'],['expenses','Dépenses'],['profit','Bénéfice'],['fisc','FISC estimé'],['cash','Trésorerie'],['capital','Capital investisseurs'],['trajectory','Trajectoire'],['recent','Flux récents']];
+  const hidden=C.branding?.portalHiddenTabs?.public??['docs'];const visible=C.branding?.portalDashboardBlocks?.public||blocks.map(x=>x[0]);
+  host.innerHTML=`<div class="d8-access-card"><span class="d8-account-kicker">VISITEURS SANS CONNEXION</span><h3 style="font:700 18px Georgia,serif;margin:5px 0">Onglets visibles</h3><p style="font-size:12px;color:var(--ui-muted)">Coche les onglets à masquer aux visiteurs. L’onglet Accès reste réservé à l’Admin.</p><div class="d8-access-grid">${tabs.map(([key,label])=>`<label><input type="checkbox" data-visitor-hide-tab="${key}" ${hidden.includes(key)?'checked':''}> Masquer ${label}</label>`).join('')}</div><button type="button" id="d8SaveVisitorTabs" class="d8p-btn d8p-btn-primary" style="margin-top:16px">Enregistrer les onglets</button></div><div class="d8-access-card" style="margin-top:14px"><span class="d8-account-kicker">ACCUEIL VISITEUR</span><h3 style="font:700 18px Georgia,serif;margin:5px 0">Blocs de chiffres visibles</h3><p style="font-size:12px;color:var(--ui-muted)">Tous les chiffres sont disponibles par défaut. Décoche les blocs à masquer.</p><div class="d8-access-grid">${blocks.map(([key,label])=>`<label><input type="checkbox" data-visitor-block="${key}" ${visible.includes(key)?'checked':''}> Afficher ${label}</label>`).join('')}</div><button type="button" id="d8SaveVisitorBlocks" class="d8p-btn d8p-btn-primary" style="margin-top:16px">Enregistrer les blocs</button></div>`;
+  document.getElementById('d8SaveVisitorTabs').onclick=()=>{const next={...(C.branding?.portalHiddenTabs||{}),public:[]};host.querySelectorAll('[data-visitor-hide-tab]:checked').forEach(x=>next.public.push(x.dataset.visitorHideTab));void saveBrandingAndSync({...C.branding,portalHiddenTabs:next},'Onglets visiteurs enregistrés et synchronisés.');};
+  document.getElementById('d8SaveVisitorBlocks').onclick=()=>{const next={...(C.branding?.portalDashboardBlocks||{}),public:[]};host.querySelectorAll('[data-visitor-block]:checked').forEach(x=>next.public.push(x.dataset.visitorBlock));void saveBrandingAndSync({...C.branding,portalDashboardBlocks:next},'Blocs visiteurs enregistrés et synchronisés.');};
+}
+function d8EnsureDocsTab(){
+  d8SetupAccountAccess();
+  if(!document.getElementById('d8-docs-nav-style')){const style=document.createElement('style');style.id='d8-docs-nav-style';style.textContent='#desktopNav .nav-btn[data-t="docs"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z%27/%3E%3Cpath d=%27M3 10h18%27/%3E%3C/svg%3E")!important}#desktopNav .nav-btn[data-t="access"]::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%278%27 cy=%2715%27 r=%274%27/%3E%3Cpath d=%27m10.85 12.15 7-7a2.12 2.12 0 0 1 3 3l-1.5 1.5-1.5-1.5-1.5 1.5 1.5 1.5-2 2-1.5-1.5%27/%3E%3C/svg%3E")!important}#wrOpen{display:none!important}body[data-access-mode="readonly"] #desktopNav [data-t="access"],body[data-access-mode="readonly"] #mobileNav [data-t="access"],body[data-access-mode="readonly"] #desktopNav [data-admin-access],body[data-access-mode="readonly"] #mobileNav [data-admin-access]{display:none!important}';document.head.append(style);}
+  if(typeof GROUPS==='object'){GROUPS.docs={n:'09',t:'Documents',d:'Espace documents'};GROUPS.access={n:'10',t:'Accès',d:'Gestion des accès'};}
+const main=document.querySelector('main');
+  if(main&&!main.querySelector('[data-tab="docs"]')){const section=document.createElement('section');section.dataset.tab='docs';section.className='tab-pane hidden space-y-6';section.innerHTML='<div class="space-y-4"><div class="glass-card rounded-2xl p-6"><span class="text-[10px] font-bold uppercase tracking-widest text-amber-600">ESPACE DOCUMENTS</span><h2 class="font-display text-2xl font-bold mt-2">Documents</h2><p id="d8DocumentsIntro" class="text-sm text-slate-500 mt-2">Documents disponibles selon votre profil.</p></div><div id="d8DocumentsManagement" class="space-y-4"></div></div>';main.append(section);}
+  for(const id of ['desktopNav','mobileNav']){const nav=document.getElementById(id);if(!nav||nav.querySelector('[data-t="docs"]'))continue;const b=document.createElement('button');b.type='button';b.dataset.t='docs';b.className=id==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0';b.innerHTML=id==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">09</span><span>Documents</span>':'<i data-lucide="folder-open" class="w-4 h-4"></i><span>Documents</span>';b.onclick=()=>showTab('docs');nav.append(b);}
+  if(main&&!main.querySelector('[data-tab="access"]')){const section=document.createElement('section');section.dataset.tab='access';section.className='tab-pane hidden space-y-6';section.innerHTML='<div class="space-y-4"><div class="glass-card rounded-2xl p-6"><span class="text-[10px] font-bold uppercase tracking-widest text-amber-600">ADMINISTRATION</span><h2 class="font-display text-2xl font-bold mt-2">Accès</h2><p class="text-sm text-slate-500 mt-2">Choisissez les onglets et les blocs visibles aux visiteurs. Réservé à l’Administrateur.</p></div><div id="d8AccessManagement"></div></div>';main.append(section);}
+  for(const id of ['desktopNav','mobileNav']){const nav=document.getElementById(id);if(!nav||nav.querySelector('[data-t="access"]'))continue;const b=document.createElement('button');b.type='button';b.dataset.t='access';b.className=id==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0';b.innerHTML=id==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">10</span><span>Accès</span>':'<i data-lucide="key-round" class="w-4 h-4"></i><span>Accès</span>';b.onclick=()=>{showTab('access');d8DocumentsInline=false;d8AccessInline=false;d8RenderAccessControls();};b.hidden=C.role!=='admin';nav.append(b);}
+  for(const id of ['desktopNav','mobileNav']){const nav=document.getElementById(id);nav?.querySelectorAll('[data-t="access"]').forEach(b=>{b.hidden=C.role!=='admin';b.onclick=()=>{showTab('access');d8DocumentsInline=false;d8AccessInline=false;d8RenderAccessControls();};});}
+  for(const id of ['desktopNav','mobileNav']){const nav=document.getElementById(id);nav?.querySelectorAll('[data-t="docs"]').forEach(b=>{b.onclick=()=>{showTab('docs');d8AccessInline=false;d8RenderProfileDocuments();};});}
+  // Onglet Documents volontairement vide pour le moment; contenu à définir ultérieurement.
+  if(gate&&!gate.querySelector('#d8DocsGateClose')){const close=document.createElement('button');close.id='d8DocsGateClose';close.type='button';close.textContent='Retour en lecture seule';close.style.cssText='display:block;margin:12px auto 0;padding:8px 12px;border:1px solid rgba(120,120,120,.25);border-radius:9px;background:transparent;cursor:pointer;font-weight:700';close.onclick=()=>{d8AdminAuthIntent=false;gate.hidden=true;void showPublic();};gate.querySelector('.cloud-login')?.append(close);}
+}
+showPublic=async function(){
+  document.body.classList.remove('d8-public','d8-public-auth','cloud-preview','d8-portal-open','d8-preauth');
+  document.body.classList.add('d8-code-app','d8-public-readonly');
+  d8CodeAppMode=false;d8CodeAllowedTabs.clear();
+  if(publicRoot)publicRoot.hidden=true;if(portalRoot)portalRoot.hidden=true;
+  d8EnsureDocsTab();gate.hidden=true;locked(false);readOnly=true;setRO(true);C.user=null;C.ready=false;C.role='viewer';C.agency=null;C.preview=false;document.body.dataset.accessMode='readonly';const accountLabel=document.getElementById('cloudAccount');if(accountLabel)accountLabel.textContent='Visiteur · Lecture seule';
+  try{
+    const result=await client.rpc('public_agency_snapshot');
+    if(result?.error)throw new Error(result.error.message||'Lecture publique impossible.');
+    const snapshot=result?.data;
+    d8CurrentDashboard=snapshot?.dashboard||null;
+    const agency=snapshot?.agencyData;
+    if(!snapshot?.ok||!agency||!Array.isArray(agency.entries))throw new Error('Aucun snapshot public complet trouvé. Exécutez le SQL à jour puis synchronisez l’agence depuis Documents & Codes.');
+    C.settings={...agency.rates,gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},bankInitial:+agency.bankInitial||0};
+    C.branding={};C.properties=Array.isArray(agency.properties)?agency.properties:[];C.records=new Map();
+    for(const [kind,rows] of [['entry',agency.entries],['agent',agency.agents||[]],['investor',agency.investors||[]],['property',agency.properties||[]]])for(const item of rows||[])C.records.set(String(item.id),{id:String(item.id),kind,payload:{...item}});
+    applyData({entries:agency.entries,agents:agency.agents||[],investors:agency.investors||[],gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},rates:agency.rates||{},bankInitial:agency.bankInitial||0});
+    C.ready=true;C.role='viewer';readOnly=true;setRO(true);syncReadOnlyControls();render();
+    const visitorTabs=new Set(Array.isArray(snapshot.dashboard?.visibleTabs)?snapshot.dashboard.visibleTabs:['dash','ops','equipe','compta','synthese','banque','properties','docs']);
+    document.querySelectorAll('#desktopNav [data-t],#mobileNav [data-t]').forEach(b=>{b.hidden=b.dataset.t==='access'||b.dataset.adminAccess==='1'||!visitorTabs.has(b.dataset.t);});
+    d8CodeAppMode=true;d8CodeAllowedTabs=new Set([...visitorTabs,'impression','print']);
+    showTab('dash');
+    const acct=document.getElementById('account');if(acct)acct.textContent='Lecture seule · Vue de l’agence';
+    const rate=document.getElementById('ri');if(rate)rate.closest('label')?.setAttribute('hidden','');
+    const logout=document.getElementById('d8CodeLogout');if(logout)logout.hidden=true;
+  }catch(error){
+    C.ready=false;C.role='viewer';readOnly=true;setRO(true);document.getElementById('cloudGateMessage').textContent=failure(error);document.getElementById('cloudGateMessage').style.color='#b91c1c';
+    locked(false);showTab('dash');notify(failure(error),'error');
+  }
+};
+
+// Code access reuses the actual Admin shell and tabs in read-only mode.
+let d8CodeAppMode=false,d8CodePayload=null,d8CodeAuth='',d8CodeStartTab='',d8CodeAllowedTabs=new Set();
+const d8BasePortalOpen=openPortalWithPayload;
+const d8OriginalShowTab=showTab;
+showTab=function(tab,...args){if(d8CodeAppMode&&!d8CodeAllowedTabs.has(tab))return;if(tab!=='access')d8AccessInline=false;if(tab!=='docs')d8DocumentsInline=false;return d8OriginalShowTab(tab,...args);};
+function d8OpenSharedAgencyApp(payload,code){
+  const storedAgency=payload?.agencyData||payload?.ledger?.agencyData;
+  const agency=storedAgency&&Array.isArray(storedAgency.entries)?storedAgency:{entries:(entries||[]).map(x=>({...x})),agents:(agents||[]).map(x=>({...x})),investors:(investors||[]).map(x=>({...x})),properties:(C.properties||[]).map(x=>({...x})),gradePct:{...gradePct},gradeSal:{...gradeSal},rates:{...rates},bankInitial:+bankInitial||0};
+  d8CodeAppMode=true;d8CodePayload=payload;d8CurrentDashboard=payload?.dashboard||null;d8CodeAuth=String(code||'');const accessPanel=document.getElementById('d8AccountAccessPanel');if(accessPanel)accessPanel.hidden=true;document.body.dataset.accessMode='readonly';const accountLabel=document.getElementById('cloudAccount');if(accountLabel)accountLabel.textContent='Code d’accès · Lecture seule';
+  activePortalPayload=payload;activePortalCode=normalizePortalCode(code||'');
+  portalRoot.hidden=true;portalRoot.innerHTML='';document.body.classList.remove('d8-portal-open','d8-public','d8-public-auth');document.body.classList.add('d8-code-app');
+  if(publicRoot)publicRoot.hidden=true;locked(false);
+  C.ready=true;C.role='code';C.preview=false;C.emptyRead=false;C.user=null;C.agency=null;
+  C.settings={gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},...agency.rates,bankInitial:agency.bankInitial||0};
+  C.branding={...(C.branding||{})};C.properties=Array.isArray(agency.properties)?agency.properties:[];
+  C.records=new Map();
+  for(const [kind,rows] of [['entry',agency.entries],['agent',agency.agents||[]],['investor',agency.investors||[]],['property',agency.properties||[]]])for(const item of rows||[])C.records.set(String(item.id),{id:String(item.id),kind,payload:{...item,id:undefined}});
+  readOnly=true;setRO(true);applyData({entries:agency.entries,agents:agency.agents||[],investors:agency.investors||[],gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},rates:agency.rates||{},bankInitial:agency.bankInitial||0});
+  C.ready=true;C.role='code';readOnly=true;setRO(true);syncReadOnlyControls();
+  const role=payload.role==='fisc'?'fisc':payload.role==='investor'?'investor':'employee';
+  const allowed=new Set(Array.isArray(payload.dashboard?.visibleTabs)?payload.dashboard.visibleTabs:['dash','ops','equipe','compta','synthese','banque','properties','docs','impression','print']);allowed.delete('access');d8CodeAllowedTabs=allowed;
+  for(const navId of ['desktopNav','mobileNav']){const nav=document.getElementById(navId);if(!nav)continue;nav.querySelectorAll('[data-t]').forEach(b=>{b.hidden=!allowed.has(b.dataset.t);});let print=nav.querySelector('[data-code-print]');if(!print){print=document.createElement('button');print.type='button';print.dataset.codePrint='1';print.className=navId==='desktopNav'?'nav-btn w-full flex items-center gap-3 px-3.5 py-3 text-sm font-medium transition-all':'mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium shrink-0';print.innerHTML=navId==='desktopNav'?'<span class="font-mono text-[10px] opacity-60">08</span><span>Impression</span>':'<span>▤</span><span>Impression</span>';nav.append(print);}print.hidden=!allowed.has('print');print.onclick=()=>{d8BasePortalOpen(d8CodePayload,d8CodeAuth);setTimeout(()=>portalRoot.querySelector('[data-space-tab="print"]')?.click(),0);};}
+  document.querySelectorAll('#d8pDocsCenterBtn,#d8DocsCenterBtn,#quickAddBtn,.cloud-write-only').forEach(el=>el.hidden=true);
+  const rate=document.getElementById('ri');if(rate)rate.closest('label')?.setAttribute('hidden','');
+  const acct=document.getElementById('account');if(acct)acct.textContent=(role==='fisc'?'Contrôleur fiscal':role==='investor'?'Investisseur':'Collaborateur')+' · Lecture seule';
+  const startTab=d8CodeAllowedTabs.has(d8CodeStartTab)?d8CodeStartTab:'dash';d8CodeStartTab='';showTab(startTab);render();syncReadOnlyControls();
+  const printBtn=document.getElementById('wrOpen');if(printBtn){printBtn.hidden=false;printBtn.onclick=()=>{d8BasePortalOpen(d8CodePayload,d8CodeAuth);setTimeout(()=>portalRoot.querySelector('[data-space-tab="print"]')?.click(),0);};}
+  let logoutBtn=document.getElementById('d8CodeLogout');if(!logoutBtn){logoutBtn=document.createElement('button');logoutBtn.id='d8CodeLogout';logoutBtn.type='button';logoutBtn.className='px-3 py-2 rounded-xl text-xs font-bold border border-rose-300 text-rose-700 bg-white';logoutBtn.textContent='Déconnexion';document.querySelector('body>div.flex-1>header .max-w-7xl>div:last-child')?.append(logoutBtn);}if(logoutBtn){logoutBtn.hidden=false;logoutBtn.onclick=()=>{d8CodeAppMode=false;d8CodePayload=null;d8CodeAllowedTabs.clear();document.body.classList.remove('d8-code-app');try{sessionStorage.removeItem('d8_portal_code');}catch{}portalRoot.hidden=true;clearData();logoutBtn.hidden=true;void showPublic();};}
+  return true;
+}
+openPortalWithPayload=function(){throw new Error('Les accès par code sont désactivés. Utilisez la connexion Administrateur.');};
 
 C.openDocsDialog = openDocsDialog;
 C.syncPortalSnapshot = syncPortalSnapshot;
@@ -7754,6 +8122,6 @@ html.dark .w-8.h-8.rounded-xl.bg-amber-400{filter:drop-shadow(0 2px 12px rgba(25
 
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac6407ed224ebd',t:'MTc5NzQxMDUwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac6407ed224ebd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ae5a2f6d89d931',t:'MTc5NzQzMTA3Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ae5a2f6d89d931',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
