@@ -4594,6 +4594,7 @@ const docsState = {
 const D8_LOCAL_DOC_CODES_KEY='d8_docs_local_codes_v1';
 const D8_LOCAL_DOC_SESSION_KEY='d8_docs_local_session_v1';
 let d8FallbackDocSession=null;
+let d8RemoteDocCache=null;
 let d8MemoryLocalDocCodes=[];
 function d8LoadLocalDocCodes(){try{const rows=JSON.parse(localStorage.getItem(D8_LOCAL_DOC_CODES_KEY)||'[]');d8MemoryLocalDocCodes=Array.isArray(rows)?rows:[];return d8MemoryLocalDocCodes;}catch(e){return d8MemoryLocalDocCodes;}}
 function d8SaveLocalDocCodes(rows){d8MemoryLocalDocCodes=rows;try{localStorage.setItem(D8_LOCAL_DOC_CODES_KEY,JSON.stringify(rows));}catch(e){}return true;}
@@ -4610,17 +4611,46 @@ function d8LocalRoleLabel(role){return({fisc:'Contrôle fiscal',employee:'Employ
 function d8LocalAllowedTabs(role){return role==='admin'?['ledger','payroll','fisc','investors']:role==='fisc'?['ledger','payroll','fisc']:role==='employee'?['payroll']:role==='investor'?['investors']:[];}
 function d8LocalScope(role){return role==='admin'?'Accès complet : cahier de compte, fiches de paie, déclarations fiscales et relevés investisseurs':role==='fisc'?'Cahier de compte · Fiches de paie de toute l’équipe · Déclarations fiscales':role==='employee'?'Fiche(s) de paie de l’employé associé à ce code':role==='investor'?'Relevé du dossier investisseur associé à ce code':'';}
 function d8LocalLatestWeek(weeks){return week||(weeks&&weeks[weeks.length-1])||monday(iso(new Date()));}
+async function d8LoadRemoteDocSnapshot(session){
+  const now=Date.now();
+  if(d8RemoteDocCache&&d8RemoteDocCache.codeId===session.codeId&&now-d8RemoteDocCache.loadedAt<60000)return d8RemoteDocCache.snapshot;
+  const res=await client.rpc('access_documents_by_code_id',{p_code_id:session.codeId});
+  if(res.error)throw res.error;
+  const data=res.data||{};
+  if(!data.ok||data.role!==session.role||(session.subjectId&&data.subject_id!==session.subjectId))throw new Error('Accès refusé ou document indisponible.');
+  const payroll=data.payroll||{employees:[],weeks:[]};
+  payroll.employees=Array.isArray(payroll.employees)?payroll.employees:[];
+  payroll.weeks=Array.isArray(payroll.weeks)?payroll.weeks:[];
+  const ledger=data.ledger||{};
+  ledger.rows=Array.isArray(ledger.rows)?ledger.rows:[];
+  ledger.weeks=Array.isArray(ledger.weeks)?ledger.weeks:[];
+  ledger.investorAccess=data.investor?[data.investor]:[];
+  if(!ledger.weeks.length)ledger.weeks=Array.isArray(data.weeks)?data.weeks:[];
+  const fisc=data.fisc||{weeks:[],totals:{}};
+  fisc.weeks=Array.isArray(fisc.weeks)?fisc.weeks:[];
+  const snapshot={ledger,payroll,fisc,agencyName:data.agencyName||'',updatedAt:data.updatedAt||'',weeks:Array.isArray(data.weeks)?data.weeks:[]};
+  d8RemoteDocCache={codeId:session.codeId,snapshot,loadedAt:now};
+  return snapshot;
+}
+function d8RenderLocalDocsLoadError(){
+  docsDialog.innerHTML='<div class="d8d-shell"><div class="d8d-head"><div><span style="font:800 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--s-primary)">ESPACE DOCUMENTS</span><h2>Documents momentanément indisponibles</h2><p>Le code a été vérifié, mais les données privées n’ont pas pu être chargées.</p></div></div><div class="d8d-body"><p>Vérifiez votre connexion ou demandez à l’Admin de publier à nouveau les données, puis réessayez.</p><button type="button" class="d8p-btn d8p-btn-primary" id="d8LocalRetryDocs">Réessayer</button> <button type="button" class="d8p-btn" id="d8LocalExitDocs">Quitter l’espace</button></div></div>';
+  const retry=docsDialog.querySelector('#d8LocalRetryDocs');if(retry)retry.onclick=()=>{d8RemoteDocCache=null;renderDocsDialog();};
+  const exit=docsDialog.querySelector('#d8LocalExitDocs');if(exit)exit.onclick=()=>{d8ClearLocalDocSession();d8RemoteDocCache=null;renderDocsDialog();};
+}
 function d8RenderLocalCodeGate(message=''){
   if(C.role==='admin')return d8RenderLocalUserDocs({role:'admin',name:'Administrateur',subjectId:''});
   const gateLabel='ESPACE DOCUMENTS · ACCÈS PERSONNEL';
   docsDialog.innerHTML=`<div class="d8d-shell"><div class="d8d-head"><div><span style="font:800 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--s-primary)">${gateLabel}</span><h2>Connexion à vos documents</h2><p>Entrez votre code personnel pour ouvrir l’espace correspondant à vos droits. L’Administrateur connecté accède directement aux documents.</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="d8-badge-ok">ACCÈS PAR CODE</span></div></div><div class="d8-local-warning"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg><span><strong>Accès protégé par code.</strong> Entrez votre code personnel pour ouvrir l’espace correspondant à vos droits. L’Administrateur connecté accède directement aux documents.</span></div><div class="d8-local-gate"><div class="d8-local-gate-copy"><div class="d8-local-lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div><div class="d8-local-eyebrow">Documents attribués par profil</div><h3>Un accès personnel. Les bons documents.</h3><p>Le profil Contrôle fiscal peut consulter le cahier de compte, les fiches de paie des employés et les déclarations fiscales. Les employés et investisseurs ne voient que leurs propres pièces. L’Administrateur connecté accède directement à l’ensemble des catégories.</p><div class="d8-local-steps"><span class="d8-local-step"><i>01</i> Code personnel</span><span class="d8-local-step"><i>02</i> Profil attribué</span><span class="d8-local-step"><i>03</i> Documents en lecture seule</span></div></div><form class="d8-local-gate-form" id="d8LocalCodeForm"><h3>Accéder à mon espace</h3><p>Saisissez le code personnel transmis par l’Admin.</p><label for="d8LocalCodeInput">Code d’accès</label><div class="d8-local-code-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input class="d8-local-code-input" id="d8LocalCodeInput" type="password" autocomplete="off" placeholder="Code personnel"><button class="d8-local-submit" type="submit">Continuer →</button></div>${message?`<div class="d8-local-error" role="alert">${esc(message)}</div>`:''}<p class="d8-local-help">En cas de besoin, contactez l’Admin de votre agence.</p><p class="d8-local-help">La gestion des codes se fait depuis le compte Admin. Les codes sont vérifiés en ligne, sur tous vos appareils.</p></form></div><div class="d8-local-catalog"><div class="d8-local-catalog-item"><i>📒</i><span>Cahier de compte<small>Après identification</small></span></div><div class="d8-local-catalog-item"><i>💼</i><span>Fiches de paie<small>Après identification</small></span></div><div class="d8-local-catalog-item"><i>🧾</i><span>Déclarations fiscales<small>Après identification</small></span></div><div class="d8-local-catalog-item"><i>📈</i><span>Relevés investisseurs<small>Après identification</small></span></div></div></div>`;
   const form=docsDialog.querySelector('#d8LocalCodeForm');
   const codeInput=docsDialog.querySelector('#d8LocalCodeInput');if(codeInput){codeInput.disabled=false;codeInput.readOnly=false;codeInput.removeAttribute('disabled');}
-  if(form)form.onsubmit=async e=>{e.preventDefault();const input=docsDialog.querySelector('#d8LocalCodeInput');const value=input&&input.value;if(!d8NormalizeLocalCode(value)){input?.focus();return;}let result=null;try{const res=await client.rpc('verify_document_code',{p_code:value});if(res.error)throw res.error;result=res.data;}catch(err){d8RenderLocalCodeGate('Impossible de vérifier le code en ligne. Vérifiez votre connexion puis réessayez.');return;}if(!result||!result.ok){d8RenderLocalCodeGate('Code invalide, révoqué ou non associé à ce profil. Vérifiez le code auprès de l’Admin.');return;}const match={codeId:result.code_id,role:result.role,name:result.name,subjectId:result.subject_id,agencyId:result.agency_id};d8SetLocalDocSession(match);docsState.tab=d8LocalAllowedTabs(match.role)[0]||'ledger';docsState.week='';docsState.empId=match.role==='employee'?match.subjectId:'all';docsState.investorId=match.role==='investor'?match.subjectId:'';renderDocsDialog();};
+  if(form)form.onsubmit=async e=>{e.preventDefault();const input=docsDialog.querySelector('#d8LocalCodeInput');const value=input&&input.value;if(!d8NormalizeLocalCode(value)){input?.focus();return;}let result=null;try{const res=await client.rpc('verify_document_code',{p_code:value});if(res.error)throw res.error;result=res.data;}catch(err){d8RenderLocalCodeGate('Impossible de vérifier le code en ligne. Vérifiez votre connexion puis réessayez.');return;}if(!result||!result.ok){d8RenderLocalCodeGate('Code invalide, révoqué ou non associé à ce profil. Vérifiez le code auprès de l’Admin.');return;}const match={codeId:result.code_id,role:result.role,name:result.name,subjectId:result.subject_id,agencyId:result.agency_id};d8RemoteDocCache=null;d8SetLocalDocSession(match);docsState.tab=d8LocalAllowedTabs(match.role)[0]||'ledger';docsState.week='';docsState.empId=match.role==='employee'?match.subjectId:'all';docsState.investorId=match.role==='investor'?match.subjectId:'';renderDocsDialog();};
 }
-function d8RenderLocalUserDocs(session){
+async function d8RenderLocalUserDocs(session){
   const isAdmin=session.role==='admin';
-  const snap=buildAdminDocuments(),allowed=d8LocalAllowedTabs(session.role);if(!allowed.length){d8ClearLocalDocSession();return d8RenderLocalCodeGate('Ce profil n’a pas de documents configurés. Contactez l’Admin.');}
+  let snap;
+  if(isAdmin)snap=buildAdminDocuments();
+  else{if(!(d8RemoteDocCache&&d8RemoteDocCache.codeId===session.codeId&&Date.now()-d8RemoteDocCache.loadedAt<60000))docsDialog.innerHTML='<div class="d8d-shell"><div class="d8d-body">Chargement sécurisé des documents…</div></div>';try{snap=await d8LoadRemoteDocSnapshot(session);}catch(err){d8RenderLocalDocsLoadError();return;}}
+  const allowed=d8LocalAllowedTabs(session.role);if(!allowed.length){d8ClearLocalDocSession();return d8RenderLocalCodeGate('Ce profil n’a pas de documents configurés. Contactez l’Admin.');}
   if(!allowed.includes(docsState.tab))docsState.tab=allowed[0];
   const weeks=snap.ledger.weeks||[];if(!docsState.week||docsState.week!=='all'&&!weeks.includes(docsState.week))docsState.week=d8LocalLatestWeek(weeks);
   if(session.role==='employee')docsState.empId=session.subjectId||'';
@@ -4652,7 +4682,7 @@ function d8RenderLocalUserDocs(session){
   const weekSelect=docsDialog.querySelector('#d8LocalWeekSel');if(weekSelect)weekSelect.onchange=()=>{docsState.week=weekSelect.value;renderDocsDialog();};
   const empSelect=docsDialog.querySelector('#d8LocalEmployeeSel');if(empSelect)empSelect.onchange=()=>{docsState.empId=empSelect.value;renderDocsDialog();};
   const invSelect=docsDialog.querySelector('#d8LocalInvestorSel');if(invSelect)invSelect.onchange=()=>{docsState.investorId=invSelect.value;renderDocsDialog();};
-  const logout=docsDialog.querySelector('#d8LocalLogout');if(logout)logout.onclick=()=>{d8ClearLocalDocSession();docsState.week='';renderDocsDialog();};
+  const logout=docsDialog.querySelector('#d8LocalLogout');if(logout)logout.onclick=()=>{d8ClearLocalDocSession();d8RemoteDocCache=null;docsState.week='';renderDocsDialog();};
   const manage=docsDialog.querySelector('#d8LocalManageCodesFromUser');if(manage)manage.onclick=()=>{docsState.adminView='codes';d8RenderLocalCodeManager();};
   const print=docsDialog.querySelector('#d8LocalPrintBtn');if(print)print.onclick=()=>{if(!items.length)return;const rows=docsState.tab==='ledger'?buildLedgerReceiptRows(snap.ledger,{week:docsState.week}):combineReceiptItems(items);window.d8OpenReceiptRows(rows,`${printTitle}.png`);};
 }
@@ -6603,6 +6633,5 @@ body:not(.cloud-admin) #d8SeasonFab,body:not(.cloud-admin) #d8StudioRoot,body:no
 #d8TabVisibilityStatus{font-size:11px;color:var(--ui-muted,#64748b)}
 </style>
 
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b0ad09fd963983',t:'MTc5NzQ1NTQzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b0ad09fd963983',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
