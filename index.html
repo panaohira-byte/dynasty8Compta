@@ -5936,7 +5936,9 @@ var fab=document.createElement('button');fab.id='d8SeasonFab';fab.type='button';
 fab.setAttribute('aria-label','Ouvrir le Studio Thèmes');
 fab.innerHTML='<span aria-hidden="true">🎨</span><span class="d8fab-label">Studio Thèmes</span><span class="d8fab-badge" id="d8FabBadge"></span>';
 document.body.appendChild(fab);
-if(uiPrefs.showFab===false)fab.style.display='none';
+function syncThemeStudioFab(){fab.style.display=document.body.classList.contains('cloud-admin')?'flex':'none';}
+window.addEventListener('d8-admin-mode-change',syncThemeStudioFab);
+syncThemeStudioFab();
 if(currentApplied)$('#d8FabBadge').textContent=currentApplied.label;
 
 /* ---------- État du studio ---------- */
@@ -6421,15 +6423,14 @@ function renderParams(){
   var box=$('#d8ParamsBox');if(!box)return;
   box.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'
   +'<div class="d8card"><span class="d8lbl">Affichage</span>'
-  +' <label style="display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--s-ink)"><input type="checkbox" id="d8ParamFab" '+(uiPrefs.showFab!==false?'checked':'')+'> Afficher le bouton flottant « Studio Thèmes »</label>'
+  +' <label style="display:flex;gap:8px;align-items:center;margin:8px 0;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--s-ink)"><input type="checkbox" id="d8ParamFab" checked disabled> Bouton Studio Thèmes toujours affiché pour l’Admin (masqué aux visiteurs)</label>'
   +' <label style="display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--s-ink)"><input type="checkbox" id="d8ParamDecor" '+(uiPrefs.decor!==false?'checked':'')+'> Activer les décors saisonniers animés (pétales, neige…)</label>'
   +'<p style="font-size:11px;color:var(--s-muted);margin:6px 0 0">Raccourci clavier : <b>Alt + T</b> ouvre/ferme le Studio. L’animation respecte « réduire les animations » du système.</p></div>'
   +'<div class="d8card"><span class="d8lbl">Sauvegarde de la configuration des thèmes</span>'
   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="d8btn" data-act="param-export">⬇ Exporter (JSON)</button><label class="d8btn" style="cursor:pointer">⬆ Importer <input type="file" id="d8ParamImport" accept="application/json" style="display:none"></label><button class="d8btn danger" data-act="param-reset">🧹 Réinitialiser tous les thèmes</button></div></div>'
   +'<div class="d8card" style="font-size:12px;line-height:1.7;color:var(--s-muted)">🔒 <b style="color:var(--s-ink)">Sécurité de la prévisualisation :</b> l’aperçu intégré charge une copie isolée du site avec le thème candidat ; l’aperçu direct n’écrit rien dans la configuration publiée. Rien n’est visible par les visiteurs avant « Publier » (ou une programmation automatique échue).<br>☁️ La configuration publiée et la programmation sont partagées avec les visiteurs via Supabase; les brouillons et l’historique restent propres à cet appareil. Les caches locaux (<span style="font-family:ui-monospace,monospace">d8season_published_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_draft_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_custom_v1</span>, <span style="font-family:ui-monospace,monospace">d8season_history_v1</span>) restent séparés des données comptables (<span style="font-family:ui-monospace,monospace">d8compta</span>).</div>'
   +'</div>';
-  var f=$('#d8ParamFab'),d=$('#d8ParamDecor');
-  if(f)f.addEventListener('change',function(){uiPrefs.showFab=f.checked;lsSet(LS.ui,uiPrefs);fab.style.display=f.checked?'flex':'none';});
+  var d=$('#d8ParamDecor');
   if(d)d.addEventListener('change',function(){uiPrefs.decor=d.checked;lsSet(LS.ui,uiPrefs);if(currentApplied)renderDecor(currentApplied.tokens.light||{});});
   var imp=$('#d8ParamImport');
   if(imp)imp.addEventListener('change',function(){
