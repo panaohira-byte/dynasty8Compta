@@ -5190,12 +5190,14 @@ function d8OpenAnimatedPrint(canvas,filename){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const dialog=document.createElement('dialog');dialog.id='d8PrintMachine';dialog.setAttribute('aria-label','Impression du document');
  dialog.innerHTML='<div class="d8pm-head"><div><h2>Impression en cours</h2><p>La fiche sort progressivement vers le haut.</p></div><button type="button" class="d8pm-close" aria-label="Fermer">✕</button></div><div class="d8pm-stage"><div class="d8pm-printer printing" aria-hidden="true"><div class="d8pm-top"></div><div class="d8pm-body"><div class="d8pm-logo">DYNASTY 8</div><div class="d8pm-panel"><span class="d8pm-screen"></span><span class="d8pm-light"></span></div><div class="d8pm-slot"></div></div></div><div class="d8pm-output" aria-hidden="true"><div class="d8pm-page"><img alt=""></div></div></div><div class="d8pm-state" role="status" aria-live="polite">Impression du document…</div><div class="d8pm-actions"><button type="button" class="d8pm-take" disabled>Prendre le Document</button></div>';
- const page=dialog.querySelector('.d8pm-page'),printer=dialog.querySelector('.d8pm-printer'),button=dialog.querySelector('.d8pm-take'),state=dialog.querySelector('.d8pm-state'),focus=document.activeElement;page.querySelector('img').src=image;document.body.appendChild(dialog);
+ const page=dialog.querySelector('.d8pm-page'),printer=dialog.querySelector('.d8pm-printer'),button=dialog.querySelector('.d8pm-take'),state=dialog.querySelector('.d8pm-state'),focus=document.activeElement;page.querySelector('img').src=image;
+ const sizePaper=()=>{const availableHeight=matchMedia('(max-width:550px)').matches?300:330;const ratio=canvas.width/canvas.height;const w=Math.min(224,availableHeight*ratio),h=w/ratio;page.style.setProperty('--d8-paper-width',w+'px');page.style.setProperty('--d8-paper-height',h+'px')};sizePaper();window.addEventListener('resize',sizePaper,{passive:true});
+ document.body.appendChild(dialog);
  let timer=null,tearTimer=null,closed=false,busy=false;const flying=[];
  function stopSound(a){try{a.pause();a.currentTime=0}catch(e){}}
- function stop(){closed=true;clearTimeout(timer);clearTimeout(tearTimer);stopSound(d8PrinterAudio);stopSound(d8TearAudio);flying.forEach(el=>el.remove());if(dialog.open)dialog.close();dialog.remove();if(focus?.isConnected)focus.focus();}
+ function stop(){closed=true;window.removeEventListener('resize',sizePaper);clearTimeout(timer);clearTimeout(tearTimer);stopSound(d8PrinterAudio);stopSound(d8TearAudio);flying.forEach(el=>el.remove());if(dialog.open)dialog.close();dialog.remove();if(focus?.isConnected)focus.focus();}
  dialog.querySelector('.d8pm-close').onclick=stop;dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
- try{dialog.showModal()}catch(e){dialog.remove();notify('Impossible d’ouvrir l’impression.','error');return}
+ try{dialog.showModal()}catch(e){window.removeEventListener('resize',sizePaper);dialog.remove();notify('Impossible d’ouvrir l’impression.','error');return}
  if(!reduced){try{stopSound(d8PrinterAudio);const playing=d8PrinterAudio.play();if(playing)playing.catch(()=>{})}catch(e){}}
  timer=setTimeout(()=>{if(closed)return;printer.classList.remove('printing');stopSound(d8PrinterAudio);state.textContent='Le document est prêt.';button.disabled=false;},reduced?50:5050);
  button.onclick=async()=>{
@@ -5271,22 +5273,32 @@ async function d8OpenFolderSheet(folder,cover,documents,status){
     await motion(modal,[{transform:transformFrom(from,to),opacity:1},{transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1}],1250);
     await coverOpening;status.textContent='Document ouvert.';modal.querySelector('[data-close]').focus();
   }catch(error){if(modal.open)modal.close();modal.remove();paper.style.visibility='';cover.style.transform='';cover.setAttribute('aria-expanded','false');cover.disabled=false;throw error;}
-  let turning=false;
+  let turning=false,drag=null,dragOffset=0,underCanvas=null,underIndex=-1;
+  function clearUnder(){underCanvas?.remove();underCanvas=null;underIndex=-1}
+  function putUnder(next){
+    next=(next+documents.length)%documents.length;if(underCanvas&&underIndex===next)return;
+    clearUnder();const candidate=window.d8RenderReceiptRows(documents[next].rows,false);candidate.className='d8fd-next-canvas';candidate.setAttribute('aria-hidden','true');candidate.inert=true;wrap.appendChild(candidate);underCanvas=candidate;underIndex=next;
+  }
   async function changePeriod(next,direction=1,offset=0){
     if(turning||closing||documents.length<2)return;
-    next=(next+documents.length)%documents.length;if(next===current)return;
-    const old=wrap.querySelector('canvas');let clone=null;
-    if(!reduced()&&old){clone=document.createElement('canvas');clone.width=old.width;clone.height=old.height;clone.getContext('2d').drawImage(old,0,0);clone.className='d8fd-turning';clone.style.width=old.getBoundingClientRect().width+'px';clone.setAttribute('aria-hidden','true')}
-    try{turning=true;select.disabled=true;current=next;select.value=String(current);showDocument();
-      if(clone){wrap.appendChild(clone);const dir=direction>0?-1:1,dist=Math.min(clone.getBoundingClientRect().width*.92,550);await motion(clone,[{transform:`translateX(${offset}px) rotate(0deg)`,opacity:1},{transform:`translateX(${dir*dist}px) rotate(${dir*8}deg)`,opacity:0}],470);clone.remove()}
-    }catch(error){clone?.remove();count.textContent='Impossible d’afficher cette période.'}finally{select.disabled=false;turning=false}
+    next=(next+documents.length)%documents.length;if(next===current){clearUnder();return}
+    const old=wrap.querySelector('canvas:not(.d8fd-next-canvas)');if(!old)return;
+    const printButton=modal.querySelector('.d8fd-print'),closeButton=modal.querySelector('[data-close]');let animation=null;
+    try{
+      turning=true;select.disabled=true;printButton.disabled=true;closeButton.disabled=true;
+      if(!reduced()){
+        putUnder(next);const dir=direction>0?-1:1,dist=Math.max(old.getBoundingClientRect().width*1.15,180);
+        if(typeof old.animate==='function'){animation=old.animate([{transform:`translateX(${offset}px) rotate(0deg)`},{transform:`translateX(${dir*dist}px) rotate(${dir*5}deg)`}],{duration:430,easing:'cubic-bezier(.22,.75,.22,1)',fill:'forwards'});try{await animation.finished}catch(_){}}
+      }
+      current=next;select.value=String(current);underCanvas=null;underIndex=-1;showDocument();animation?.cancel();
+    }catch(error){animation?.cancel();clearUnder();old.style.transform='';count.textContent='Impossible d’afficher cette période.'}
+    finally{select.disabled=false;printButton.disabled=false;closeButton.disabled=false;turning=false}
   }
   select.onchange=()=>{const next=Number(select.value);if(Number.isInteger(next)&&next>=0&&next<documents.length)void changePeriod(next,next>=current?1:-1)};
-  let drag=null,dragOffset=0;
-  wrap.addEventListener('pointerdown',e=>{if(turning||closing||documents.length<2||e.button!==0||!e.target.matches('canvas'))return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,canvas:e.target};dragOffset=0;try{wrap.setPointerCapture(e.pointerId)}catch(_){} });
-  wrap.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>Math.abs(dy)*1.15&&Math.abs(dx)>8){dragOffset=Math.max(-110,Math.min(110,dx*.55));drag.canvas.style.transform=`translateX(${dragOffset}px)`}});
-  wrap.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,old=drag.canvas,offset=dragOffset;drag=null;dragOffset=0;old.style.transform='';if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.15)void changePeriod(current+(dx<0?1:-1),dx<0?1:-1,offset);else if(offset&&!reduced())void motion(old,[{transform:`translateX(${offset}px)`},{transform:'translateX(0)'}],180)});
-  wrap.addEventListener('pointercancel',()=>{if(drag)drag.canvas.style.transform='';drag=null;dragOffset=0});
+  wrap.addEventListener('pointerdown',e=>{if(turning||closing||documents.length<2||e.button!==0||!e.target.matches('canvas:not(.d8fd-next-canvas)'))return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,canvas:e.target};dragOffset=0;try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
+  wrap.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>Math.abs(dy)*1.15&&Math.abs(dx)>8){dragOffset=Math.max(-110,Math.min(110,dx*.55));putUnder(current+(dx<0?1:-1));drag.canvas.style.transform=`translateX(${dragOffset}px)`}});
+  wrap.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,old=drag.canvas,offset=dragOffset;drag=null;dragOffset=0;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.15){old.style.transform='';void changePeriod(current+(dx<0?1:-1),dx<0?1:-1,offset)}else{old.style.transform='';clearUnder();if(offset&&!reduced())void motion(old,[{transform:`translateX(${offset}px)`},{transform:'translateX(0)'}],180)}});
+  wrap.addEventListener('pointercancel',()=>{if(drag)drag.canvas.style.transform='';drag=null;dragOffset=0;clearUnder()});
   modal.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;void changePeriod(current+d,d)}});
   modal.querySelector('[data-close]').onclick=()=>void closeSheet();
   modal.addEventListener('cancel',event=>{event.preventDefault();void closeSheet()});
@@ -7302,5 +7314,20 @@ body.d8-sidebar-collapsed #d8InlineAuth{display:none!important}
 @media(max-width:650px){#d8DocsDialog .d8fd-canvas-wrap{padding:13px 14px 24px}#d8DocsDialog .d8fd-modal-head{padding-right:13px!important}}
 </style>
 
+
+<style id="d8-glissement-repare">
+#d8DocsDialog .d8fd-modal:not(.d8fd-under-copy){width:min(570px,94vw);max-width:94vw}
+#d8DocsDialog .d8fd-canvas-wrap canvas:not(.d8fd-next-canvas){z-index:2;max-width:510px}
+#d8DocsDialog .d8fd-canvas-wrap canvas.d8fd-next-canvas{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:510px;height:auto;z-index:1;pointer-events:none;cursor:default}
+@media(max-width:650px){#d8DocsDialog .d8fd-canvas-wrap canvas.d8fd-next-canvas{top:13px;width:calc(100% - 28px)}}
+</style>
+
+<style id="d8-impression-proportions-exactes">
+#d8PrintMachine .d8pm-page{top:100%!important;left:50%!important;width:var(--d8-paper-width,224px)!important;height:var(--d8-paper-height,330px)!important;margin-left:calc(var(--d8-paper-width,224px) * -.5);border:0!important;background:transparent!important;animation:d8pm-feed-proportions 5s linear forwards!important}
+#d8PrintMachine .d8pm-page img,.d8pm-flying img{width:100%!important;height:100%!important;object-fit:fill!important;background:transparent!important}
+.d8pm-flying{border:0!important;background:transparent!important}
+@keyframes d8pm-feed-proportions{0%{transform:translateY(0)}10%,13%{transform:translateY(calc(var(--d8-paper-height) * -.075))}27%,30%{transform:translateY(calc(var(--d8-paper-height) * -.21))}45%,48%{transform:translateY(calc(var(--d8-paper-height) * -.36))}63%,66%{transform:translateY(calc(var(--d8-paper-height) * -.55))}82%,85%{transform:translateY(calc(var(--d8-paper-height) * -.74))}100%{transform:translateY(calc(var(--d8-paper-height) * -1))}}
+@media(prefers-reduced-motion:reduce){#d8PrintMachine .d8pm-page{animation:none!important;transform:translateY(calc(var(--d8-paper-height) * -1))!important}}
+</style>
 </body>
 </html>
