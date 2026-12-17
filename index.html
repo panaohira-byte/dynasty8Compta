@@ -5191,13 +5191,14 @@ function d8OpenAnimatedPrint(canvas,filename){
  const dialog=document.createElement('dialog');dialog.id='d8PrintMachine';dialog.setAttribute('aria-label','Impression du document');
  dialog.innerHTML='<div class="d8pm-head"><div><h2>Impression en cours</h2><p>La fiche sort progressivement vers le haut.</p></div><button type="button" class="d8pm-close" aria-label="Fermer">✕</button></div><div class="d8pm-stage"><div class="d8pm-printer printing" aria-hidden="true"><div class="d8pm-top"></div><div class="d8pm-body"><div class="d8pm-logo">DYNASTY 8</div><div class="d8pm-panel"><span class="d8pm-screen"></span><span class="d8pm-light"></span></div><div class="d8pm-slot"></div></div></div><div class="d8pm-output" aria-hidden="true"><div class="d8pm-page"><img alt=""></div></div></div><div class="d8pm-state" role="status" aria-live="polite">Impression du document…</div><div class="d8pm-actions"><button type="button" class="d8pm-take" disabled>Prendre le Document</button></div>';
  const page=dialog.querySelector('.d8pm-page'),printer=dialog.querySelector('.d8pm-printer'),button=dialog.querySelector('.d8pm-take'),state=dialog.querySelector('.d8pm-state'),focus=document.activeElement;page.querySelector('img').src=image;
- const sizePaper=()=>{const availableHeight=matchMedia('(max-width:550px)').matches?300:330;const ratio=canvas.width/canvas.height;const w=Math.min(224,availableHeight*ratio),h=w/ratio;page.style.setProperty('--d8-paper-width',w+'px');page.style.setProperty('--d8-paper-height',h+'px')};sizePaper();window.addEventListener('resize',sizePaper,{passive:true});
+ const sizePaper=()=>{const w=224,h=w*canvas.height/canvas.width;dialog.style.setProperty('--d8-paper-width',w+'px');dialog.style.setProperty('--d8-paper-height',h+'px')};sizePaper();window.addEventListener('resize',sizePaper,{passive:true});
  document.body.appendChild(dialog);
  let timer=null,tearTimer=null,closed=false,busy=false;const flying=[];
  function stopSound(a){try{a.pause();a.currentTime=0}catch(e){}}
  function stop(){closed=true;window.removeEventListener('resize',sizePaper);clearTimeout(timer);clearTimeout(tearTimer);stopSound(d8PrinterAudio);stopSound(d8TearAudio);flying.forEach(el=>el.remove());if(dialog.open)dialog.close();dialog.remove();if(focus?.isConnected)focus.focus();}
  dialog.querySelector('.d8pm-close').onclick=stop;dialog.addEventListener('cancel',e=>{e.preventDefault();stop()});
  try{dialog.showModal()}catch(e){window.removeEventListener('resize',sizePaper);dialog.remove();notify('Impossible d’ouvrir l’impression.','error');return}
+ requestAnimationFrame(()=>{if(!closed&&dialog.scrollHeight>dialog.clientHeight)dialog.scrollTop=dialog.scrollHeight});
  if(!reduced){try{stopSound(d8PrinterAudio);const playing=d8PrinterAudio.play();if(playing)playing.catch(()=>{})}catch(e){}}
  timer=setTimeout(()=>{if(closed)return;printer.classList.remove('printing');stopSound(d8PrinterAudio);state.textContent='Le document est prêt.';button.disabled=false;},reduced?50:5050);
  button.onclick=async()=>{
@@ -7328,6 +7329,21 @@ body.d8-sidebar-collapsed #d8InlineAuth{display:none!important}
 .d8pm-flying{border:0!important;background:transparent!important}
 @keyframes d8pm-feed-proportions{0%{transform:translateY(0)}10%,13%{transform:translateY(calc(var(--d8-paper-height) * -.075))}27%,30%{transform:translateY(calc(var(--d8-paper-height) * -.21))}45%,48%{transform:translateY(calc(var(--d8-paper-height) * -.36))}63%,66%{transform:translateY(calc(var(--d8-paper-height) * -.55))}82%,85%{transform:translateY(calc(var(--d8-paper-height) * -.74))}100%{transform:translateY(calc(var(--d8-paper-height) * -1))}}
 @media(prefers-reduced-motion:reduce){#d8PrintMachine .d8pm-page{animation:none!important;transform:translateY(calc(var(--d8-paper-height) * -1))!important}}
+</style>
+
+<style id="d8-impression-largeur-constante">
+#d8PrintMachine .d8pm-stage{height:calc(var(--d8-paper-height,330px) + 165px)!important;min-height:calc(var(--d8-paper-height,330px) + 165px)!important}
+#d8PrintMachine .d8pm-output{width:var(--d8-paper-width,224px)!important;height:var(--d8-paper-height,330px)!important}
+#d8PrintMachine .d8pm-actions{position:sticky;bottom:0;z-index:8}
+#d8PrintMachine .d8pm-head{position:sticky;top:0;z-index:9}
+@media(max-width:550px){#d8PrintMachine .d8pm-stage{height:calc(var(--d8-paper-height,300px) + 145px)!important;min-height:calc(var(--d8-paper-height,300px) + 145px)!important}}
+</style>
+
+<style id="d8-vue-document-ordinateur-reduite">
+@media(min-width:1024px){
+ #d8DocsDialog .d8fd-modal:not(.d8fd-under-copy){width:min(510px,94vw)}
+ #d8DocsDialog .d8fd-canvas-wrap canvas:not(.d8fd-next-canvas),#d8DocsDialog .d8fd-canvas-wrap canvas.d8fd-next-canvas{max-width:450px}
+}
 </style>
 </body>
 </html>
