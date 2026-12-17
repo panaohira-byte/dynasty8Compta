@@ -219,7 +219,7 @@ body>div:has(>main),#d8Public>div:has(>main){min-width:0;width:100%;flex:1 1 0%}
 body.ro :is(input,select,textarea):disabled,
 body.cloud-viewer :is(input,select,textarea):disabled,
 body.cloud-preview :is(input,select,textarea):disabled{color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;opacity:.9!important;background-color:transparent!important;border-color:var(--border-subtle)!important;cursor:default}
-body.ro #quickAddBtn,body.ro #pay,body.ro #salaryPayBtn,body.ro #dropZone,body.ro #resetDemoBtn,body.ro #exp,
+body.ro #quickAddBtn,body.ro #pay,body.ro #salaryPayBtn,body.ro #dropZone,body.ro #resetDemoBtn,body.ro #exp,body.ro #saveBankInitialBtn,body.ro #saveBankFeeBtn,
 body.ro [data-x],body.ro [data-ix],body.ro [data-ax],body.ro form button[type=submit],body.ro .d8-actions .d8-primary,body.ro .cloud-write-only,
 body.cloud-viewer #quickAddBtn,body.cloud-preview #quickAddBtn,
 body.cloud-viewer .d8-actions .d8-primary,body.cloud-preview .d8-actions .d8-primary,
@@ -403,9 +403,9 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 
 
 <style id="d8-local-docs-test-style">
-.d8-local-warning{display:flex;align-items:flex-start;gap:9px;margin:15px 22px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--s-accent) 48%,var(--s-border));border-radius:11px;background:color-mix(in srgb,var(--s-accent) 10%,var(--s-surface));color:var(--s-muted);font:10px/1.55 Inter,system-ui,sans-serif}.d8-local-warning b{color:var(--s-ink)}.d8-local-warning strong{color:#896b2d}.d8-local-warning svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--s-accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.d8-local-gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.82fr);gap:18px;padding:20px 22px}.d8-local-gate-copy{position:relative;overflow:hidden;min-height:220px;padding:22px;border:1px solid var(--s-border);border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--s-primary) 8%,var(--s-surface)),var(--s-surface) 65%,color-mix(in srgb,var(--s-accent) 9%,var(--s-surface)))}.d8-local-gate-copy:after{position:absolute;right:-48px;bottom:-73px;width:205px;height:205px;border:1px solid color-mix(in srgb,var(--s-accent) 35%,transparent);border-radius:50%;box-shadow:0 0 0 20px color-mix(in srgb,var(--s-accent) 5%,transparent),0 0 0 43px color-mix(in srgb,var(--s-primary) 4%,transparent);content:""}.d8-local-lock{display:grid;width:40px;height:40px;place-items:center;border:1px solid color-mix(in srgb,var(--s-accent) 48%,var(--s-border));border-radius:12px;background:color-mix(in srgb,var(--s-accent) 12%,var(--s-surface));color:var(--s-primary)}.d8-local-lock svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.d8-local-eyebrow{margin-top:13px;color:var(--s-primary);font:800 8px/1.3 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}.d8-local-gate-copy h3{position:relative;z-index:1;max-width:430px;margin:7px 0;color:var(--s-ink);font:500 clamp(23px,2.4vw,31px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.d8-local-gate-copy p{position:relative;z-index:1;max-width:450px;margin:0;color:var(--s-muted);font:10px/1.7 Inter,system-ui,sans-serif}.d8-local-steps{position:relative;z-index:1;display:flex;gap:11px;flex-wrap:wrap;margin-top:17px}.d8-local-step{display:flex;align-items:center;gap:6px;color:var(--s-muted);font:700 8px/1.3 Inter,system-ui,sans-serif}.d8-local-step i{display:grid;width:19px;height:19px;place-items:center;border:1px solid var(--s-border);border-radius:50%;color:var(--s-primary);font:700 7px/1 Inter,system-ui,sans-serif;font-style:normal}.d8-local-gate-form{align-self:center;padding:18px;border:1px solid var(--s-border);border-radius:15px;background:var(--s-surface);box-shadow:0 7px 20px rgba(41,50,41,.055)}.d8-local-gate-form h3{margin:0;color:var(--s-ink);font:700 17px/1.2 Georgia,"Times New Roman",serif}.d8-local-gate-form>p{margin:5px 0 14px;color:var(--s-muted);font:8px/1.55 Inter,system-ui,sans-serif}.d8-local-gate-form label,.d8-local-field label{display:block;margin:0 0 6px;color:var(--s-muted);font:800 8px/1.3 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.d8-local-code-wrap{display:flex;align-items:center;gap:7px;padding:4px;border:1px solid var(--s-border);border-radius:10px;background:var(--s-bg)}.d8-local-code-wrap:focus-within{border-color:var(--s-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--s-primary) 15%,transparent)}.d8-local-code-wrap svg{width:16px;height:16px;margin-left:7px;flex:0 0 auto;stroke:var(--s-muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.d8-local-code-input{width:100%;min-width:0;height:34px;padding:0 3px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--s-ink)!important;box-shadow:none!important;font-size:10px!important;letter-spacing:.08em}.d8-local-code-input:focus{outline:none!important;box-shadow:none!important}.d8-local-submit{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:var(--s-primary);color:var(--s-btn-ink);font:800 8px/1 Inter,system-ui,sans-serif;white-space:nowrap}.d8-local-submit svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.d8-local-help{margin:9px 0 0;color:var(--s-muted);font:7px/1.55 Inter,system-ui,sans-serif}.d8-local-error{margin-top:9px;padding:8px 9px;border:1px solid color-mix(in srgb,var(--s-negative) 35%,var(--s-border));border-radius:8px;background:color-mix(in srgb,var(--s-negative) 7%,var(--s-surface));color:var(--s-negative);font:750 8px/1.4 Inter,system-ui,sans-serif}.d8-local-catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 22px 20px}.d8-local-catalog-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid var(--s-border);border-radius:10px;background:color-mix(in srgb,var(--s-surface) 82%,var(--s-raised));color:var(--s-muted);font:750 8px/1.3 Inter,system-ui,sans-serif}.d8-local-catalog-item i{display:grid;width:25px;height:25px;flex:0 0 25px;place-items:center;border-radius:7px;background:var(--s-raised);color:var(--s-primary);font-style:normal;font-size:12px}.d8-local-catalog-item small{display:block;margin-top:2px;color:var(--s-muted);font:650 6px/1.25 Inter,system-ui,sans-serif}
-.d8-local-code-page{padding:18px 22px 24px}.d8-local-code-create{margin-bottom:16px;padding:15px;border:1px solid var(--s-border);border-radius:13px;background:var(--s-surface)}.d8-local-code-create h3{margin:0;color:var(--s-ink);font:700 16px/1.25 Georgia,"Times New Roman",serif}.d8-local-code-create>p{margin:4px 0 12px;color:var(--s-muted);font:9px/1.5 Inter,system-ui,sans-serif}.d8-local-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}.d8-local-field{min-width:0}.d8-local-field input,.d8-local-field select{width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-ink);font:10px Inter,system-ui,sans-serif}.d8-local-field small{display:block;margin-top:5px;color:var(--s-muted);font-size:7px}.d8-local-create-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}.d8-local-scope-preview{color:var(--s-muted);font:8px/1.5 Inter,system-ui,sans-serif}.d8-local-code-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--s-positive) 35%,var(--s-border));border-radius:11px;background:color-mix(in srgb,var(--s-positive) 7%,var(--s-surface))}.d8-local-code-result strong{display:block;color:var(--s-ink);font:750 9px Inter,system-ui,sans-serif}.d8-local-code-result small{display:block;margin-top:3px;color:var(--s-muted);font:8px/1.45 Inter,system-ui,sans-serif}.d8-local-code-result code{padding:7px 10px;border:1px dashed color-mix(in srgb,var(--s-positive) 45%,var(--s-border));border-radius:7px;background:var(--s-surface);color:var(--s-primary);font:800 12px/1.2 ui-monospace,monospace;letter-spacing:.08em;user-select:all}.d8-local-code-list{padding:14px;border:1px solid var(--s-border);border-radius:13px;background:var(--s-surface)}.d8-local-list-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:8px}.d8-local-list-head h3{margin:0;color:var(--s-ink);font:700 16px/1.2 Georgia,"Times New Roman",serif}.d8-local-table{width:100%;border-collapse:collapse}.d8-local-table th{padding:8px;border-bottom:2px solid color-mix(in srgb,var(--s-primary) 52%,var(--s-border));color:var(--s-muted);text-align:left;font:750 7px/1.2 JetBrains Mono,monospace;letter-spacing:.1em;text-transform:uppercase}.d8-local-table td{padding:9px 8px;border-bottom:1px solid var(--s-border);color:var(--s-ink);font:8px/1.4 Inter,system-ui,sans-serif;vertical-align:middle}.d8-local-table tr:last-child td{border-bottom:0}.d8-local-table td:first-child{font-weight:750}.d8-local-state{display:inline-flex;align-items:center;gap:5px;color:var(--s-positive);font-size:7px;font-weight:800}.d8-local-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.d8-local-state.off{color:var(--s-negative)}.d8-local-action{padding:5px 8px;border:1px solid var(--s-border);border-radius:7px;background:var(--s-surface);color:var(--s-primary);font:750 7px Inter,system-ui,sans-serif}.d8-local-action.danger{color:var(--s-negative)}.d8-local-empty{padding:16px!important;color:var(--s-muted)!important;text-align:center;font:9px/1.5 Inter,system-ui,sans-serif!important}.d8-local-session-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:9px 11px;border:1px solid var(--s-border);border-radius:10px;background:var(--s-raised);color:var(--s-muted);font:8px/1.4 Inter,system-ui,sans-serif}.d8-local-session-bar strong{color:var(--s-ink)}.d8-local-session-bar .d8p-btn{min-height:29px;padding:6px 9px;font-size:8px}.d8-local-profile-description{margin:0 0 12px;color:var(--s-muted);font:9px/1.5 Inter,system-ui,sans-serif}.d8-local-profile-description b{color:var(--s-ink)}
+.d8-local-warning{display:flex;align-items:flex-start;gap:9px;margin:15px 22px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--s-accent) 48%,var(--s-border));border-radius:11px;background:color-mix(in srgb,var(--s-accent) 10%,var(--s-surface));color:var(--s-muted);font:12.5px/1.55 Inter,system-ui,sans-serif}.d8-local-warning b{color:var(--s-ink)}.d8-local-warning strong{color:#896b2d}.d8-local-warning svg{width:16px;height:16px;flex:0 0 16px;stroke:var(--s-accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.d8-local-gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.82fr);gap:18px;padding:20px 22px}.d8-local-gate-copy{position:relative;overflow:hidden;min-height:220px;padding:22px;border:1px solid var(--s-border);border-radius:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--s-primary) 8%,var(--s-surface)),var(--s-surface) 65%,color-mix(in srgb,var(--s-accent) 9%,var(--s-surface)))}.d8-local-gate-copy:after{position:absolute;right:-48px;bottom:-73px;width:205px;height:205px;border:1px solid color-mix(in srgb,var(--s-accent) 35%,transparent);border-radius:50%;box-shadow:0 0 0 20px color-mix(in srgb,var(--s-accent) 5%,transparent),0 0 0 43px color-mix(in srgb,var(--s-primary) 4%,transparent);content:""}.d8-local-lock{display:grid;width:40px;height:40px;place-items:center;border:1px solid color-mix(in srgb,var(--s-accent) 48%,var(--s-border));border-radius:12px;background:color-mix(in srgb,var(--s-accent) 12%,var(--s-surface));color:var(--s-primary)}.d8-local-lock svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.d8-local-eyebrow{margin-top:13px;color:var(--s-primary);font:800 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}.d8-local-gate-copy h3{position:relative;z-index:1;max-width:430px;margin:7px 0;color:var(--s-ink);font:500 clamp(23px,2.4vw,31px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em}.d8-local-gate-copy p{position:relative;z-index:1;max-width:450px;margin:0;color:var(--s-muted);font:13px/1.65 Inter,system-ui,sans-serif}.d8-local-steps{position:relative;z-index:1;display:flex;gap:11px;flex-wrap:wrap;margin-top:17px}.d8-local-step{display:flex;align-items:center;gap:6px;color:var(--s-muted);font:700 12px/1.3 Inter,system-ui,sans-serif}.d8-local-step i{display:grid;width:22px;height:22px;place-items:center;border:1px solid var(--s-border);border-radius:50%;color:var(--s-primary);font:700 11px/1 Inter,system-ui,sans-serif;font-style:normal}.d8-local-gate-form{align-self:center;padding:18px;border:1px solid var(--s-border);border-radius:15px;background:var(--s-surface);box-shadow:0 7px 20px rgba(41,50,41,.055)}.d8-local-gate-form h3{margin:0;color:var(--s-ink);font:700 17px/1.2 Georgia,"Times New Roman",serif}.d8-local-gate-form>p{margin:5px 0 14px;color:var(--s-muted);font:12px/1.55 Inter,system-ui,sans-serif}.d8-local-gate-form label,.d8-local-field label{display:block;margin:0 0 6px;color:var(--s-muted);font:800 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.d8-local-code-wrap{display:flex;align-items:center;gap:7px;padding:4px;border:1px solid var(--s-border);border-radius:10px;background:var(--s-bg)}.d8-local-code-wrap:focus-within{border-color:var(--s-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--s-primary) 15%,transparent)}.d8-local-code-wrap svg{width:16px;height:16px;margin-left:7px;flex:0 0 auto;stroke:var(--s-muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.d8-local-code-input{width:100%;min-width:0;height:36px;padding:0 5px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--s-ink)!important;box-shadow:none!important;font-size:13px!important;letter-spacing:.08em}.d8-local-code-input:focus{outline:none!important;box-shadow:none!important}.d8-local-submit{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:8px 12px;border:0;border-radius:8px;background:var(--s-primary);color:var(--s-btn-ink);font:800 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}.d8-local-submit svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.d8-local-help{margin:9px 0 0;color:var(--s-muted);font:11.5px/1.55 Inter,system-ui,sans-serif}.d8-local-error{margin-top:9px;padding:8px 9px;border:1px solid color-mix(in srgb,var(--s-negative) 35%,var(--s-border));border-radius:8px;background:color-mix(in srgb,var(--s-negative) 7%,var(--s-surface));color:var(--s-negative);font:750 12px/1.4 Inter,system-ui,sans-serif}.d8-local-catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 22px 20px}.d8-local-catalog-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid var(--s-border);border-radius:10px;background:color-mix(in srgb,var(--s-surface) 82%,var(--s-raised));color:var(--s-muted);font:750 12px/1.3 Inter,system-ui,sans-serif}.d8-local-catalog-item i{display:grid;width:25px;height:25px;flex:0 0 25px;place-items:center;border-radius:7px;background:var(--s-raised);color:var(--s-primary);font-style:normal;font-size:12px}.d8-local-catalog-item small{display:block;margin-top:2px;color:var(--s-muted);font:650 11px/1.25 Inter,system-ui,sans-serif}
+.d8-local-code-page{padding:18px 22px 24px}.d8-local-code-create{margin-bottom:16px;padding:15px;border:1px solid var(--s-border);border-radius:13px;background:var(--s-surface)}.d8-local-code-create h3{margin:0;color:var(--s-ink);font:700 16px/1.25 Georgia,"Times New Roman",serif}.d8-local-code-create>p{margin:4px 0 12px;color:var(--s-muted);font:12.5px/1.5 Inter,system-ui,sans-serif}.d8-local-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}.d8-local-field{min-width:0}.d8-local-field input,.d8-local-field select{width:100%;min-height:36px;padding:8px 10px;border:1px solid var(--s-border);border-radius:9px;background:var(--s-surface);color:var(--s-ink);font:13px Inter,system-ui,sans-serif}.d8-local-field small{display:block;margin-top:5px;color:var(--s-muted);font-size:11px}.d8-local-create-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}.d8-local-scope-preview{color:var(--s-muted);font:12px/1.5 Inter,system-ui,sans-serif}.d8-local-code-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--s-positive) 35%,var(--s-border));border-radius:11px;background:color-mix(in srgb,var(--s-positive) 7%,var(--s-surface))}.d8-local-code-result strong{display:block;color:var(--s-ink);font:750 13px Inter,system-ui,sans-serif}.d8-local-code-result small{display:block;margin-top:3px;color:var(--s-muted);font:12px/1.45 Inter,system-ui,sans-serif}.d8-local-code-result code{padding:7px 10px;border:1px dashed color-mix(in srgb,var(--s-positive) 45%,var(--s-border));border-radius:7px;background:var(--s-surface);color:var(--s-primary);font:800 13px/1.2 ui-monospace,monospace;letter-spacing:.08em;user-select:all}.d8-local-code-list{padding:14px;border:1px solid var(--s-border);border-radius:13px;background:var(--s-surface)}.d8-local-list-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:8px}.d8-local-list-head h3{margin:0;color:var(--s-ink);font:700 16px/1.2 Georgia,"Times New Roman",serif}.d8-local-table{width:100%;border-collapse:collapse}.d8-local-table th{padding:8px;border-bottom:2px solid color-mix(in srgb,var(--s-primary) 52%,var(--s-border));color:var(--s-muted);text-align:left;font:750 11px/1.2 JetBrains Mono,monospace;letter-spacing:.1em;text-transform:uppercase}.d8-local-table td{padding:9px 8px;border-bottom:1px solid var(--s-border);color:var(--s-ink);font:12.5px/1.4 Inter,system-ui,sans-serif;vertical-align:middle}.d8-local-table tr:last-child td{border-bottom:0}.d8-local-table td:first-child{font-weight:750}.d8-local-state{display:inline-flex;align-items:center;gap:5px;color:var(--s-positive);font-size:11.5px;font-weight:800}.d8-local-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.d8-local-state.off{color:var(--s-negative)}.d8-local-action{padding:5px 8px;border:1px solid var(--s-border);border-radius:7px;background:var(--s-surface);color:var(--s-primary);font:750 11.5px Inter,system-ui,sans-serif}.d8-local-action.danger{color:var(--s-negative)}.d8-local-empty{padding:16px!important;color:var(--s-muted)!important;text-align:center;font:12.5px/1.5 Inter,system-ui,sans-serif!important}.d8-local-session-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:9px 11px;border:1px solid var(--s-border);border-radius:10px;background:var(--s-raised);color:var(--s-muted);font:12px/1.4 Inter,system-ui,sans-serif}.d8-local-session-bar strong{color:var(--s-ink)}.d8-local-session-bar .d8p-btn{min-height:29px;padding:6px 9px;font-size:12px}.d8-local-profile-description{margin:0 0 12px;color:var(--s-muted);font:12.5px/1.5 Inter,system-ui,sans-serif}.d8-local-profile-description b{color:var(--s-ink)}
 @media(max-width:760px){.d8-local-gate{grid-template-columns:1fr;gap:11px;padding:13px}.d8-local-gate-copy{min-height:0;padding:17px}.d8-local-gate-copy h3{font-size:26px}.d8-local-gate-form{padding:15px}.d8-local-catalog{grid-template-columns:repeat(2,1fr);gap:6px;padding:0 13px 14px}.d8-local-code-page{padding:13px}.d8-local-form-grid{grid-template-columns:1fr 1fr}.d8-local-form-grid .d8-local-field:first-child{grid-column:1/-1}.d8-local-code-result{align-items:flex-start;flex-direction:column}.d8-local-table{min-width:650px}.d8-local-table-wrap{overflow-x:auto}.d8-local-list-head{align-items:flex-start;flex-direction:column}.d8-local-warning{margin-right:13px;margin-left:13px}}
 @media(max-width:430px){.d8-local-form-grid{grid-template-columns:1fr}.d8-local-form-grid .d8-local-field:first-child{grid-column:auto}.d8-local-session-bar{align-items:flex-start;flex-direction:column}}
 </style>
@@ -1627,6 +1627,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     if (typeof window.d8AskWeekCorrection === "function") {
       const reason = window.d8AskWeekCorrection(prev?.date || targetDate, editId ? "la modification" : "l’ajout");
       if (reason === null) return;
+      if (prev && targetDate !== prev.date && window.d8AskWeekCorrection(targetDate, "le déplacement") === null) return;
       window.__d8EntryCorrection = reason ? {reason, before: prev ? {...prev} : null} : null;
     }
     const e = {
@@ -1684,6 +1685,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
   $("#cur").onclick = () => { week = monday(iso(new Date())); chosen = true; render(); };
 
   function setRate(k, el) {
+    if (readOnly) { toast("Lecture seule : active le mode admin pour modifier", "warn"); return; }
     const v = parseFloat(el.value);
     if (!(v >= 0 && v <= 100)) return;
     rates[k] = v;
@@ -1704,7 +1706,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
       btn.classList.toggle("text-slate-600", !active);
       btn.classList.toggle("dark:text-slate-300", !active);
     });
-    render();
+    renderMovements();
   }
 
   $$(".mf-btn").forEach(btn => {
@@ -1713,7 +1715,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 
   $("#searchMov").oninput = e => {
     movSearch = e.target.value.trim().toLowerCase();
-    render();
+    renderMovements();
   };
 
   document.addEventListener("click", ev => {
@@ -1835,10 +1837,15 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
       </thead>
       <tbody class="divide-y divide-slate-200/70 dark:divide-white/[0.06] font-mono tabular-nums">`;
 
-    let ti = 0;
+    let tb = 0, tc = 0, tn = 0, timp = 0, ti = 0, tfin = 0;
     keys.slice().reverse().forEach(k => {
       const x = calc(map[k]);
+      tb += x.brut;
+      tc += x.cost + x.out + x.comm;
+      tn += x.net;
+      timp += x.imp;
       ti += x.inv;
+      tfin += x.final;
       h += `
         <tr data-w="${k}" class="cursor-pointer transition ${k === week ? "bg-amber-500/10" : "hover:bg-slate-50 dark:hover:bg-white/[0.03]"}">
           <td class="py-3 px-3.5 font-sans font-bold whitespace-nowrap ${k === week ? "text-amber-500" : "text-slate-800 dark:text-slate-200"}">${fr(k)} → ${fr(addDays(k, 6))}</td>
@@ -1851,17 +1858,16 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
         </tr>`;
     });
 
-    const t = calc(entries.filter(e => e.date));
     h += `</tbody>
       <tfoot>
         <tr class="bg-slate-100 dark:bg-obsidian-950 font-mono font-bold tabular-nums border-t-2 border-slate-300 dark:border-white/15">
           <td class="py-3 px-3.5 font-sans text-slate-900 dark:text-white">CUMUL TOTAL</td>
-          <td class="py-3 px-2.5 text-right text-emerald-500 whitespace-nowrap">${fmt(t.brut)}</td>
-          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(t.cost + t.out + t.comm)}</td>
-          <td class="py-3 px-2.5 text-right text-teal-400 whitespace-nowrap">${fmt(t.net)}</td>
-          <td class="py-3 px-2.5 text-right text-rose-400 whitespace-nowrap">${fmt(t.imp)}</td>
+          <td class="py-3 px-2.5 text-right text-emerald-500 whitespace-nowrap">${fmt(tb)}</td>
+          <td class="py-3 px-2.5 text-right text-orange-400 whitespace-nowrap">${fmt(tc)}</td>
+          <td class="py-3 px-2.5 text-right text-teal-400 whitespace-nowrap">${fmt(tn)}</td>
+          <td class="py-3 px-2.5 text-right text-rose-400 whitespace-nowrap">${fmt(timp)}</td>
           <td class="py-3 px-2.5 text-right text-cyan-400 whitespace-nowrap">${fmt(ti)}</td>
-          <td class="py-3 px-3.5 text-right font-extrabold whitespace-nowrap ${(t.profit - ti) >= 0 ? "text-emerald-500" : "text-rose-500"}">${fmt(t.profit - ti)}</td>
+          <td class="py-3 px-3.5 text-right font-extrabold whitespace-nowrap ${tfin >= 0 ? "text-emerald-500" : "text-rose-500"}">${fmt(tfin)}</td>
         </tr>
       </tfoot>`;
     $("#hist").innerHTML = h;
@@ -1908,6 +1914,37 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
       document.querySelectorAll('[data-curve]').forEach(button=>{const i=+button.dataset.curve;button.setAttribute('aria-pressed',String(vis[i]));button.onclick=()=>{vis[i]=!vis[i];button.setAttribute('aria-pressed',String(vis[i]));chart.setDatasetVisibility(i,vis[i]);chart.update();};});
     }
 
+    renderMovements();
+
+    // Alertes mouvements sans date
+    const nd = entries.filter(e => !e.date).length;
+    $("#undated").textContent = nd ? `⚠ ${nd} mouvement(s) sans date : choisissez une date dans la colonne de gauche pour les rattacher à une semaine.` : "";
+    $("#undatedCountPill").textContent = nd;
+    const navBadge = $("#undatedBadgeNav");
+    if (navBadge) {
+      navBadge.textContent = nd;
+      navBadge.classList.toggle("hidden", nd === 0);
+    }
+    const dashAlert = $("#dashUndatedAlert");
+    if (dashAlert) {
+      dashAlert.classList.toggle("hidden", nd === 0);
+      $("#dashUndatedText").textContent = `${nd} opération(s) en attente de date`;
+    }
+    // Synchronisation du taux FISC
+    const ri = $("#ri");
+    if (document.activeElement !== ri) ri.value = rates.imp;
+
+    renderAg();
+    renderSalaries();
+    renderIv();
+    renderTenue();
+    renderSynthese();
+    renderBanque();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderMovements() {
+    if (!$("#lst")) return;
     // Liste mouvements filtrée
     let l = entries.filter(e => {
       // Les écritures bancaires pures (tenue de compte, virements, règlements FISC) restent dans le grand livre bancaire, pas dans les dépenses opérationnelles.
@@ -1970,31 +2007,6 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     });
     s += `</tbody>`;
     $("#lst").innerHTML = s;
-
-    // Alertes mouvements sans date
-    const nd = entries.filter(e => !e.date).length;
-    $("#undated").textContent = nd ? `⚠ ${nd} mouvement(s) sans date : choisissez une date dans la colonne de gauche pour les rattacher à une semaine.` : "";
-    $("#undatedCountPill").textContent = nd;
-    const navBadge = $("#undatedBadgeNav");
-    if (navBadge) {
-      navBadge.textContent = nd;
-      navBadge.classList.toggle("hidden", nd === 0);
-    }
-    const dashAlert = $("#dashUndatedAlert");
-    if (dashAlert) {
-      dashAlert.classList.toggle("hidden", nd === 0);
-      $("#dashUndatedText").textContent = `${nd} opération(s) en attente de date`;
-    }
-    // Synchronisation du taux FISC
-    const ri = $("#ri");
-    if (document.activeElement !== ri) ri.value = rates.imp;
-
-    renderAg();
-    renderSalaries();
-    renderIv();
-    renderTenue();
-    renderBanque();
-    if (window.lucide) lucide.createIcons();
   }
 
   // =========================================================================
@@ -2078,6 +2090,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     // Ventilation uniquement des catégories actives (sans lignes à 0 $ inutiles)
     const catTotals = {};
     wl.forEach(e => {
+      if (e.bank) return;
       const k = e.cat || "Autres";
       catTotals[k] = (catTotals[k] || 0) + (+e.amount || 0);
     });
@@ -2285,7 +2298,7 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
           <td class="py-2.5 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400">${fr(e.date)}</td>
           <td class="py-2.5 px-3 font-sans">
             <div class="font-bold text-slate-800 dark:text-slate-100">${esc(e.label || e.cat)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(e.cat)}${row.comm > 0 ? ` (dont −${fmt(row.comm)} comm.)` : ""}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2 flex-wrap"><span>${esc(e.cat)}${row.comm > 0 ? ` (dont −${fmt(row.comm)} comm.)` : ""}</span>${e.bank && e.id && !e.propertyId ? `<button type="button" data-x="${esc(e.id)}" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition">Suppr.</button>` : ""}</div>
           </td>
           <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${isPos ? "text-emerald-500" : "text-rose-500"}">
             ${isPos ? "+" : "−"}${fmt(Math.abs(row.delta))}
@@ -2629,16 +2642,21 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 
   if ($("#pay")) {
     $("#pay").onclick = () => {
-      let count = 0;
+      const toAdd = [];
       agents.forEach(a => {
         if (!(salOf(a, week) > 0)) return;
         if (entries.some(e => e.cat === "Salaires" && e.agent === a.id && e.date && monday(e.date) === week)) return;
-        const e = { date: week, type: "out", cat: "Salaires", label: "Salaire " + a.name, amount: salOf(a, week), agent: a.id, agentName: a.name };
-        save(() => db.collection("entries").add(e), () => entries.push({ ...e, id: "l" + (++seq) }));
-        count++;
+        toAdd.push({ date: week, type: "out", cat: "Salaires", label: "Salaire " + a.name, amount: salOf(a, week), agent: a.id, agentName: a.name });
       });
-      if (count > 0) toast(`${count} salaire(s) enregistré(s) pour cette semaine`, "success");
-      else toast("Tous les salaires fixes de cette semaine sont déjà enregistrés", "info");
+      if (!toAdd.length) {
+        toast("Tous les salaires fixes de cette semaine sont déjà enregistrés", "info");
+        return;
+      }
+      save(
+        async () => { for (const e of toAdd) await db.collection("entries").add(e); },
+        () => { toAdd.forEach(e => entries.push({ ...e, id: "l" + (++seq) })); }
+      );
+      toast(`${toAdd.length} salaire(s) enregistré(s) pour cette semaine`, "success");
     };
   }
 
@@ -3062,20 +3080,20 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
     }
   }
 
-  function applyData(d) {
+  function applyData(d, keepWeek = false) {
     entries = d.entries.filter(e => e && typeof e == "object").map((e, i) => ({ ...e, id: String(e.id || "i" + i) }));
     agents = Array.isArray(d.agents) ? d.agents : [];
     gradePct = normGrades(d.gradePct, gradePct);
     gradeSal = normGrades(d.gradeSal, gradeSal);
     investors = Array.isArray(d.investors) ? d.investors : [];
-    if (d.rates) rates = { tva: 0, imp: num(d.rates.imp, 20), fee: num(d.rates.fee, 0), carry: 0 };
+    if (d.rates) rates = { tva: 0, imp: num(d.rates.imp, 20), fee: num(d.rates.fee, 0), carry: d.rates.carry ? 1 : 0 };
     if (d.bankInitial != null) bankInitial = num(d.bankInitial, 0);
     if (d.bankTva != null && !(rates.tva > 0)) rates.tva = num(d.bankTva, 10); // migration de l'ancien réglage
     
     const nd = entries.filter(e => !e.date).length;
     if (nd) toast(nd + " opération(s) sans date : exclues de tous les calculs tant qu'elles n'ont pas de date.", "warn");
     const ds = entries.map(e => e.date).filter(Boolean).sort();
-    if (ds.length) week = monday(ds[ds.length - 1]);
+    if (!keepWeek && ds.length) week = monday(ds[ds.length - 1]);
     toggleAg();
     render();
   }
@@ -3448,10 +3466,11 @@ const API_URL='https://odygabhzxxdcfepbqlin.supabase.co';
 const PUBLIC_KEY='sb_publishable_wt2z6LLh-YKTx5rBKBWfsg_1P_efi5_';
 const client=window.supabase.createClient(API_URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const C={client,agency:null,role:null,user:null,properties:[],records:new Map(),weekLocks:[],settings:{},branding:{},pending:0,ready:false,generation:0,pendingProperty:null,memberships:[]};
-let currentAuthMode='login',refreshTimer=null,realtime=null,refreshing=false,chain=Promise.resolve(),signedImageTimer=null,lastLoadAt=0,refreshOnFocusTimer=null,publicViewLoading=false;
+let currentAuthMode='login',refreshTimer=null,realtime=null,refreshing=false,chain=Promise.resolve(),signedImageTimer=null,lastLoadAt=0,refreshOnFocusTimer=null,publicViewLoading=false,lastPortalSyncSig='';
 const UUID=()=>crypto.randomUUID();
 const failure=e=>e?.message||String(e||'Erreur inconnue');
 const assert=result=>{if(result.error)throw result.error;return result.data;};
+const originalToast=toast;
 function notify(text,type='info'){originalToast(text,type);}
 function admin(){if(!C.ready||C.role!=='admin')throw Error('Compte administrateur requis.');}
 function writer(){if(!C.ready||C.role!=='admin')throw Error('Accès réservé à l’administrateur.');if(!navigator.onLine)throw Error('Connexion Internet requise. Aucune modification locale n’est enregistrée.');}
@@ -3489,7 +3508,7 @@ function syncReadOnlyControls(){
     }
   });
 }
-function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');const publicActions=document.querySelector('.d8-actions');if(publicActions)publicActions.style.display=C.role==='public'?'none':'';window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
+function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');const publicActions=document.querySelector('.d8-actions');if(publicActions)publicActions.style.display=C.role==='public'?'none':'';const dashAddBtn=document.querySelector('.d8-dashboard-recent>button:last-child');if(dashAddBtn)dashAddBtn.hidden=readOnly;const dashAllLink=document.querySelector('.d8-dashboard-recent>div button');if(dashAllLink)dashAllLink.hidden=C.role==='public'&&d8IsAppTabHidden('ops');window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
 async function allRecords(){const output=[];for(let offset=0;offset<100000;offset+=500){const data=assert(await client.from('records').select('*').eq('agency_id',C.agency).is('deleted_at',null).order('created_at').order('id').range(offset,offset+499));output.push(...data);if(data.length<500)return output;}throw Error('Volume supérieur à 100 000 enregistrements : une pagination serveur dédiée est nécessaire.');}
 async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}if(membership.role!=='admin')throw Error('Accès réservé à l’administrateur de l’agence.');const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={},locks=[];[rows,settings,locks]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data),client.from('week_locks').select('*').eq('agency_id',aid).then(r=>assert(r))]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));
 if(generation!==C.generation||aid!==C.agency)return;
@@ -3505,7 +3524,7 @@ C.role=membership.role;C.branding=brand.data||{};if(C.branding.publicTheme){if(t
 let migrateLocalTabPrefs=false;
 if(!Array.isArray(settings.hiddenAppTabs)&&!C.hiddenTabsMigrationAttempted){try{const localTabs=localStorage.getItem(D8_APP_HIDDEN_TABS_KEY);if(localTabs!==null){const parsed=JSON.parse(localTabs);if(Array.isArray(parsed)){settings={...settings,hiddenAppTabs:Array.from(d8NormalizeHiddenAppTabs(parsed))};migrateLocalTabPrefs=true;}}}catch(e){}}
 C.settings=settings;C.weekLocks=locks||[];d8SyncWeekLockSnapshots();
-if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:0,carry:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();await applyBranding();
+if(!emptyRead){C.records=new Map(rows.map(r=>[r.id,r]));C.properties=props;entries=rows.filter(r=>r.kind==='entry').map(r=>({...r.payload,id:r.id}));agents=rows.filter(r=>r.kind==='agent').map(r=>({...r.payload,id:r.id}));investors=rows.filter(r=>r.kind==='investor').map(r=>({...r.payload,id:r.id}));}rates={tva:0,imp:num(settings.imp,20),fee:0,carry:settings.carry?1:0};bankInitial=num(settings.bankInitial,0);gradePct=normGrades(settings.gradePct||{}, {1:5,2:10,3:15,4:20});gradeSal=normGrades(settings.gradeSal||{},{1:10000,2:30000,3:40000,4:50000});if(!settings.gradePct)agents.forEach(a=>{if(a.pct!=null)gradePct[a.grade]=num(a.pct,gradePct[a.grade]);if(a.salary!=null)gradeSal[a.grade]=num(a.salary,gradeSal[a.grade]);});C.ready=true;toggleAg();render();drawProperties();syncRole();await applyBranding();if(C.role==='admin'&&C.pending===0)setTimeout(d8ApplyScheduledAgentTerms,0);if(!emptyRead&&C.role==='admin')void syncPortalSnapshot().catch(()=>{});
 if(migrateLocalTabPrefs){C.hiddenTabsMigrationAttempted=true;try{await writeSettings(C.settings,C.branding);notify('Tes anciens réglages locaux des onglets ont été partagés avec tous les visiteurs.','success');}catch(migrationError){notify('Les anciens réglages des onglets n’ont pas pu être partagés. Enregistre-les depuis Mon compte & paramètres.','warn');}}
 status('En ligne · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);lastLoadAt=Date.now();
 }catch(error){status('Erreur de synchronisation');if(!C.ready)locked(true);gateMessage(failure(error),true);notify('Connexion à la base : '+failure(error),'error');throw error;}finally{refreshing=false;}}
@@ -3525,9 +3544,9 @@ db={collection(name){const kind=kinds[name];if(!kind)throw Error('Collection non
 save=function(fn){if(readOnly){notify('Lecture seule : modification refusée.','warn');return Promise.resolve(false);}return C.run(fn).then(()=>true).catch(()=>false);};
 persist=function(){};initLocal=function(){throw Error('Stockage local désactivé dans cette version connectée.');};adminToggle=()=>showManage();setupAdmin=function(){};importFile=file=>void importBackup(file);
 const originalShowTab=showTab;showTab=function(t,...rest){const aliases={saisie:'ops',agents:'equipe',salaires:'equipe',tenue:'compta',hist:'compta',invest:'banque',bk:'banque'};return originalShowTab(aliases[t]||t,...rest);};
-const originalRender=render;render=function(){originalRender();if(C.ready){syncRole();d8ShowWeekLockBanner();}};
+const originalRender=render;render=function(){originalRender();if(C.ready){syncRole();d8ShowWeekLockBanner();if(C.role==='public')applyPublicDashboardPresentation();}};
 // Prevent false optimistic success messages emitted by legacy handlers before save resolves.
-const originalToast=toast;toast=function(message,type='info'){if(C.pending>0&&type==='success')return;originalToast(message,type);};
+toast=function(message,type='info'){if(C.pending>0&&type==='success')return;originalToast(message,type);};
 const form=document.getElementById('f');form.addEventListener('submit',e=>{if(readOnly||!C.ready){e.preventDefault();e.stopImmediatePropagation();return;}C.submittingProperty=C.pendingProperty?{...C.pendingProperty}:null;const f=new FormData(form),amount=+document.getElementById('am').value,day=document.getElementById('dt').value,label=document.getElementById('lb').value.trim();if(entries.some(en=>en.id!==editId&&en.date===day&&en.label===label&&+en.amount===amount)&&!confirm('Une opération semblable existe déjà. Continuer ?')){C.submittingProperty=null;e.preventDefault();e.stopImmediatePropagation();}},true);
 const originalReset=resetForm;resetForm=function(){originalReset();C.pendingProperty=null;pendingPropertyNotice();};
 // Financial exports are restricted to the administrator account.
@@ -3683,23 +3702,45 @@ function showAdminLogin(message='',error=false){
 function applyPublicDashboardPresentation(){
   if(C.role!=='public')return;
   const actions=document.querySelector('.d8-actions');if(actions)actions.style.display='none';
-  const heading=document.querySelector('.d8-dashboard-recent h2');if(heading)heading.textContent='Résumé des semaines publiées';
-  const desc=document.querySelector('.d8-dashboard-recent h2 + p');if(desc)desc.textContent='Montants agrégés · aucun détail d’opération';
-  const weeks=new Map();let income=0,cost=0,out=0;
-  entries.forEach(e=>{if(e.type==='out')out+=+e.amount||0;else{income+=+e.amount||0;cost+=+e.cost||0;}if(e.date){const key=monday(e.date),item=weeks.get(key)||{income:0,cost:0,out:0};if(e.type==='out')item.out+=+e.amount||0;else{item.income+=+e.amount||0;item.cost+=+e.cost||0;}weeks.set(key,item);}});
-  const result=income-cost-out, rows=[...weeks.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
-  const recent=document.getElementById('dashRecentList');
-  if(recent)recent.innerHTML=rows.length?rows.map(([wk,x])=>'<div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950/80 border border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2.5"><div class="min-w-0"><p class="text-xs font-bold text-slate-800 dark:text-slate-200">Semaine du '+esc(fr(wk))+'</p><p class="text-[11px] text-slate-500 dark:text-slate-400">Entrées '+fmt(x.income)+' · coûts et dépenses '+fmt(x.cost+x.out)+'</p></div><span class="font-mono font-bold text-xs tabular-nums shrink-0">'+fmt(x.income-x.cost-x.out)+'</span></div>').join(''):'<div class="py-8 text-center text-xs text-slate-400">Aucun résumé financier publié pour le moment.</div>';
-  const cards=[...document.querySelectorAll('#kpisPrimary>div')];
-  const values=[[income,'Entrées agrégées','Total des encaissements publiés'],[cost+out,'Coûts et dépenses','Achats et charges regroupés · aucun détail publié'],[result,'Résultat public','Résultat hebdomadaire agrégé après FISC']];
-  cards.forEach((card,i)=>{if(!values[i])return;const ps=card.querySelectorAll('p');if(ps[0])ps[0].textContent=values[i][1];if(ps[1])ps[1].textContent=fmt(values[i][0]);if(ps[2])ps[2].textContent=values[i][2];});
-  const secondary=document.getElementById('kpisSecondary');
-  if(secondary){const items=[['Semaines publiées',String(weeks.size)],['Entrées agrégées',fmt(income)],['Coûts et dépenses',fmt(cost+out)],['Résultat agrégé',fmt(result)]];secondary.className='grid grid-cols-2 lg:grid-cols-4 gap-3';secondary.innerHTML=items.map(([label,value])=>'<div class="glass-card rounded-xl p-3.5"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">'+label+'</p><p class="font-mono font-bold text-sm sm:text-base tabular-nums mt-1">'+value+'</p></div>').join('');}
   const controls=document.querySelector('.d8-dashboard-recent>button:last-child');if(controls)controls.hidden=true;
-  const link=document.querySelector('.d8-dashboard-recent>div button');if(link)link.hidden=true;
-  const live=document.querySelector('.curve-live');if(live)live.textContent='●  RÉSUMÉ AGRÉGÉ';
-  const caption=document.getElementById('curveCaption');if(caption)caption.textContent='Tendance financière agrégée publiée';
-  const kpi=document.querySelector('#kpisPrimary');if(kpi)kpi.setAttribute('aria-label','Indicateurs financiers agrégés publiés');
+  const link=document.querySelector('.d8-dashboard-recent>div button');if(link)link.hidden=d8IsAppTabHidden('ops');
+}
+async function syncPortalSnapshot(){
+  if(!C.ready||C.role!=='admin'||!C.agency||!navigator.onLine)return;
+  const docs=buildAdminDocuments();
+  const hidden=d8ReadHiddenAppTabs();
+  const visibleTabs=D8_APP_TAB_ITEMS.map(x=>x.id).filter(id=>!hidden.has(id));
+  const trajectory=(docs.fisc?.weeks||[]).filter(w=>w.hasActivity).map(w=>({
+    week:w.week,
+    income:w.brut,
+    expenses:(w.out||0)+(w.comm||0),
+    profit:w.profit
+  }));
+  const agencyData={
+    entries,
+    agents,
+    investors,
+    properties:C.properties,
+    gradePct,
+    gradeSal,
+    rates,
+    bankInitial
+  };
+  const ledgerData={
+    ...docs.ledger,
+    agencyData,
+    publicHome:{public:{week:monday(iso(new Date())),visibleTabs,trajectory}}
+  };
+  const sig=JSON.stringify({agencyName:docs.agencyName,ledgerData,payroll:docs.payroll,fisc:docs.fisc});
+  if(sig===lastPortalSyncSig)return;
+  const res=await client.rpc('d8_sync_portal_snapshot',{
+    p_agency:C.agency,
+    p_agency_name:docs.agencyName,
+    p_ledger_data:ledgerData,
+    p_payroll_data:docs.payroll,
+    p_fisc_data:docs.fisc
+  });
+  if(!res.error&&res.data?.ok)lastPortalSyncSig=sig;
 }
 async function showPublicView(){
   if(publicViewLoading)return;
@@ -3728,11 +3769,12 @@ async function showPublicView(){
     const agencyProperties=Array.isArray(agency.properties)?agency.properties:[];
     C.settings={...(agency.rates||{}),gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},bankInitial:+agency.bankInitial||0,hiddenAppTabs:Array.isArray(snapshot.hiddenTabs)?snapshot.hiddenTabs:undefined};
     // Only a whitelisted marketing bundle is returned by the public RPC. It never contains imagePath or private agency settings.
-    C.branding=snapshot.publicBranding&&typeof snapshot.publicBranding==='object'?snapshot.publicBranding:{};C.properties=agencyProperties;C.records=new Map();
+    C.branding=snapshot.publicBranding&&typeof snapshot.publicBranding==='object'?snapshot.publicBranding:{};C.properties=agencyProperties;C.weekLocks=Array.isArray(snapshot.weekLocks)?snapshot.weekLocks:[];d8SyncWeekLockSnapshots();C.records=new Map();
     for(const [kind,rows]of [['entry',agency.entries],['agent',agencyAgents],['investor',agencyInvestors],['property',agencyProperties]]){
       for(const item of rows||[])C.records.set(String(item.id),{id:String(item.id),kind,payload:{...item}});
     }
-    applyData({entries:agency.entries,agents:agencyAgents,investors:agencyInvestors,gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},rates:agency.rates||{},bankInitial:agency.bankInitial||0});
+    week=monday(iso(new Date()));
+    applyData({entries:agency.entries,agents:agencyAgents,investors:agencyInvestors,gradePct:agency.gradePct||{},gradeSal:agency.gradeSal||{},rates:agency.rates||{},bankInitial:agency.bankInitial||0},true);
     C.ready=true;C.role='public';C.user=null;C.agency=null;readOnly=true;setRO(true);syncReadOnlyControls();render();drawProperties();
     try{await applyBranding();const publicImage=C.branding.imagePublicData;if(typeof publicImage==='string'&&/^data:image\/(?:webp|png|jpeg);base64,/i.test(publicImage)&&publicImage.length<700000)document.querySelector('.d8-photo img').src=publicImage;}catch(e){}
 
@@ -4499,6 +4541,7 @@ function d8AskWeekCorrection(value, action) {
   notify('Cette semaine est fermée. L’Admin doit d’abord la rouvrir dans Opérations.','warn');
   return null;
 }
+window.d8AskWeekCorrection=d8AskWeekCorrection;
 let d8CloseWizard=null;
 function d8OpenCloseAllPastWeeks(){
   if(C.role!=='admin')return;
@@ -4771,10 +4814,11 @@ async function saveBrandingAndSync(nextBranding, message = 'Enregistré en ligne
 function renderDocsDialog() {
   if (!C.ready) return;
   if (C.role === 'admin' && docsState.adminView === 'codes') return d8RenderLocalCodeManager();
-  if (C.role === 'admin') return d8RenderLocalUserDocs({role:'admin',name:'Administrateur',subjectId:''});
-  const localSession=d8ReadLocalDocSession();
-  if (localSession && localSession.role!=='admin') return d8RenderLocalUserDocs(localSession);
-  return d8RenderLocalCodeGate();
+  if (C.role !== 'admin') {
+    const localSession=d8ReadLocalDocSession();
+    if (localSession && localSession.role!=='admin') return d8RenderLocalUserDocs(localSession);
+    return d8RenderLocalCodeGate();
+  }
   const docsTarget=docsDialog;
   if(!docsTarget)return;
   const snap = buildAdminDocuments();
@@ -5087,6 +5131,7 @@ updateRecord=async function(kind,id,patch){
     C.branding={...(C.branding||{}),scheduledAgentTerms:scheduled};await writeSettings(C.settings,C.branding);
     const safe={...patch};delete safe.grade;delete safe.pct;delete safe.salary;
     if(Object.keys(safe).length)await d8BaseUpdateRecord(kind,id,safe);
+    notify('Nouveau grade planifié pour la semaine du '+fr(effectiveWeek)+'.','info');
     return;
   }
   return d8BaseUpdateRecord(kind,id,patch);
