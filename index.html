@@ -423,8 +423,18 @@ body.d8-public-blocks.d8-hide-chart [data-tab="dash"] .d8-dashboard-chart,
 body.d8-public-blocks.d8-hide-recent [data-tab="dash"] .d8-dashboard-recent {display:none!important}
 #d8HomeBlockControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0}
 </style>
+
+<style id="d8-demarrage-sans-clignotement">
+body.d8-prefs-pending #desktopNav,body.d8-prefs-pending #mobileNav [data-t]{visibility:hidden!important}
+body.d8-home-pending [data-tab="dash"] .d8-estate,
+body.d8-home-pending #kpisPrimary>div:nth-child(1),body.d8-home-pending #kpisPrimary>div:nth-child(2),body.d8-home-pending #kpisPrimary>div:nth-child(3),
+body.d8-home-pending #kpisSecondary>div:nth-child(1),body.d8-home-pending #kpisSecondary>div:nth-child(2),body.d8-home-pending #kpisSecondary>div:nth-child(3),body.d8-home-pending #kpisSecondary>div:nth-child(4),
+body.d8-home-pending [data-tab="dash"] .d8-dashboard-chart,body.d8-home-pending [data-tab="dash"] .d8-dashboard-recent{visibility:hidden!important}
+#d8PreferencesNotice{display:none;padding:12px 15px;border:1px solid var(--ui-border,#d4ddd1);border-radius:10px;background:var(--ui-surface,#fff);color:var(--ui-ink,#344a39);font:12px/1.5 system-ui,sans-serif}
+body.d8-home-pending:not(.cloud-admin) #d8PreferencesNotice{display:block}
+</style>
 </head>
-<body class="cloud-locked ro min-h-screen flex flex-col lg:flex-row selection:bg-amber-500/30 selection:text-amber-200">
+<body class="d8-prefs-pending d8-home-pending cloud-locked ro min-h-screen flex flex-col lg:flex-row selection:bg-amber-500/30 selection:text-amber-200">
 
   <!-- Conteneur des Notifications Toast -->
   <div id="toastContainer" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-2 lg:px-0"></div>
@@ -532,6 +542,7 @@ body.d8-public-blocks.d8-hide-recent [data-tab="dash"] .d8-dashboard-recent {dis
 
     <!-- ZONE DE CONTENU DYNAMIQUE -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col gap-6">
+      <div id="d8PreferencesNotice" role="status" aria-live="polite">Chargement de l’affichage public…</div>
       <div id="pageHead" class="order-first pt-2"></div>
 
       <!-- ============================================================== -->
@@ -3521,7 +3532,7 @@ document.getElementById('cloudAuthForm').onsubmit=async e=>{e.preventDefault();c
  if(dock&&originalForm){
   const panel=document.createElement('div');panel.id='d8InlineAuth';panel.className='d8-inline-auth';panel.setAttribute('inert','');
   panel.innerHTML=`<div class="d8-inline-auth-inner"><div class="d8-inline-auth-body"><h2 id="d8InlineTitle">Connexion</h2><p id="d8InlineIntro">Votre compte administrateur.</p><form id="d8InlineForm"><label>Adresse email<input type="email" name="email" autocomplete="email" required placeholder="vous@agence.fr"></label><label id="d8InlinePassword">Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><button type="submit" id="d8InlineSubmit">Se connecter</button></form><button type="button" id="d8InlineReset">Mot de passe oublié ?</button><p id="d8InlineMessage" role="status" aria-live="polite"></p></div></div>`;
-  dock.insertBefore(panel,account);
+  if(account.parentElement===dock)dock.insertBefore(panel,account);else dock.appendChild(panel);
   const inlineForm=panel.querySelector('#d8InlineForm'),passLabel=panel.querySelector('#d8InlinePassword'),pass=inlineForm.elements.password,email=inlineForm.elements.email,button=panel.querySelector('#d8InlineSubmit'),reset=panel.querySelector('#d8InlineReset'),message=panel.querySelector('#d8InlineMessage');let mode='login',busy=false;
   function openState(open){panel.classList.toggle('open',open);panel.toggleAttribute('inert',!open);account.setAttribute('aria-expanded',String(open));if(!open){pass.value='';message.textContent=''}}
   function setMode(next){mode=next;const isReset=mode==='reset';passLabel.hidden=isReset;pass.required=!isReset;panel.querySelector('#d8InlineTitle').textContent=isReset?'Mot de passe oublié':'Connexion';panel.querySelector('#d8InlineIntro').textContent=isReset?'Indiquez votre adresse email.':'Votre compte administrateur.';button.textContent=isReset?'Envoyer le lien':'Se connecter';reset.textContent=isReset?'← Retour à la connexion':'Mot de passe oublié ?';message.textContent='';}
@@ -3697,6 +3708,7 @@ function d8ApplyAppTabVisibility(){
     if(id==='docs'){button.hidden=!C.ready;return;}
     button.hidden=!C.ready||button.dataset.adminAccess==='1'||!D8_APP_TAB_IDS.has(id)||hidden.has(id);
   });
+  if(isAdmin){document.body.classList.remove('d8-prefs-pending','d8-home-pending');}
 }
 function d8RepairActiveTab(){
   if(C.role==='admin')return;
@@ -3746,6 +3758,8 @@ const D8_HOME_BLOCKS=[
 const D8_HOME_IDS=new Set(D8_HOME_BLOCKS.map(item=>item[0]));
 let d8PublicHomeHidden=[];
 let d8PublicBlocksRequest=0;
+function d8ReadWithTimeout(task,ms=8000){let timer;return Promise.race([Promise.resolve(task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Délai de chargement dépassé')),ms)})]).finally(()=>clearTimeout(timer));}
+function d8PreferencesNotice(text){const el=document.getElementById('d8PreferencesNotice');if(el)el.textContent=text;}
 function d8NormalizeHomeBlocks(value){return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&D8_HOME_IDS.has(x)))]:[];}
 function d8ApplyHomeBlocks(){
   const isPublic=C.role==='public'&&C.ready;
@@ -3757,11 +3771,12 @@ async function d8RefreshPublicHomeBlocks(){
   if(C.role!=='public'||!C.ready||document.hidden)return;
   const request=++d8PublicBlocksRequest;
   try{
-    const result=await client.rpc('d8_public_home_blocks');
-    if(result.error||C.role!=='public'||!C.ready||request!==d8PublicBlocksRequest)return;
-    if(!result.data||!Array.isArray(result.data.hidden))return;
+    const result=await d8ReadWithTimeout(client.rpc('d8_public_home_blocks'));
+    if(C.role!=='public'||!C.ready||request!==d8PublicBlocksRequest)return;
+    if(result.error||!result.data||!Array.isArray(result.data.hidden))throw Error('Réglages des blocs indisponibles.');
     d8PublicHomeHidden=d8NormalizeHomeBlocks(result.data.hidden);d8ApplyHomeBlocks();
-  }catch(error){console.warn('Visibilité des blocs publics indisponible.',error);}
+    document.body.classList.remove('d8-home-pending');
+  }catch(error){if(C.role==='public'&&request===d8PublicBlocksRequest&&document.body.classList.contains('d8-home-pending'))d8PreferencesNotice('Affichage public indisponible. Vérifiez la connexion puis rechargez la page.');console.warn('Visibilité des blocs publics indisponible.',error);}
 }
 function d8RenderHomeBlockControls(message){
   const host=document.getElementById('d8HomeBlockControls');if(!host)return;
@@ -3876,11 +3891,12 @@ async function showPublicView(){
     gate.hidden=true;
     document.body.classList.remove('cloud-locked');
     if(C.user||C.role==='admin')return;
+    document.body.classList.add('d8-prefs-pending','d8-home-pending');d8PublicBlocksRequest++;d8PublicHomeHidden=[];d8PreferencesNotice('Chargement de l’affichage public…');
     C.user=null;C.agency=null;C.role='public';C.ready=true;C.branding={};C.settings={};C.properties=[];C.records=new Map();
     entries=[];agents=[];investors=[];readOnly=true;setRO(true);syncRole();render();drawProperties();d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());
     status('Chargement des données publiques…');
 
-    const result=await client.rpc('public_agency_snapshot');
+    const result=await d8ReadWithTimeout(client.rpc('public_agency_snapshot'));
     if(result?.error)throw new Error(result.error.message||'Lecture publique impossible.');
     if(C.user||C.role==='admin')return;
     const snapshot=result?.data;
@@ -3908,14 +3924,13 @@ async function showPublicView(){
     document.querySelectorAll('#desktopNav [data-t],#mobileNav [data-t]').forEach(button=>{
       button.hidden=!allowed.has(button.dataset.t)||button.dataset.adminAccess==='1';
     });
-    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());applyPublicDashboardPresentation();void d8RefreshPublicHomeBlocks();
+    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());applyPublicDashboardPresentation();document.body.classList.remove('d8-prefs-pending');void d8RefreshPublicHomeBlocks();
     status('Lecture publique · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);
   }catch(error){
     if(C.user||C.role==='admin')return;
-    C.user=null;C.agency=null;C.role='public';C.ready=true;readOnly=true;setRO(true);syncReadOnlyControls();render();drawProperties();d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());
-    const publicTabs=new Set(['dash','ops','equipe','compta','synthese','banque','properties','docs']);
-    document.querySelectorAll('#desktopNav [data-t],#mobileNav [data-t]').forEach(button=>{button.hidden=!publicTabs.has(button.dataset.t);});
-    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());
+    C.user=null;C.agency=null;C.role='public';C.ready=true;C.settings={...C.settings,hiddenAppTabs:Array.from(D8_APP_TAB_IDS).filter(id=>id!=='dash'&&id!=='docs')};readOnly=true;setRO(true);syncReadOnlyControls();render();drawProperties();d8ApplyAppTabVisibility();showTab('dash');
+    d8PreferencesNotice('Affichage public indisponible. Vérifiez la connexion puis rechargez la page.');
+    document.body.classList.remove('d8-prefs-pending');
     status('Données publiques indisponibles');
     notify('Impossible de charger les données publiques : '+failure(error),'warn');
   }finally{publicViewLoading=false;}
@@ -6506,7 +6521,7 @@ setInterval(function(){
 
 /* ---------- FAB ---------- */
 var dockStudioBtn=document.createElement('button');dockStudioBtn.id='d8AdminStudioShortcut';dockStudioBtn.type='button';dockStudioBtn.className='d8-admin-theme-shortcut';dockStudioBtn.textContent='🎨 Ouvrir le Studio Thèmes';dockStudioBtn.hidden=true;dockStudioBtn.addEventListener('click',openStudio);
-var accountDock=document.getElementById('cloudAccountDock');if(accountDock)accountDock.insertBefore(dockStudioBtn,document.getElementById('cloudAccount'));
+var accountDock=document.getElementById('cloudAccountDock'),studioAccount=document.getElementById('cloudAccount');if(accountDock){if(studioAccount&&studioAccount.parentElement===accountDock)accountDock.insertBefore(dockStudioBtn,studioAccount);else accountDock.appendChild(dockStudioBtn);}
 var mobileStudioBtn=document.createElement('button');mobileStudioBtn.id='d8AdminStudioMobileBtn';mobileStudioBtn.type='button';mobileStudioBtn.className='mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0 d8-admin-theme-shortcut';mobileStudioBtn.innerHTML='<span aria-hidden="true">🎨</span><span>Studio</span>';mobileStudioBtn.hidden=true;mobileStudioBtn.addEventListener('click',openStudio);document.getElementById('mobileNav')?.appendChild(mobileStudioBtn);
 function syncThemeStudioFab(){const isAdmin=!!(window.Cloud.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);dockStudioBtn.hidden=!isAdmin;mobileStudioBtn.hidden=!isAdmin;}
 window.addEventListener('d8-admin-mode-change',syncThemeStudioFab);
