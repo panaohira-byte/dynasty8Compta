@@ -6074,17 +6074,12 @@ setInterval(function(){
 },60000);
 
 /* ---------- FAB ---------- */
-var fab=document.createElement('button');fab.id='d8SeasonFab';fab.type='button';
-fab.setAttribute('aria-label','Ouvrir le Studio Thèmes');
-fab.innerHTML='<span aria-hidden="true">🎨</span><span class="d8fab-label">Studio Thèmes</span><span class="d8fab-badge" id="d8FabBadge"></span>';
-document.body.appendChild(fab);
 var dockStudioBtn=document.createElement('button');dockStudioBtn.id='d8AdminStudioShortcut';dockStudioBtn.type='button';dockStudioBtn.className='d8-admin-theme-shortcut';dockStudioBtn.textContent='🎨 Ouvrir le Studio Thèmes';dockStudioBtn.hidden=true;dockStudioBtn.addEventListener('click',openStudio);
 var accountDock=document.getElementById('cloudAccountDock');if(accountDock)accountDock.insertBefore(dockStudioBtn,document.getElementById('cloudAccount'));
 var mobileStudioBtn=document.createElement('button');mobileStudioBtn.id='d8AdminStudioMobileBtn';mobileStudioBtn.type='button';mobileStudioBtn.className='mob-btn flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-[10px] font-medium transition relative shrink-0 d8-admin-theme-shortcut';mobileStudioBtn.innerHTML='<span aria-hidden="true">🎨</span><span>Studio</span>';mobileStudioBtn.hidden=true;mobileStudioBtn.addEventListener('click',openStudio);document.getElementById('mobileNav')?.appendChild(mobileStudioBtn);
-function syncThemeStudioFab(){const isAdmin=!!(window.Cloud.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);fab.style.display=isAdmin?'flex':'none';dockStudioBtn.hidden=!isAdmin;mobileStudioBtn.hidden=!isAdmin;}
+function syncThemeStudioFab(){const isAdmin=!!(window.Cloud.role==='admin');document.body.classList.toggle('cloud-admin',isAdmin);dockStudioBtn.hidden=!isAdmin;mobileStudioBtn.hidden=!isAdmin;}
 window.addEventListener('d8-admin-mode-change',syncThemeStudioFab);
 syncThemeStudioFab();
-if(currentApplied)$('#d8FabBadge').textContent=currentApplied.label;
 
 /* ---------- État du studio ---------- */
 var studio={open:false,tab:'apercu',selId:(draftStore&&draftStore.themeId)||publishedCore.themeId||'principal',
@@ -6196,7 +6191,6 @@ function closeStudio(){
   if(studio.pvDirect)exitDirectPreview(false);
 }
 window.addEventListener('d8-admin-mode-change',function(e){if((!e.detail||!e.detail.isAdmin)&&studio.open)closeStudio();});
-fab.addEventListener('click',openStudio);
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&studio.open){if($('#d8Confirm').classList.contains('open'))closeConfirm();else closeStudio();}
   if(e.altKey&&(e.key==='t'||e.key==='T')){e.preventDefault();studio.open?closeStudio():openStudio();}
@@ -6568,7 +6562,6 @@ function renderParams(){
   var box=$('#d8ParamsBox');if(!box)return;
   box.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'
   +'<div class="d8card"><span class="d8lbl">Affichage</span>'
-  +' <label style="display:flex;gap:8px;align-items:center;margin:8px 0;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--s-ink)"><input type="checkbox" id="d8ParamFab" checked disabled> Bouton Studio Thèmes toujours affiché pour l’Admin (masqué aux visiteurs)</label>'
   +' <label style="display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--s-ink)"><input type="checkbox" id="d8ParamDecor" '+(uiPrefs.decor!==false?'checked':'')+'> Activer les décors saisonniers animés (pétales, neige…)</label>'
   +'<p style="font-size:11px;color:var(--s-muted);margin:6px 0 0">Raccourci clavier : <b>Alt + T</b> ouvre/ferme le Studio. L’animation respecte « réduire les animations » du système.</p></div>'
   +'<div class="d8card"><span class="d8lbl">Sauvegarde de la configuration des thèmes</span>'
