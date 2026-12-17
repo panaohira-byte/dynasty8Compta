@@ -409,6 +409,20 @@ main section[data-tab] .overflow-x-auto{max-width:100%;overscroll-behavior-x:con
 @media(max-width:760px){.d8-local-gate{grid-template-columns:1fr;gap:11px;padding:13px}.d8-local-gate-copy{min-height:0;padding:17px}.d8-local-gate-copy h3{font-size:26px}.d8-local-gate-form{padding:15px}.d8-local-catalog{grid-template-columns:repeat(2,1fr);gap:6px;padding:0 13px 14px}.d8-local-code-page{padding:13px}.d8-local-form-grid{grid-template-columns:1fr 1fr}.d8-local-form-grid .d8-local-field:first-child{grid-column:1/-1}.d8-local-code-result{align-items:flex-start;flex-direction:column}.d8-local-table{min-width:650px}.d8-local-table-wrap{overflow-x:auto}.d8-local-list-head{align-items:flex-start;flex-direction:column}.d8-local-warning{margin-right:13px;margin-left:13px}}
 @media(max-width:430px){.d8-local-form-grid{grid-template-columns:1fr}.d8-local-form-grid .d8-local-field:first-child{grid-column:auto}.d8-local-session-bar{align-items:flex-start;flex-direction:column}}
 </style>
+<style>
+/* Masquage visuel de l’accueil public : les données restent dans le snapshot. */
+body.d8-public-blocks.d8-hide-hero [data-tab="dash"] .d8-estate,
+body.d8-public-blocks.d8-hide-income #kpisPrimary>div:nth-child(1),
+body.d8-public-blocks.d8-hide-expenses #kpisPrimary>div:nth-child(2),
+body.d8-public-blocks.d8-hide-profit #kpisPrimary>div:nth-child(3),
+body.d8-public-blocks.d8-hide-net #kpisSecondary>div:nth-child(1),
+body.d8-public-blocks.d8-hide-tax #kpisSecondary>div:nth-child(2),
+body.d8-public-blocks.d8-hide-aftertax #kpisSecondary>div:nth-child(3),
+body.d8-public-blocks.d8-hide-investors #kpisSecondary>div:nth-child(4),
+body.d8-public-blocks.d8-hide-chart [data-tab="dash"] .d8-dashboard-chart,
+body.d8-public-blocks.d8-hide-recent [data-tab="dash"] .d8-dashboard-recent {display:none!important}
+#d8HomeBlockControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0}
+</style>
 </head>
 <body class="cloud-locked ro min-h-screen flex flex-col lg:flex-row selection:bg-amber-500/30 selection:text-amber-200">
 
@@ -3508,7 +3522,7 @@ function syncReadOnlyControls(){
     }
   });
 }
-function syncRole(){readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');const publicActions=document.querySelector('.d8-actions');if(publicActions)publicActions.style.display=C.role==='public'?'none':'';const dashAddBtn=document.querySelector('.d8-dashboard-recent>button:last-child');if(dashAddBtn)dashAddBtn.hidden=readOnly;const dashAllLink=document.querySelector('.d8-dashboard-recent>div button');if(dashAllLink)dashAllLink.hidden=C.role==='public'&&d8IsAppTabHidden('ops');window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
+function syncRole(){d8ApplyHomeBlocks();readOnly=!C.ready||C.role!=='admin';setRO(readOnly);document.body.classList.toggle('cloud-admin',C.role==='admin');const publicActions=document.querySelector('.d8-actions');if(publicActions)publicActions.style.display=C.role==='public'?'none':'';const dashAddBtn=document.querySelector('.d8-dashboard-recent>button:last-child');if(dashAddBtn)dashAddBtn.hidden=readOnly;const dashAllLink=document.querySelector('.d8-dashboard-recent>div button');if(dashAllLink)dashAllLink.hidden=C.role==='public'&&d8IsAppTabHidden('ops');window.dispatchEvent(new CustomEvent('d8-admin-mode-change',{detail:{isAdmin:C.role==='admin'}}));updateAccountLabel();account.hidden=false;document.querySelectorAll('.cloud-admin-only').forEach(e=>e.hidden=C.role!=='admin');document.querySelectorAll('.cloud-write-only').forEach(e=>e.hidden=readOnly);document.querySelectorAll('#desktopNav [data-t="docs"],#mobileNav [data-t="docs"]').forEach(e=>e.hidden=!C.ready);d8ApplyAppTabVisibility();syncReadOnlyControls();}
 async function allRecords(){const output=[];for(let offset=0;offset<100000;offset+=500){const data=assert(await client.from('records').select('*').eq('agency_id',C.agency).is('deleted_at',null).order('created_at').order('id').range(offset,offset+499));output.push(...data);if(data.length<500)return output;}throw Error('Volume supérieur à 100 000 enregistrements : une pagination serveur dédiée est nécessaire.');}
 async function load(){if(!C.agency||!C.user||refreshing)return;refreshing=true;const generation=C.generation,aid=C.agency;try{const membership=assert(await client.from('memberships').select('role').eq('agency_id',aid).eq('user_id',C.user.id).maybeSingle());if(!membership){clearData();locked(true);gateMessage('Votre accès à cette agence a été retiré.');return;}if(membership.role!=='admin')throw Error('Accès réservé à l’administrateur de l’agence.');const brand=assert(await client.from('branding').select('data').eq('agency_id',aid).single());let rows=[],props=[],settings={},locks=[];[rows,settings,locks]=await Promise.all([allRecords(),client.from('agency_settings').select('data').eq('agency_id',aid).single().then(r=>assert(r).data),client.from('week_locks').select('*').eq('agency_id',aid).then(r=>assert(r))]);props=rows.filter(r=>r.kind==='property').map(r=>({...r.payload,id:r.id}));
 if(generation!==C.generation||aid!==C.agency)return;
@@ -3670,8 +3684,59 @@ function d8RenderTabVisibilityControls(message=''){
 const d8TabNavObserver=new MutationObserver(()=>d8ApplyAppTabVisibility());
 ['desktopNav','mobileNav'].forEach(id=>{const nav=document.getElementById(id);if(nav)d8TabNavObserver.observe(nav,{childList:true});});
 
-const manage=document.createElement('dialog');manage.id='cloudManage';manage.className='cloud-dialog cloud-wide-dialog';manage.innerHTML=`<div class="cloud-dialog-head"><div><span class="cloud-eyebrow">ESPACE AGENCE EN LIGNE</span><h2>Mon compte & paramètres</h2></div><button type="button" id="cloudManageClose" aria-label="Fermer">✕</button></div><p id="cloudIdentity" class="cloud-help"></p><div class="cloud-filters"><button id="cloudRefreshNow" type="button">Actualiser les données</button><button id="cloudLogout" type="button">Se déconnecter</button></div><div class="cloud-admin-only" id="cloudAdminPanel"><details id="d8TabVisibilityDetails"><summary>Visibilité des onglets</summary><p class="cloud-help">Cochez les onglets visibles pour tous les visiteurs en lecture seule, sur tous les navigateurs. L’Admin garde toujours l’accès complet. Le réglage est partagé via Supabase. Documents reste toujours accessible.</p><div class="d8-tab-visibility-grid" id="d8TabVisibilityControls"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px"><button type="button" id="d8ShowAllAppTabs">Tout afficher</button><span id="d8TabVisibilityStatus" role="status" aria-live="polite"></span></div></details><details id="cloudBrandDetails"><summary>Image et textes d’accueil</summary><form id="cloudBrandForm"><div class="cloud-form-grid"><label class="cloud-wide">Titre d’introduction<textarea name="headline" rows="2" maxlength="160"></textarea></label><label class="cloud-wide">Description<textarea name="description" rows="2" maxlength="500"></textarea></label><label>En-tête sur la photo<input name="photoLabel" maxlength="160"></label><label>Slogan sur la photo<input name="photoSlogan" maxlength="160"></label><label>Titre de la photo<input name="imageTitle" maxlength="120"></label><label>Sous-titre de la photo<input name="imageSubtitle" maxlength="160"></label><label>Zoom<input name="zoom" type="range" min="1" max="3" step="0.01"></label><label>Position horizontale<input name="x" type="range" min="0" max="100" step="1"></label><label>Position verticale<input name="y" type="range" min="0" max="100" step="1"></label><label>Nouvelle image (5 Mo maximum)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="cloud-inline"><input name="resetImage" type="checkbox">Rétablir l’image d’origine</label></div><button class="cloud-primary" type="submit">Enregistrer la personnalisation</button></form></details><details><summary>Comptes et droits d’accès</summary><p class="cloud-help">Les comptes ajoutés ici disposent du rôle Administrateur.</p><form id="cloudMemberForm"><label>Email du membre<input name="email" type="email" required></label><label>Rôle<select name="role"><option value="admin">Administrateur — accès complet</option><option value="remove">Retirer l’accès</option></select></label><button type="submit">Appliquer l’accès</button></form><div id="cloudMembers"></div></details><details><summary>Sauvegarde, import et archives</summary><p class="cloud-help">La sauvegarde des données actives se télécharge dans Banque & capital. L’import d’une ancienne sauvegarde est réservé à une agence vide. Les comptes, images, documents binaires et archives ne sont pas inclus dans cet export.</p><button id="cloudLoadArchives" type="button">Afficher les archives</button><div id="cloudArchives"></div></details></div>`;document.body.append(manage);
-function showManage(section){if(!C.ready||C.role!=='admin')return;document.getElementById('cloudIdentity').textContent=(C.user?.email||'')+' · Administrateur';document.getElementById('cloudAdminPanel').hidden=false;const b=C.branding,f=document.getElementById('cloudBrandForm');const values={headline:b.headline||document.querySelector('.d8-intro h2')?.innerText||'',description:b.description||document.querySelector('.d8-intro p')?.textContent||'',photoLabel:b.photoLabel||originalCaption.label,photoSlogan:b.photoSlogan||originalCaption.slogan,imageTitle:b.imageTitle||originalCaption.title,imageSubtitle:b.imageSubtitle||originalCaption.subtitle,zoom:b.zoom||1,x:b.x??50,y:b.y??50};f.reset();for(const [k,v]of Object.entries(values))f.elements[k].value=v;d8RenderTabVisibilityControls();void listMembers();if(section==='brand')document.getElementById('cloudBrandDetails').open=true;manage.showModal();}
+
+// Réglages d'affichage publics ; ne constituent pas un contrôle d'accès aux données.
+const D8_HOME_BLOCKS=[
+  ['hero','Présentation de l’agence'],['income','Entrées d’argent'],
+  ['expenses','Achats et dépenses'],['profit','Bénéfice final agence'],
+  ['net','Revenu net avant FISC'],['tax','Montant FISC'],
+  ['aftertax','Bénéfice après FISC'],['investors','Part investisseurs'],
+  ['chart','Trajectoire financière'],['recent','Flux de la semaine']
+];
+const D8_HOME_IDS=new Set(D8_HOME_BLOCKS.map(item=>item[0]));
+let d8PublicHomeHidden=[];
+let d8PublicBlocksRequest=0;
+function d8NormalizeHomeBlocks(value){return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&D8_HOME_IDS.has(x)))]:[];}
+function d8ApplyHomeBlocks(){
+  const isPublic=C.role==='public'&&C.ready;
+  document.body.classList.toggle('d8-public-blocks',isPublic);
+  const hidden=new Set(d8PublicHomeHidden);
+  for(const [id] of D8_HOME_BLOCKS)document.body.classList.toggle('d8-hide-'+id,isPublic&&hidden.has(id));
+}
+async function d8RefreshPublicHomeBlocks(){
+  if(C.role!=='public'||!C.ready||document.hidden)return;
+  const request=++d8PublicBlocksRequest;
+  try{
+    const result=await client.rpc('d8_public_home_blocks');
+    if(result.error||C.role!=='public'||!C.ready||request!==d8PublicBlocksRequest)return;
+    if(!result.data||!Array.isArray(result.data.hidden))return;
+    d8PublicHomeHidden=d8NormalizeHomeBlocks(result.data.hidden);d8ApplyHomeBlocks();
+  }catch(error){console.warn('Visibilité des blocs publics indisponible.',error);}
+}
+function d8RenderHomeBlockControls(message){
+  const host=document.getElementById('d8HomeBlockControls');if(!host)return;
+  const hidden=new Set(d8NormalizeHomeBlocks(C.settings?.hiddenHomeBlocks));
+  host.innerHTML=D8_HOME_BLOCKS.map(([id,label])=>`<label class="d8-tab-toggle"><input type="checkbox" data-home-block="${id}" ${hidden.has(id)?'':'checked'}><span>${label}</span></label>`).join('');
+  const status=document.getElementById('d8HomeBlockStatus');
+  status.textContent=message||'Les blocs cochés sont visibles par tous les visiteurs. Le masquage est visuel : les données ne sont pas supprimées ni rendues confidentielles.';
+  host.querySelectorAll('[data-home-block]').forEach(input=>input.addEventListener('change',async()=>{
+    const next=new Set(d8NormalizeHomeBlocks(C.settings?.hiddenHomeBlocks));
+    if(input.checked)next.delete(input.dataset.homeBlock);else next.add(input.dataset.homeBlock);
+    const controls=host.querySelectorAll('input');controls.forEach(el=>el.disabled=true);
+    status.textContent='Enregistrement en cours…';
+    try{
+      const values=[...next];
+      await C.run(async()=>{const result=assert(await client.rpc('d8_set_public_home_blocks',{p_agency:C.agency,p_hidden:values}));if(!result?.ok)throw Error(result?.error||'Réglage non enregistré.');},'Visibilité de l’accueil enregistrée.');
+      d8RenderHomeBlockControls('Enregistré. Les visiteurs verront la modification au prochain rafraîchissement, généralement sous 30 secondes.');
+    }catch(error){d8RenderHomeBlockControls('Échec de l’enregistrement : vérifiez la connexion et l’installation du script SQL, puis réessayez.');}
+  }));
+}
+window.addEventListener('focus',()=>void d8RefreshPublicHomeBlocks());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void d8RefreshPublicHomeBlocks();});
+setInterval(()=>void d8RefreshPublicHomeBlocks(),30000);
+
+const manage=document.createElement('dialog');manage.id='cloudManage';manage.className='cloud-dialog cloud-wide-dialog';manage.innerHTML=`<div class="cloud-dialog-head"><div><span class="cloud-eyebrow">ESPACE AGENCE EN LIGNE</span><h2>Mon compte & paramètres</h2></div><button type="button" id="cloudManageClose" aria-label="Fermer">✕</button></div><p id="cloudIdentity" class="cloud-help"></p><div class="cloud-filters"><button id="cloudRefreshNow" type="button">Actualiser les données</button><button id="cloudLogout" type="button">Se déconnecter</button></div><div class="cloud-admin-only" id="cloudAdminPanel"><details id="d8TabVisibilityDetails"><summary>Visibilité des onglets</summary><p class="cloud-help">Cochez les onglets visibles pour tous les visiteurs en lecture seule, sur tous les navigateurs. L’Admin garde toujours l’accès complet. Le réglage est partagé via Supabase. Documents reste toujours accessible.</p><div class="d8-tab-visibility-grid" id="d8TabVisibilityControls"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px"><button type="button" id="d8ShowAllAppTabs">Tout afficher</button><span id="d8TabVisibilityStatus" role="status" aria-live="polite"></span></div></details><details id="d8HomeBlocksDetails"><summary>Blocs de l’accueil public</summary><p class="cloud-help">Choisissez les blocs affichés aux visiteurs. L’administrateur conserve tous les blocs dans son espace.</p><div id="d8HomeBlockControls"></div><p id="d8HomeBlockStatus" class="cloud-help" role="status" aria-live="polite"></p></details><details id="cloudBrandDetails"><summary>Image et textes d’accueil</summary><form id="cloudBrandForm"><div class="cloud-form-grid"><label class="cloud-wide">Titre d’introduction<textarea name="headline" rows="2" maxlength="160"></textarea></label><label class="cloud-wide">Description<textarea name="description" rows="2" maxlength="500"></textarea></label><label>En-tête sur la photo<input name="photoLabel" maxlength="160"></label><label>Slogan sur la photo<input name="photoSlogan" maxlength="160"></label><label>Titre de la photo<input name="imageTitle" maxlength="120"></label><label>Sous-titre de la photo<input name="imageSubtitle" maxlength="160"></label><label>Zoom<input name="zoom" type="range" min="1" max="3" step="0.01"></label><label>Position horizontale<input name="x" type="range" min="0" max="100" step="1"></label><label>Position verticale<input name="y" type="range" min="0" max="100" step="1"></label><label>Nouvelle image (5 Mo maximum)<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="cloud-inline"><input name="resetImage" type="checkbox">Rétablir l’image d’origine</label></div><button class="cloud-primary" type="submit">Enregistrer la personnalisation</button></form></details><details><summary>Comptes et droits d’accès</summary><p class="cloud-help">Les comptes ajoutés ici disposent du rôle Administrateur.</p><form id="cloudMemberForm"><label>Email du membre<input name="email" type="email" required></label><label>Rôle<select name="role"><option value="admin">Administrateur — accès complet</option><option value="remove">Retirer l’accès</option></select></label><button type="submit">Appliquer l’accès</button></form><div id="cloudMembers"></div></details><details><summary>Sauvegarde, import et archives</summary><p class="cloud-help">La sauvegarde des données actives se télécharge dans Banque & capital. L’import d’une ancienne sauvegarde est réservé à une agence vide. Les comptes, images, documents binaires et archives ne sont pas inclus dans cet export.</p><button id="cloudLoadArchives" type="button">Afficher les archives</button><div id="cloudArchives"></div></details></div>`;document.body.append(manage);
+function showManage(section){if(!C.ready||C.role!=='admin')return;document.getElementById('cloudIdentity').textContent=(C.user?.email||'')+' · Administrateur';document.getElementById('cloudAdminPanel').hidden=false;const b=C.branding,f=document.getElementById('cloudBrandForm');const values={headline:b.headline||document.querySelector('.d8-intro h2')?.innerText||'',description:b.description||document.querySelector('.d8-intro p')?.textContent||'',photoLabel:b.photoLabel||originalCaption.label,photoSlogan:b.photoSlogan||originalCaption.slogan,imageTitle:b.imageTitle||originalCaption.title,imageSubtitle:b.imageSubtitle||originalCaption.subtitle,zoom:b.zoom||1,x:b.x??50,y:b.y??50};f.reset();for(const [k,v]of Object.entries(values))f.elements[k].value=v;d8RenderTabVisibilityControls();d8RenderHomeBlockControls();void listMembers();if(section==='brand')document.getElementById('cloudBrandDetails').open=true;manage.showModal();}
 document.getElementById('d8ShowAllAppTabs').onclick=()=>void d8SaveSharedAppTabVisibility(new Set());
 document.getElementById('cloudManageClose').onclick=()=>manage.close();document.getElementById('cloudLogout').onclick=()=>void logout();document.getElementById('cloudRefreshNow').onclick=()=>void load().catch(()=>{});
 async function compressPublicBrandImage(file){
@@ -3784,7 +3849,7 @@ async function showPublicView(){
     document.querySelectorAll('#desktopNav [data-t],#mobileNav [data-t]').forEach(button=>{
       button.hidden=!allowed.has(button.dataset.t)||button.dataset.adminAccess==='1';
     });
-    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());applyPublicDashboardPresentation();
+    d8ApplyAppTabVisibility();showTab(d8FirstVisibleAppTab());applyPublicDashboardPresentation();void d8RefreshPublicHomeBlocks();
     status('Lecture publique · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),true);
   }catch(error){
     if(C.user||C.role==='admin')return;
